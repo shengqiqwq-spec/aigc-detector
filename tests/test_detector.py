@@ -969,18 +969,33 @@ if __name__ == "__main__":
 # ---------------------------------------------------------------- 超长/退化输入
 def test_long_repetitive_input_is_linear_not_quadratic():
     """20 万个相同字符曾经要 100 秒, 因为 _reject_reason 的代码特征正则
-    在全文上跑, 带尾部定点回溯会退化成 O(n^2)。修好后应低于 2 秒。
+    在全文上跑, 带尾部定点回溯会退化成 O(n^2)。
 
     这个用例存在的意义: 该缺陷在普通文本上完全不可见 —— 只有单行超长、
     无标点、字符高度重复的输入才会触发。HTTP 服务里一个请求就能打垮进程。
+
+    断言用「放大倍数」而不是绝对秒数: GitHub 共享 runner 上 20 万字要
+    2.2~3.3 秒, 本机只要 0.6 秒, 绝对阈值在 CI 上就是随机红灯。
+    输入放大 4 倍时线性约 4 倍、平方约 16 倍, 取 8 倍做分界。
     """
     import time
     from model_zoo import detect
-    text = "人" * 200_000
-    t0 = time.perf_counter()
-    detect(text)
-    elapsed = time.perf_counter() - t0
-    assert elapsed < 2.0, f"20 万字耗时 {elapsed:.1f}s, 疑似平方级退化"
+
+    def timed(chars):
+        text = "人" * chars
+        t0 = time.perf_counter()
+        detect(text)
+        return time.perf_counter() - t0
+
+    timed(20_000)  # 预热: 首次调用含模型加载, 不参与比较
+    small = min(timed(50_000) for _ in range(2))
+    large = min(timed(200_000) for _ in range(2))
+    ratio = large / max(small, 1e-6)
+    assert ratio < 8.0, (
+        f"输入放大 4 倍, 耗时放大 {ratio:.1f} 倍 "
+        f"(5万字 {small:.3f}s -> 20万字 {large:.3f}s); "
+        "线性应约 4 倍, 明显超过说明退化成平方级"
+    )
 
 
 def test_over_limit_text_rejected_fast():
