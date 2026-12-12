@@ -23,6 +23,14 @@
 
 ## §1 现状盘点（2026-11-22 实测，作为基线）
 
+> **路径事实（2026-12-12 18:00 回检补记）**：仓库内**没有** `data/` 目录（`.gitignore` 只忽略
+> `data/*.jsonl`，但目录本身也不在本机）。真实数据集在 **`D:/ai_train/data/`**
+> （`genre/`、`genre_bal/`、`genre_v7/`、`genre_human/`、`genre_max/`），
+> 训练/评估虚拟环境是 **`D:/ai_train/venv/Scripts/python.exe`**。
+> 复跑基线：`cd D:/aigc-detector && D:/ai_train/venv/Scripts/python.exe scripts/p2_baseline.py`；
+> 复跑全量测试：同解释器 `-m pytest -q`（预期 180 passed / 6 skipped）。
+
+
 ### 1.1 资产
 - 检测器 7 个：中文主 0.9823 / 英文主 0.9899 / 中文tier0 0.9579 /
   英文tier0 0.9616 / CNN 0.9709 / en_v5 0.9841(旧) / en_v9 0.98949(旧)
