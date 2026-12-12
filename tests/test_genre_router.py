@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""P1 文体路由器测试 (fixture为配平测试集中预测正确的真实样本)"""
+"""P1 文体路由器测试 (v7: HC3真人语料扩充版)"""
 import os, json, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import genre_router as G
 
 REAL_SAMPLES = {
-    "colloquial": "It can do . It 's rare but it does happen . It 's called [ thundersnow ] ( URL_0 ) .",
-    "descriptive": 'Cloud storage is the practice of storing data on remote servers accessible via the internet.',
-    "instructional": 'On all POSIX-compliant systems, and with Linux, you can use : Here, the process is selected by its PID with . The option specifies the output format, meaning the command name. For the full command, not just the name of the program, use: See also: – The Open Group Base Specifications Issue 6',
-    "formal": 'Ask your investor friends if you already owned the house, would they be advising you to take out a mortgage in order to invest elsewhere. If not, ask them to explain the difference between taking out a mortgage on the day you buy the house and taking the same mortgage out the day afterwards.',
+    "colloquial": 'It is to prevent vigilantism , death threats and all that junk .',
+    "descriptive": 'Electric vehicles are powered by electric motors instead of internal combustion engines.',
+    "instructional": 'version 3.0.9+ has a flag, which shows progress per file: of any version has a flag, which shows the overall percentage:',
+    "formal": "You just ignore that sort of thing and eventually your colleague goes to bug someone else. Don't feed him and don't let it impact your morale; it's not important.",
 }
 
 class TestGenreRouter:
@@ -27,7 +27,8 @@ class TestGenreRouter:
         assert seen == set(REAL_SAMPLES), "4类都应可区分: 期望%s 实得%s"%(set(REAL_SAMPLES), seen)
 
     def test_report_metrics_locked(self):
-        p = os.path.join(os.path.dirname(__file__), "..", "ckpt", "genre_en", "report.json")
+        p = os.path.join(os.path.dirname(__file__), "..", "ckpt", "genre_en_v7", "report.json")
         r = json.load(open(p, encoding="utf-8"))
-        assert r["macro_f1"] >= 0.80
+        assert r["macro_f1"] >= 0.94, "v7质量门禁: macro F1 >= 0.94"
+        assert r["human_f1"] >= 0.88, "v7质量门禁: 人类F1 >= 0.88"
         assert set(r["classes"]) == {"colloquial", "descriptive", "formal", "instructional"}

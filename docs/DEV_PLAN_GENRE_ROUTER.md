@@ -12,7 +12,7 @@
 | 阶段 | 状态 | 完成日期 | 关键产物 | 备注 |
 |---|---|---|---|---|
 | P0 统一标签与数据总线 | ✅ 完成（英文）/ ⏸️ 中文 | 2026-12-12 | `data/genre/`、`data/genre_bal/`、`scripts/collect_human_genres.py`、`balance_genre_dataset.py` | 采集 SE 真人语料1971条;配平后英文门禁3解除(文体猜AI 94.2%→51.9%);中文真人语料仍不足 |
-| P1 文体识别 AI | ✅ 完成（英文4类） | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en/genre.npz`、`tests/test_genre_router.py` | macro F1 0.8945;AI 0.971/人类 0.802;纯numpy准确率0.9172;中文暂缓 |
+| P1 文体识别 AI | ✅ 完成（英文4类，v7质量升级） | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`tests/test_genre_router.py` | v7: macro F1 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy准确率0.9535;中文暂缓 |
 | P2 分文体检测器（7 子项目） | ⬜ 未开始 | — | 各 `ckpt/genre_<x>/` | 见 §4 子项目表 |
 | P3 路由集成与回退 | ⬜ 未开始 | — | `model_zoo.detect()` 增 genre 输出 | 全量回归通过 |
 | P4 文档/CI/发布 | ⬜ 未开始 | — | 中英 README + CHANGELOG | CI 全绿 |
@@ -215,6 +215,18 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
 - 4 类均可达：colloquial/descriptive/formal/instructional。中文路由器暂缓（缺真人语料）。
 - 测试 `tests/test_genre_router.py` 4 passed；全量回归 178 passed / 6 skipped。
 
+**P1 v7 质量升级（2026-12-12，不计成本提质）**：
+用户要求"不记时间成本，用最能提高、模型质量的方法"。先做失败实验排除法（均被数据否决，详见 skill 的 quality-experiments 记录）：
+- Qwen1.5B few-shot 4分类：人类 acc 31%、AI 23%（远逊 baseline）——小模型做不了语域分类。
+- 规则重标注：与原标签一致率仅 37%，82% 判 descriptive——不可用。
+- dual char+word TF-IDF：macro 0.884 < 单 char 0.895——无增益。
+- 根因定位：不是模型结构，是**数据缺口**——colloquial 真人=0（采集器无口语站点映射）、instructional AI 仅 60 条。
+
+有效解法 = 补数据：v7 纳入 HC3 英文真人问答 1800 条（口语体）+ StackExchange 真人全量，双向配平到每类 434-800 条，训练集 3107 条（v1 仅 1014）。
+- **v7 指标：macro F1 0.9482（v1 0.8945）、AI 0.9915、人类 0.8939（v1 0.802）、gap 0.098（首次 <0.15 门禁）、纯 numpy 准确率 0.9535（v1 0.9172）**。
+- 路由器已切到 v7（`genre_router.py` 优先加载 `ckpt/genre_en_v7/`，v1 保留回退）；测试阈值锁定 macro≥0.94 / 人类≥0.88；全量回归 178 passed / 6 skipped。
+- 结论：质量瓶颈是数据不是模型；补真实口语语料是最有效提质手段。中文仍暂缓（缺对应真人语料）。
+
 ### P2 — 分文体检测器（每个子项目统一 SOP）
 **前置**：P1 可产出可靠文体标签（或规则回退可用）
 **步骤（每个 G-x）**：
@@ -301,4 +313,6 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
 | 2026-12-12 14:25 | P0配平 | P0✅ P1⬜ | 配平后英文文体猜AI 94.2%→51.9%;中文89.2% | 中文语料不足 | 英文门禁解除,中文暂缓 |
 | 2026-12-12 14:35 | P1训练 | P0✅ P1✅ | 英文4类路由器macro F1 0.8945;AI0.971/人0.802;纯numpy0.9172 | gap0.169略超0.15 | 判为样本量效应非退化,已记report |
 | 2026-12-12 14:45 | 全量回归 | P0✅ P1✅ P2-P4⬜ | 178 passed/6 skipped;修遗留UI测试断言 | 无 | 进入P2准备 |
+| 2026-12-12 16:30 | 提质实验 | P0✅ P1✅ P2-P4⬜ | 不计成本试LLM/规则/dual特征全败;根因=数据缺口 | colloquial真人=0 | 补HC3口语1800 |
+| 2026-12-12 16:45 | P1 v7升级 | P0✅ P1✅(v7) P2-P4⬜ | macro 0.8945→0.9482;人类0.802→0.8939;gap0.169→0.098;纯numpy0.9535 | 无 | 全量回归178绿 |
 

@@ -22,7 +22,10 @@ def _load():
     global _MODEL
     if _MODEL is not None:
         return _MODEL
-    p = os.path.join(os.path.dirname(__file__), "..", "ckpt", "genre_en", "genre.npz")
+    # v7 为质量升级版(HC3真人语料扩充, macro F1 0.9482)。旧 v1 模型保留作回退对照。
+    p = os.path.join(os.path.dirname(__file__), "..", "ckpt", "genre_en_v7", "genre.npz")
+    if not os.path.exists(p):
+        p = os.path.join(os.path.dirname(__file__), "..", "ckpt", "genre_en", "genre.npz")
     z = np.load(p, allow_pickle=False)
     cfg = z["cfg"]
     _MODEL = dict(
