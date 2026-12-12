@@ -1,0 +1,97 @@
+{
+  "data": "D:/ai_train/data/genre_v7/test.jsonl",
+  "n": 882,
+  "threshold": 0.5,
+  "predictor": "pred_en (detector_en_v10, 双特征 char_wb+word)",
+  "genres": {
+    "colloquial": {
+      "metrics": {
+        "n": 317,
+        "n_ai": 164,
+        "n_human": 153,
+        "recall": 0.9817073170731707,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9907692307692307
+      },
+      "best_f1": 0.997,
+      "best_thr": 0.02,
+      "median_ai": 0.9778,
+      "median_human": 0.0001,
+      "tier0_f1": 0.9908256880733946,
+      "tier0_fpr": 0.006535947712418301
+    },
+    "instructional": {
+      "metrics": {
+        "n": 192,
+        "n_ai": 88,
+        "n_human": 104,
+        "recall": 1.0,
+        "fpr": 0.17307692307692307,
+        "precision": 0.8301886792452831,
+        "f1": 0.9072164948453608
+      },
+      "best_f1": 0.9565,
+      "best_thr": 0.73,
+      "median_ai": 0.9976,
+      "median_human": 0.1138,
+      "tier0_f1": 0.7489361702127659,
+      "tier0_fpr": 0.5673076923076923
+    },
+    "formal": {
+      "metrics": {
+        "n": 191,
+        "n_ai": 70,
+        "n_human": 121,
+        "recall": 1.0,
+        "fpr": 0.2809917355371901,
+        "precision": 0.6730769230769231,
+        "f1": 0.8045977011494253
+      },
+      "best_f1": 0.9343,
+      "best_thr": 0.96,
+      "median_ai": 0.998,
+      "median_human": 0.2646,
+      "tier0_f1": 0.5957446808510638,
+      "tier0_fpr": 0.7851239669421488
+    },
+    "descriptive": {
+      "metrics": {
+        "n": 182,
+        "n_ai": 122,
+        "n_human": 60,
+        "recall": 0.9508196721311475,
+        "fpr": 0.3333333333333333,
+        "precision": 0.8529411764705882,
+        "f1": 0.8992248062015503
+      },
+      "best_f1": 0.9134,
+      "best_thr": 0.53,
+      "median_ai": 0.981,
+      "median_human": 0.2255,
+      "tier0_f1": 0.8321678321678323,
+      "tier0_fpr": 0.75
+    }
+  },
+  "overall": {
+    "en": {
+      "n": 882,
+      "n_ai": 444,
+      "n_human": 438,
+      "recall": 0.9797297297297297,
+      "fpr": 0.1643835616438356,
+      "precision": 0.8579881656804734,
+      "f1": 0.914826498422713
+    },
+    "en_best_f1": 0.9282,
+    "en_tier0": {
+      "n": 882,
+      "n_ai": 444,
+      "n_human": 438,
+      "recall": 0.9887387387387387,
+      "fpr": 0.45662100456621,
+      "precision": 0.6870109546165885,
+      "f1": 0.8107109879963066
+    }
+  }
+}

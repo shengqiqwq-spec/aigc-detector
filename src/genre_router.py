@@ -28,14 +28,19 @@ def _load():
         p = os.path.join(os.path.dirname(__file__), "..", "ckpt", "genre_en", "genre.npz")
     z = np.load(p, allow_pickle=False)
     cfg = z["cfg"]
+    keys = [str(k) for k in z["keys"]]
+    idx = z["idx"].astype(np.int64)
     _MODEL = dict(
         analyzer=int(cfg[0]), ng=(int(cfg[1]), int(cfg[2])),
         sublinear=bool(cfg[3]), use_idf=bool(cfg[4]),
         smooth_idf=bool(cfg[5]), lowercase=bool(cfg[6]),
-        keys=[str(k) for k in z["keys"]], idx=z["idx"].astype(np.int64),
+        keys=keys, idx=idx,
         idf=z["idf"].astype(np.float64), classes=[str(c) for c in z["classes"]],
         coef=z["coef"].astype(np.float64), intercept=z["intercept"].astype(np.float64),
     )
+    # 词表 -> 列号映射在加载时建一次。放进 predict 里重建是 O(vocab)=68k 的纯开销,
+    # 实测把单次调用从 ~0.6ms 拖到 ~12.7ms (20x), 分数完全不变。
+    _MODEL["keymap"] = {k: int(idx[i]) for i, k in enumerate(keys)}
     return _MODEL
 
 def _ngrams(text, m):
@@ -60,7 +65,7 @@ def detect_genre(text):
     tf = {}
     for g in grams:
         tf[g] = tf.get(g, 0) + 1
-    keymap = {k: m["idx"][i] for i, k in enumerate(m["keys"])}
+    keymap = m["keymap"]
     vec = np.zeros(len(m["keys"]), dtype=np.float64)
     for g, c in tf.items():
         j = keymap.get(g)
