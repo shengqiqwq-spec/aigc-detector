@@ -1,0 +1,229 @@
+{
+  "data_dir": "D:/ai_train/data/genre_v7",
+  "features": "char(2,5) tfidf sublinear_tf min_df=2, LR C=8 class_weight=balanced liblinear",
+  "WARNING": "本文件在 genre_v7 上生成, v7 test 有 21-52% 原文重复出现在 train, 专用模型在此的 100% 召回是记忆而非能力; 干净的对照结果见 docs/p2_clean_eval.json",
+  "threshold_rule": "F1 - 4*max(0,FPR-5%), 5-fold CV oof on train+val",
+  "gate": "专用 F1 >= 通用校准后 F1+2pt 且 该文体人类误报不高于通用校准后",
+  "genres": {
+    "formal": {
+      "n": 191,
+      "n_ai": 70,
+      "n_human": 121,
+      "cv_threshold": 0.29,
+      "specialist": {
+        "n": 191,
+        "n_ai": 70,
+        "n_human": 121,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "specialist_at_0_5": {
+        "n": 191,
+        "n_ai": 70,
+        "n_human": 121,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "general_at_0_5": {
+        "n": 191,
+        "n_ai": 70,
+        "n_human": 121,
+        "recall": 1.0,
+        "fpr": 0.2809917355371901,
+        "precision": 0.6730769230769231,
+        "f1": 0.8045977011494253
+      },
+      "general_calibrated_thr": 0.83,
+      "general_calibrated": {
+        "n": 191,
+        "n_ai": 70,
+        "n_human": 121,
+        "recall": 0.9571428571428572,
+        "fpr": 0.11570247933884298,
+        "precision": 0.8271604938271605,
+        "f1": 0.8874172185430464
+      },
+      "blend_0_5": {
+        "n": 191,
+        "n_ai": 70,
+        "n_human": 121,
+        "recall": 1.0,
+        "fpr": 0.024793388429752067,
+        "precision": 0.958904109589041,
+        "f1": 0.9790209790209791
+      },
+      "gate_f1": true,
+      "gate_fpr": true,
+      "verdict": "✅通过"
+    },
+    "instructional": {
+      "n": 192,
+      "n_ai": 88,
+      "n_human": 104,
+      "cv_threshold": 0.28,
+      "specialist": {
+        "n": 192,
+        "n_ai": 88,
+        "n_human": 104,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "specialist_at_0_5": {
+        "n": 192,
+        "n_ai": 88,
+        "n_human": 104,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "general_at_0_5": {
+        "n": 192,
+        "n_ai": 88,
+        "n_human": 104,
+        "recall": 1.0,
+        "fpr": 0.17307692307692307,
+        "precision": 0.8301886792452831,
+        "f1": 0.9072164948453608
+      },
+      "general_calibrated_thr": 0.77,
+      "general_calibrated": {
+        "n": 192,
+        "n_ai": 88,
+        "n_human": 104,
+        "recall": 0.9659090909090909,
+        "fpr": 0.07692307692307693,
+        "precision": 0.9139784946236559,
+        "f1": 0.9392265193370166
+      },
+      "blend_0_5": {
+        "n": 192,
+        "n_ai": 88,
+        "n_human": 104,
+        "recall": 1.0,
+        "fpr": 0.019230769230769232,
+        "precision": 0.9777777777777777,
+        "f1": 0.9887640449438202
+      },
+      "gate_f1": true,
+      "gate_fpr": true,
+      "verdict": "✅通过"
+    },
+    "descriptive": {
+      "n": 182,
+      "n_ai": 122,
+      "n_human": 60,
+      "cv_threshold": 0.44,
+      "specialist": {
+        "n": 182,
+        "n_ai": 122,
+        "n_human": 60,
+        "recall": 1.0,
+        "fpr": 0.016666666666666666,
+        "precision": 0.991869918699187,
+        "f1": 0.9959183673469388
+      },
+      "specialist_at_0_5": {
+        "n": 182,
+        "n_ai": 122,
+        "n_human": 60,
+        "recall": 0.9918032786885246,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9958847736625513
+      },
+      "general_at_0_5": {
+        "n": 182,
+        "n_ai": 122,
+        "n_human": 60,
+        "recall": 0.9508196721311475,
+        "fpr": 0.3333333333333333,
+        "precision": 0.8529411764705882,
+        "f1": 0.8992248062015503
+      },
+      "general_calibrated_thr": 0.72,
+      "general_calibrated": {
+        "n": 182,
+        "n_ai": 122,
+        "n_human": 60,
+        "recall": 0.8852459016393442,
+        "fpr": 0.15,
+        "precision": 0.9230769230769231,
+        "f1": 0.9037656903765692
+      },
+      "blend_0_5": {
+        "n": 182,
+        "n_ai": 122,
+        "n_human": 60,
+        "recall": 0.9836065573770492,
+        "fpr": 0.06666666666666667,
+        "precision": 0.967741935483871,
+        "f1": 0.975609756097561
+      },
+      "gate_f1": true,
+      "gate_fpr": true,
+      "verdict": "✅通过"
+    },
+    "colloquial": {
+      "n": 317,
+      "n_ai": 164,
+      "n_human": 153,
+      "cv_threshold": 0.14,
+      "specialist": {
+        "n": 317,
+        "n_ai": 164,
+        "n_human": 153,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "specialist_at_0_5": {
+        "n": 317,
+        "n_ai": 164,
+        "n_human": 153,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "general_at_0_5": {
+        "n": 317,
+        "n_ai": 164,
+        "n_human": 153,
+        "recall": 0.9817073170731707,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9907692307692307
+      },
+      "general_calibrated_thr": 0.02,
+      "general_calibrated": {
+        "n": 317,
+        "n_ai": 164,
+        "n_human": 153,
+        "recall": 1.0,
+        "fpr": 0.006535947712418301,
+        "precision": 0.9939393939393939,
+        "f1": 0.9969604863221885
+      },
+      "blend_0_5": {
+        "n": 317,
+        "n_ai": 164,
+        "n_human": 153,
+        "recall": 0.9939024390243902,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9969418960244648
+      },
+      "gate_f1": false,
+      "gate_fpr": true,
+      "verdict": "❌F1不足"
+    }
+  }
+}

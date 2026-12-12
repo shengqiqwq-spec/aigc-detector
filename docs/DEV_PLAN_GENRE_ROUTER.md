@@ -1,7 +1,7 @@
 # 文体路由 + 分文体检测器 — 长期研发计划（活文档）
 
 > **⚠️ 生命周期约束：本文件为长期文档，直到本计划全部任务执行完毕（见 §8 完成定义）方可归档删除。在此之前禁止删除。**
-> 制定日期：2026-11-22 ｜ 最近更新：2026-12-12 ｜ 状态：🔄 开发中
+> 制定日期：2026-11-22 ｜ 最近更新：2026-12-13 ｜ 状态：🔄 开发中
 > 架构目标：`文体识别AI（前置路由）` → `按文体选择专用AIGC检测器`
 > 原则：每个分项独立可验证、独立发布；任一环节不达标即回滚，不硬上。
 
@@ -13,8 +13,8 @@
 |---|---|---|---|---|
 | P0 统一标签与数据总线 | ✅ 完成（英文）/ ⏸️ 中文 | 2026-12-12 | `data/genre/`、`data/genre_bal/`、`scripts/collect_human_genres.py`、`balance_genre_dataset.py` | 采集 SE 真人语料1971条;配平后英文门禁3解除(文体猜AI 94.2%→51.9%);中文真人语料仍不足 |
 | P1 文体识别 AI | ✅ 完成（英文4类，v7质量升级） | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`tests/test_genre_router.py` | v7: macro F1 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy准确率0.9535;中文暂缓 |
-| P2 分文体检测器（7 子项目） | 🔄 进行中（基线+阈值实验完成） | — | `scripts/p2_baseline.py`、`scripts/p2_threshold_calib.py`、`docs/p2_baseline_en.json` | 通用模型在 v7 留出集 整体 F1 0.915 / 人类误报 16.4%;分文体阈值→0.942/7.3%,formal+descriptive 仍 11-15% 误报 |
-| P3 路由集成与回退 | ⬜ 未开始 | — | `model_zoo.detect()` 增 genre 输出 | 全量回归通过 |
+| P2 分文体检测器（7 子项目） | 🔄 进行中（专用检测器实验完成） | — | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json` | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(+0.050,FPR 5.1→1.7%),formal +0.019 打平不立项 |
+| P3 路由集成与回退 | 🔄 部分实现（v0.5.1 已接 detect(use_genre=)） | — | `model_zoo.detect(use_genre=True)` → genre/genre_confidence/router_decision | 无专用检测器可路由,当前只输出文体标签不改变概率 |
 | P4 文档/CI/发布 | ⬜ 未开始 | — | 中英 README + CHANGELOG | CI 全绿 |
 
 图例：⬜ 未开始 ｜ 🔄 进行中 ｜ ✅ 完成 ｜ ⏸️ 阻塞 ｜ ⏪ 已回滚
@@ -28,7 +28,9 @@
 > （`genre/`、`genre_bal/`、`genre_v7/`、`genre_human/`、`genre_max/`），
 > 训练/评估虚拟环境是 **`D:/ai_train/venv/Scripts/python.exe`**。
 > 复跑基线：`cd D:/aigc-detector && D:/ai_train/venv/Scripts/python.exe scripts/p2_baseline.py`；
-> 复跑全量测试：同解释器 `-m pytest -q`（预期 180 passed / 6 skipped）。
+> 复跑全量测试：同解释器 `-m pytest -q`（数据在 D:/ai_train 时预期 **196 passed / 6 skipped**；
+> CI 无本地数据时 `tests/test_split_integrity.py` 的 2 条 skip → 194 passed / 8 skipped）。
+> P2 干净重测：`scripts/build_genre_v8_split.py` → `scripts/p2_clean_eval.py`（读 `genre_v8/`）。
 
 
 ### 1.1 资产
@@ -125,6 +127,31 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
   中文仍 89.2%（真人语料不足，暂缓）。
 - 配平集英文有效 4 类（colloquial/descriptive/formal/instructional），academic 因 AI 样本不足剔除。
 - 数据分布记录见 `data/genre_bal/`；门禁3判断依据写入 P1 report。
+
+### 1.8 切分泄漏发现 + genre_v8 重建（2026-12-13 00:xx 回检，重要）
+
+做 P2 专用检测器时先按流程复用 v7 train 训练，test 上拿到 **100% 召回 / 0-1.7% 误报**
+（三个文体都是满分）。这种数字必须当缺陷查，不能当成果报。查完是两个真问题：
+
+1. **原文重复跨集**：v7 `test` 里 formal 41/191、instructional 88/192、descriptive 29/182、
+   colloquial 164/317 行的文本（<160 前缀归一化后完全相同）同时出现在 `train` 里。
+2. **根因在 `build_genre_v7.py` 的分组键**：
+   `gkey + "|" + hash(text + str(i)) % 50` —— 把**行下标**拼进了 hash。
+   配平阶段 `random.choices` 有放回抽样会造出完全相同的行，同文本不同下标 = 不同组，
+   于是同一条文本被分配到了 train 和 test 两边。**"分组留出"实际上不成立。**
+   另：4430 行里有 **1563 行（35%）是重复行**。
+
+修复（`scripts/build_genre_v8_split.py`，只重建切分，不重训、不重采语料）：
+- 按 `(top, is_ai, normalize(text))` 去重 → 4430 行收敛到 2867 行；
+- 分组键改为 `gkey + hash(normalize(text)) % 50`，**只依赖内容与来源、与行序无关**，
+  重复文本必然同组；
+- 贪心整组分配 70/10/20 → train 2006 / val 287 / test 574，泄漏自检 **0/574**；
+- 产出 `D:/ai_train/data/genre_v8/` + `split_report.json`；
+- 守卫测试 `tests/test_split_integrity.py`（数据不在时 skip）锁死"test 无原文重复"
+  与"分组键与行序无关"，防止 v7 的写法被改回来。
+
+**影响面（必须诚实说）**：P1 路由器的 0.9535、P2 基线 0.915/16.4%、阈值校准 0.942/7.3%
+都是在含泄漏的 v7 test 上算的。重测（不重训 ckpt）见 P2 实验 2 一节。
 
 ## §2 总体架构
 
@@ -281,6 +308,37 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
   其余 4 类真人样本 **为 0**；AI 召回 92.4%（colloquial AI 仅 52%）。中文路由器既训不了、
   也无法按文体核验误报，**维持暂缓**；缺口精确为 4 个文体各需 ≥150 条真人文本。
 
+**P2 实验 2（2026-12-13 00:xx 回检）：分文体专用检测器，在干净切分 genre_v8 上评测**
+脚本 `scripts/p2_genre_specialist.py`（v7 上跑出满分 → 查出泄漏）+ `scripts/p2_clean_eval.py`
+（v8 上重测）。做法：每个文体一个 char(2,5) TF-IDF + LR(class_weight=balanced) 二元分类器，
+**只在该文体的 train 行上拟合**，阈值用 train∪val 五折 CV 选（准则 F1−4·max(0,FPR−5%)），
+test 从不参与任何选择。对照方是**通用模型在同一 train∪val 上按同一准则定阈**后的结果
+（只跟 0.5 硬阈比会白送专用模型 10 几个点）。
+
+干净 test（574 行，0 泄漏）结果：
+
+| 文体 | n | AI/人 | 专用 F1 | 专用误报 | 通用校准 F1 | 通用校准误报 | ΔF1 | 跨生成器召回 | 判定 |
+|---|---|---|---|---|---|---|---|---|---|
+| formal | 144 | 53/91 | 0.972 | 3.3% | 0.953 | 3.3% | **+0.019** | 100%(44) | ❌ F1 差 0.001 未过 +2 点 |
+| instructional | 118 | 13/105 | 1.000 | 0.0% | 0.880 | 1.0% | +0.120 | 100%(9) | ✅（AI 仅 13 条，证据弱） |
+| descriptive | 141 | 82/59 | 0.988 | 1.7% | 0.938 | 5.1% | +0.050 | 96%(75) | ✅ 通过 |
+| colloquial | 171 | 16/155 | 1.000 | 0.0% | 0.970 | 0.6% | +0.030 | n/a（AI 太少） | ✅（AI 仅 16 条，证据弱） |
+
+同一轮里 v7 ckpt **不重训**直接在干净 test 上重测：路由器 AI 文体准确率 **0.9878**、
+人类 **0.9683**、gap **0.020**（门禁 3 通过，且比 v7 test 的 0.9535 更高——泄漏对路由器
+影响反而小，因为它的训练集与 v7 人/AI 分布无重复文本）；门禁 3「文体猜 AI」干净 test 上 **75.4%**。
+
+结论（要写进 P3 立项依据）：
+1. **阈值校准 + 干净评估后，通用模型在 formal/instructional 上的误报根本没那么糟**
+   （3.3% / 1.0%，此前 28.1% / 17.3% 是泄漏集 + 小 val 定阈的合成产物）。
+   之前"G-B/G-F 必须做专用检测器"的一半理由被收回。
+2. **唯一站得住的收益是 descriptive**（F1 +0.050、误报 5.1%→1.7%、AI 样本 82 条、
+   跨生成器召回 96%），这是当前唯一够格进入 P3 的子项目。
+3. formal 的 +0.019 是"打平"，不满足门禁 1；instructional/colloquial 的 AI 测试样本
+   只有 13/16 条，F1 看起来满分但没有统计学意义，**不据此立项**。
+4. 跨生成器召回 96-100% 说明专用模型不是纯指纹记忆，但跨生成器样本仍来自同一批
+   生成器家族（held-out 的只是其中一个），"未见过的模型"仍需单独测。
+
 ### P3 — 路由集成与回退
 **前置**：P1 + 至少 2 个 P2 子项目达标
 **步骤**：
@@ -329,6 +387,17 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
 > 16.4%（formal 28.1% / descriptive 33.3% / instructional 17.3% / colloquial 0.0%）。
 > P2 专用模型的"误报不升"按**该文体自己的 baseline** 比，整体数字（16.4%）不能拿来当护身符。
 > 目标线：≤5%，比 baseline 降幅 ≥50% 才算真正解决问题。
+>
+> **2026-12-13 修订（v7 切分泄漏被查实后）**：上面 16.4%/28.1%/33.3% 这组数字来自
+> **含 21-52% 重复原文的 v7 test**，且阈值由 106 条 val 定出，不能作为门禁基准。
+> 新的比较口径（`scripts/p2_clean_eval.py`）：在 **genre_v8**（0 泄漏，test 574 条）上，
+> 通用模型**也在同一 train∪val 上用同一准则定阈**后比：
+> formal 校准 F1 0.953 / 误报 **3.3%**、instructional 0.880 / **1.0%**、
+> descriptive 0.938 / **5.1%**、colloquial 0.970 / **0.6%**。
+> 专用模型必须打赢这组数字（+2 点 F1 且误报不升）才算过门禁 1/2。
+>
+> 附加要求（同一日起）：任何 P2 结论都必须附 **AI/人类样本条数**；
+> 某类 AI 测试样本 <30 条时只能记为"观察"，不得据此立项或发布。
 
 ---
 
@@ -363,4 +432,5 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
 | 2026-12-12 16:45 | P1 v7升级 | P0✅ P1✅(v7) P2-P4⬜ | macro 0.8945→0.9482;人类0.802→0.8939;gap0.169→0.098;纯numpy0.9535 | 无 | 全量回归178绿 |
 | 2026-12-12 17:05 | 30B仲裁否决 | P0✅ P1✅(v7) P2-P4⬜ | 30B-A3B Q3_K_M指令跟随坏(补全吐1.1.1/chat吐乱码),~20s/条 | 模型量化损坏 | 放弃洗标签,v7为当前最优 |
 | 2026-12-12 18:00 | cron回检#1 | P0✅ P1✅(v7) P2🔄 P3-P4⬜ | 测试180 passed/6 skipped(新增2条性能回归);远端HEAD与本地逐字节一致;路由器keymap缓存修正12.70→2.51ms(准确率0.9535不变);P2基线=通用模型v7留出集F1 0.915/误报16.4%;分文体阈值→0.942/7.3% | **门禁2基准更新**:formal误报28.1%/descriptive33.3%需专用模型;中文4类真人=0 | G-B/G-F立项理由坐实,colloquial降优先级;中文维持暂缓(各缺≥150真人) |
+| 2026-12-13 00:00 | cron回检#2 | P0✅ P1✅(v7) P2🔄 P3🔄部分 P4⬜ | **查出 v7 切分泄漏**:test 21-52% 原文在 train 里(根因 `hash(text+str(i))` 把行下标拼进分组键;全池 35% 是重复行)→ 建 genre_v8(2867 行,0 泄漏);干净集重测:v7 ckpt 不重训 acc AI 0.9878/人 0.9683 gap 0.020;专用检测器仅 **descriptive** 过门禁(F1 0.988 vs 校准 0.938,误报 5.1%→1.7%,AI 82 条,跨生成器 96%)、formal +0.019 打平不立项、instructional/colloquial AI 仅 13/16 条无统计意义;新增 `tests/test_split_integrity.py` 2 条守卫→ **196 passed/6 skipped** | 门禁1 formal 未过;门禁2 基准改为 v8 校准值(formal 3.3%/instructional 1.0%/descriptive 5.1%/colloquial 0.6%) | 收回"formal 必须做专用检测器"的一半理由;仅 descriptive 进 P3 候选;P2 结论必须附样本条数(AI<30 只记观察) |
 

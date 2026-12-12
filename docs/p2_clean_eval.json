@@ -1,0 +1,205 @@
+{
+  "data": "D:/ai_train/data/genre_v8",
+  "test_n": 574,
+  "sections": {
+    "router": {
+      "ckpt": "genre_en_v7 (no retrain)",
+      "acc_ai": 0.9878,
+      "acc_human": 0.9683,
+      "gap": 0.0195,
+      "per_class": {
+        "formal": {
+          "f1": 0.9619,
+          "recall": 0.9653
+        },
+        "instructional": {
+          "f1": 0.9831,
+          "recall": 0.9831
+        },
+        "descriptive": {
+          "f1": 0.9534,
+          "recall": 0.9433
+        },
+        "colloquial": {
+          "f1": 0.9942,
+          "recall": 1.0
+        }
+      },
+      "gate3_genre_guesses_ai": 0.7544
+    },
+    "specialist": {
+      "formal": {
+        "test_n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "specialist_thr": 0.22,
+        "specialist": {
+          "n": 144,
+          "n_ai": 53,
+          "n_human": 91,
+          "recall": 1.0,
+          "fpr": 0.03296703296703297,
+          "precision": 0.9464285714285714,
+          "f1": 0.9724770642201834
+        },
+        "general_thr": 0.95,
+        "general_calibrated": {
+          "n": 144,
+          "n_ai": 53,
+          "n_human": 91,
+          "recall": 0.9622641509433962,
+          "fpr": 0.03296703296703297,
+          "precision": 0.9444444444444444,
+          "f1": 0.9532710280373832
+        },
+        "general_at_0_5": {
+          "n": 144,
+          "n_ai": 53,
+          "n_human": 91,
+          "recall": 1.0,
+          "fpr": 0.24175824175824176,
+          "precision": 0.7066666666666667,
+          "f1": 0.828125
+        },
+        "delta_f1": 0.0192,
+        "delta_fpr": 0.0,
+        "gate_f1": false,
+        "gate_fpr": true,
+        "verdict": "❌F1不足",
+        "cross_generator": {
+          "held_out_generator": "?",
+          "n": 44,
+          "recall": 1.0
+        }
+      },
+      "instructional": {
+        "test_n": 118,
+        "n_ai": 13,
+        "n_human": 105,
+        "specialist_thr": 0.24,
+        "specialist": {
+          "n": 118,
+          "n_ai": 13,
+          "n_human": 105,
+          "recall": 1.0,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "f1": 1.0
+        },
+        "general_thr": 0.91,
+        "general_calibrated": {
+          "n": 118,
+          "n_ai": 13,
+          "n_human": 105,
+          "recall": 0.8461538461538461,
+          "fpr": 0.009523809523809525,
+          "precision": 0.9166666666666666,
+          "f1": 0.8799999999999999
+        },
+        "general_at_0_5": {
+          "n": 118,
+          "n_ai": 13,
+          "n_human": 105,
+          "recall": 1.0,
+          "fpr": 0.14285714285714285,
+          "precision": 0.4642857142857143,
+          "f1": 0.6341463414634146
+        },
+        "delta_f1": 0.12,
+        "delta_fpr": -0.0095,
+        "gate_f1": true,
+        "gate_fpr": true,
+        "verdict": "✅通过",
+        "cross_generator": {
+          "held_out_generator": "?",
+          "n": 9,
+          "recall": 1.0
+        }
+      },
+      "descriptive": {
+        "test_n": 141,
+        "n_ai": 82,
+        "n_human": 59,
+        "specialist_thr": 0.49,
+        "specialist": {
+          "n": 141,
+          "n_ai": 82,
+          "n_human": 59,
+          "recall": 0.9878048780487805,
+          "fpr": 0.01694915254237288,
+          "precision": 0.9878048780487805,
+          "f1": 0.9878048780487805
+        },
+        "general_thr": 0.87,
+        "general_calibrated": {
+          "n": 141,
+          "n_ai": 82,
+          "n_human": 59,
+          "recall": 0.9146341463414634,
+          "fpr": 0.05084745762711865,
+          "precision": 0.9615384615384616,
+          "f1": 0.9375000000000001
+        },
+        "general_at_0_5": {
+          "n": 141,
+          "n_ai": 82,
+          "n_human": 59,
+          "recall": 0.9878048780487805,
+          "fpr": 0.23728813559322035,
+          "precision": 0.8526315789473684,
+          "f1": 0.9152542372881356
+        },
+        "delta_f1": 0.0503,
+        "delta_fpr": -0.0339,
+        "gate_f1": true,
+        "gate_fpr": true,
+        "verdict": "✅通过",
+        "cross_generator": {
+          "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+          "n": 75,
+          "recall": 0.96
+        }
+      },
+      "colloquial": {
+        "test_n": 171,
+        "n_ai": 16,
+        "n_human": 155,
+        "specialist_thr": 0.18,
+        "specialist": {
+          "n": 171,
+          "n_ai": 16,
+          "n_human": 155,
+          "recall": 1.0,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "f1": 1.0
+        },
+        "general_thr": 0.05,
+        "general_calibrated": {
+          "n": 171,
+          "n_ai": 16,
+          "n_human": 155,
+          "recall": 1.0,
+          "fpr": 0.0064516129032258064,
+          "precision": 0.9411764705882353,
+          "f1": 0.9696969696969697
+        },
+        "general_at_0_5": {
+          "n": 171,
+          "n_ai": 16,
+          "n_human": 155,
+          "recall": 0.9375,
+          "fpr": 0.0,
+          "precision": 1.0,
+          "f1": 0.967741935483871
+        },
+        "delta_f1": 0.0303,
+        "delta_fpr": -0.0065,
+        "gate_f1": true,
+        "gate_fpr": true,
+        "verdict": "✅通过",
+        "cross_generator": null
+      }
+    }
+  }
+}
