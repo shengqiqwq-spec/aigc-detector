@@ -15,6 +15,8 @@ Model matrix scales from phones to desktops, and the runtime needs nothing but n
 - **numpy only**: the four linear tiers (tier1 / en / tier0 / en_tier0) ship pure-numpy inference paths, no sklearn needed; tier3 (CNN) is optional and requires torch
 - **100% local**: no network, no API cost, no data upload
 - **Zero-hallucination rewriting**: rule-based, never alters facts or numbers (but it barely moves the AI score — see below)
+- **🧪 Genre router (experimental, v0.5.0)**: pure-numpy English genre classifier, 4 classes macro F1 0.9482;
+  Chinese deferred, low-confidence falls back — see [DEV_PLAN_GENRE_ROUTER.md](docs/DEV_PLAN_GENRE_ROUTER.md) (not an academic-integrity judge)
 
 > 📖 Read **[怎么用好](docs/怎么用好.md)** first (Chinese) - it explains when the
 > detector is reliable, when it silently fails, and why it returns "cannot judge"
@@ -65,6 +67,31 @@ Windows users can double-click `启动Demo.bat`.
 | tier3 | CharTextCNN | 1.9MB | **0.9709** | — | — | Needs torch, 0.5ms |
 | tier0 | Hashing+SGD | ~260KB | **0.9579** | — | — | Mobile (Chinese, v2) |
 | en_tier0 | Hashing+SGD | ~260KB | **0.9616** | — | — | Mobile (English, v2) |
+
+### 🧪 Genre router (v0.5.0, experimental)
+
+Infrastructure to classify genre first, then pick a detection strategy. **English 4 classes only**;
+Chinese is deferred.
+
+```python
+from genre_router import detect_genre
+r = detect_genre("1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes.")
+# r = {"genre": "instructional", "confidence": 0.82, "reliable": True, ...}
+```
+
+| Metric | v7 | Note |
+|---|---|---|
+| Genre macro F1 | **0.9482** | colloquial / descriptive / formal / instructional |
+| AI-text genre F1 | 0.9915 | |
+| Human-text genre F1 | **0.8939** | was 0.802 before adding human data |
+| Pure-numpy accuracy | 0.9535 | 882-sample test set |
+
+- The old bottleneck was data, not the model: `colloquial` had zero human samples; adding 1800 HC3
+  human Q&A answers fixed it.
+- **Boundary**: this is a *genre classification* experiment, not a detection-accuracy gain.
+  `confidence < 0.45` means unreliable — fall back to the general detector. No Chinese router
+  (insufficient human multi-genre data).
+- Full plan (gates, failed experiments, review log): [DEV_PLAN_GENRE_ROUTER.md](docs/DEV_PLAN_GENRE_ROUTER.md).
 
 **Measured head to head** (30 real AI samples + 30 human samples, 100-500 chars):
 

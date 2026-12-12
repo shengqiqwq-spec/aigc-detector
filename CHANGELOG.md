@@ -1,3 +1,19 @@
+## v0.5.0 (2026-12-12)
+- **新增实验性功能：文体路由器（genre router）**——先判文体，再按文体选检测策略的基础设施
+  - `src/genre_router.py`：纯 numpy 推理，char-TFIDF(2,5)+多类 LR，输入文本 → (文体, 置信度)
+  - 英文 4 类可用：colloquial / descriptive / formal / instructional
+  - v7 模型（`ckpt/genre_en_v7/genre.npz`，2.9MB）：macro F1 **0.9482**、
+    AI 文体 F1 0.9915、人类文体 F1 0.8939、AI/人类差距 0.098、纯 numpy 准确率 0.9535
+  - 训练数据从 1014 条扩到 3107 条：关键发现是旧集 colloquial 类**零真人样本**，
+    补入 1800 条 HC3 真人问答后指标大幅提升（macro 0.8945→0.9482）
+  - 门禁3（文体标签猜 AI）从 94.2% 降到 50%（接近随机），文体与 AI 标签基本解耦
+  - 失败实验已记录、不采用：Qwen1.5B few-shot（人类 acc 31%）、规则重标注（37%）、
+    dual char+word（无增益）、30B-A3B Q3_K_M 标签仲裁（量化后指令跟随损坏）
+  - **中文路由器暂缓**（缺中文真人多文体语料），低置信度（<0.45）应回退通用检测器
+  - 长期研发计划 `docs/DEV_PLAN_GENRE_ROUTER.md` 随版发布，含 P0-P4 门禁与回检记录
+- 修复遗留 UI 测试断言（`showRejected(data, elapsed)` 签名），全量回归 **178 passed / 6 skipped**
+- 发布安全审计：全仓 + git 历史扫描私钥/token/个人邮箱/手机号/学号/学生姓名，无泄露
+
 ## v0.4.6 (2026-11-21)
 - 修复 en_tier0 v2 遗留的旧标定：移除 `(0.25,0.80)` 重标定
   - 起因：v2 换 SGD 后原始分数分离度极好（AI 中位 0.980 / 人类 0.002），
