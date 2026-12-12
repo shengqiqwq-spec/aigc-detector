@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """P0 v4: 生成配平版数据集 genre_bal/ (英文门禁3已解除, 中文标注不足)"""
-import os, json, glob, collections, random
+import os, json, collections, random
 D=r"D:\ai_train\data\genre"; OUT=r"D:\ai_train\data\genre_bal"
 os.makedirs(OUT,exist_ok=True)
 for lang in ["en","zh"]:

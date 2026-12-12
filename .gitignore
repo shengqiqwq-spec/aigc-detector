@@ -26,6 +26,7 @@ npu_run.log
 # 工具缓存
 .pytest_cache/
 .ruff_cache/
+.local/
 .coverage
 htmlcov/
 

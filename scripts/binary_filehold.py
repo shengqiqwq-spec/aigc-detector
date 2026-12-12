@@ -1,5 +1,5 @@
 
-import os,json,glob,warnings,time
+import os,json,glob,warnings
 warnings.filterwarnings("ignore")
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -19,7 +19,6 @@ def load(pfx,exclude=()):
             if isinstance(a,str) and 20<len(a.strip())<2000:xs.append(a.strip());ys.append(0)
         for a in (d.get("chatgpt_answers") or []):
             if isinstance(a,str) and 20<len(a.strip())<2000:xs.append(a.strip());ys.append(1)
-    pattern="ai_"+pfx[2:]+"_" if pfx.startswith("ai") else pfx+"_"
     realpfx="ai_zh_" if pfx.startswith("zh") else "ai_en_"
     for p in sorted(glob.glob(os.path.join(DATA,realpfx+"*.jsonl"))):
         b=os.path.basename(p)

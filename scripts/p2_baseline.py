@@ -47,7 +47,8 @@ def best_f1(pairs):
         tp = sum(1 for p, y in pairs if p >= t and y == 1)
         fn = sum(1 for p, y in pairs if p < t and y == 1)
         fp = sum(1 for p, y in pairs if p >= t and y == 0)
-        tn = sum(1 for p, y in pairs if p < t and y == 0)
+        # tn 不参与 F1 选阈, 但保留在这里方便手工核对混淆矩阵
+        _tn = sum(1 for p, y in pairs if p < t and y == 0)
         rec = tp / (tp + fn) if tp + fn else 0.0
         prec = tp / (tp + fp) if tp + fp else 0.0
         f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0

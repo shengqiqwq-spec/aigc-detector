@@ -11,7 +11,6 @@ CKPT_DIR = _os.environ.get("AIGC_CKPT_DIR", _os.path.join(_ROOT, "ckpt"))
 
 import json, time, random
 from sklearn.feature_extraction.text import HashingVectorizer
-from sklearn.naive_bayes import MultinomialNB
 from sklearn.metrics import f1_score, roc_auc_score
 import joblib
 

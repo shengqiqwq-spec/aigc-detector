@@ -13,7 +13,6 @@
 
 用法: D:/ai_train/venv/Scripts/python.exe scripts/p2_threshold_calib.py
 """
-import collections
 import json
 import os
 import sys

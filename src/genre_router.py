@@ -12,7 +12,6 @@ docs/DEV_PLAN_GENRE_ROUTER.md。中文暂无可用模型(真人语料不足)。
     detect_genre("一段英文文本")  -> {"genre": "formal", "confidence": 0.87, "lang_hint": "en"}
 """
 import os
-import re
 import numpy as np
 
 _MODEL = None
