@@ -20,6 +20,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Backslash filenames are legal on Linux and fatal on Windows: the job
+      # above would go green while every Windows clone dies with
+      # "error: invalid path". Guard the index instead of trusting the runner.
+      - name: Reject backslash paths
+        shell: bash
+        run: |
+          bad=$(git ls-files | grep '\\' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Git paths must not contain backslashes (breaks Windows checkout):"
+            printf '%s\n' "$bad"
+            exit 1
+          fi
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
@@ -71,3 +84,9 @@ jobs:
       - name: Human text must not be flagged
         run: |
           python -c "import sys; sys.path.insert(0,'src'); import model_zoo as M; cases=['今天下午去超市买了点菜，回来路上碰到老同学，聊了半个多小时。他说最近换了工作，离家近了不少。','so i finally tried that new coffee place downtown yesterday, honestly not worth the hype.']; [ (lambda r: (r.get('error') is None) and r['ai_probability']<0.5 or (_ for _ in ()).throw(AssertionError(r)))(M.detect(t)) for t in cases ]; print('ok: human text stays low')"
+      - name: Genre switch works and stays out of the way
+        run: |
+          python -c "import sys; sys.path.insert(0,'src'); import model_zoo as M; t='1. Preheat the oven to 180C. 2. Mix the flour and sugar. 3. Bake for 20 minutes.'; a=M.detect(t); b=M.detect(t, use_genre=True); assert 'genre' not in a, a; assert b['router_decision'] in ('genre_used','fallback_generic'), b; assert a['ai_probability']==b['ai_probability'], (a,b); print('ok: genre switch', b['genre'], b['genre_confidence'])"
+      - name: Genre router refuses non-English text
+        run: |
+          python -c "import sys; sys.path.insert(0,'src'); import genre_router as G; r=G.detect_genre('今天下午去超市买了点菜，回来路上碰到老同学。'); assert r['genre']=='unknown' and r['reliable'] is False, r; print('ok: non-English rejected')"

@@ -17,11 +17,26 @@ try:
 except Exception:
     pass
 
+# detect() has its own 500k-character cap, but the body is read into memory
+# before that check ever runs. Without a cap here a single request with
+# `Content-Length: 2147483647` makes the process try to allocate 2GB instead of
+# answering 413. 4MB is ~1.6x the largest text the detector accepts (500k chars).
+MAX_BODY = 4 * 1024 * 1024
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def _cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def _json(self, status, payload):
+        body = json.dumps(payload, ensure_ascii=False).encode()
+        self.send_response(status)
+        self._cors()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers(); self.wfile.write(body)
 
     def do_OPTIONS(self):
         self.send_response(200); self._cors(); self.end_headers()
@@ -56,33 +71,38 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path != "/detect":
             self.send_response(404); self.end_headers(); return
         try:
-            n = int(self.headers.get("Content-Length", 0))
+            raw_len = self.headers.get("Content-Length") or "0"
+            try:
+                n = int(raw_len)
+            except ValueError:
+                self._json(400, {"error": "invalid Content-Length",
+                                 "received": raw_len})
+                return
+            if n < 0:
+                self._json(400, {"error": "invalid Content-Length",
+                                 "received": raw_len})
+                return
+            if n > MAX_BODY:
+                self._json(413, {"error": "request body too large",
+                                 "limit_bytes": MAX_BODY, "received_bytes": n})
+                return
             data = json.loads(self.rfile.read(n) or b"{}")
             text = data.get("text", "")
             if not isinstance(text, str):
                 # 非字符串 text 不能直接 .strip() —— 旧的 AttributeError 会把
                 # "'list' object has no attribute 'strip'" 当错误返回, 泄露实现
                 # 细节且对调用方不友好。给明确的结构化提示。
-                body = json.dumps({"error": "text must be a string",
-                                   "received_type": type(text).__name__},
-                                  ensure_ascii=False).encode()
-                self.send_response(400); self._cors()
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers(); self.wfile.write(body)
+                self._json(400, {"error": "text must be a string",
+                                 "received_type": type(text).__name__})
                 return
             if not text.strip():
                 raise ValueError("empty text")
-            r = M.detect(text)
-            body = json.dumps(r, ensure_ascii=False).encode()
-            self.send_response(200); self._cors()
-            self.send_header("Content-Type","application/json")
-            self.end_headers(); self.wfile.write(body)
+            # use_genre 打开 v0.5 的文体路由 (只对英文生效), 会多返回
+            # genre / genre_confidence / router_decision 三个字段。
+            r = M.detect(text, use_genre=bool(data.get("use_genre")))
+            self._json(200, r)
         except Exception as e:
-            body = json.dumps({"error": str(e)}, ensure_ascii=False).encode()
-            self.send_response(400); self._cors()
-            self.send_header("Content-Type","application/json")
-            self.end_headers(); self.wfile.write(body)
+            self._json(400, {"error": str(e)})
 
     def log_message(self, *a):
         pass

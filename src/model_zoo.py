@@ -177,6 +177,7 @@ def pred_tier1(text):
     return float(clf.predict_proba(vec.transform([text]))[0, 1])
 
 def pred_tier1o(text):
+    """DEPRECATED: ckpt/detector_zh_tfidf 已不存在, 调用必然 ModuleNotFoundError。"""
     d = os.path.join(BASE, "detector_zh_tfidf")       # 原版
     vec = _load_joblib(d, "tfidf.joblib")
     clf = _load_joblib(d, "clf.joblib")
@@ -275,6 +276,7 @@ def pred_tier3(text):
     return _CACHE["cnn_aug"](text)
 
 def pred_tier3o(text):
+    """DEPRECATED: ckpt/detector_tier3_cnn 已不存在, 调用必然 FileNotFoundError。"""
     if "cnn_orig" not in _CACHE:
         _CACHE["cnn_orig"] = _make_cnn_predictor("detector_tier3_cnn")  # 原版
     return _CACHE["cnn_orig"](text)
@@ -474,7 +476,29 @@ def _split_for_detection(text, target=400):
     return res
 
 
-def detect(text, tier="auto"):
+def _genre_fields(text, lang):
+    """文体路由结果 —— v0.5 的 genre router 在这里才真正接进主链路。
+
+    默认不启用 (detect(use_genre=False)): 分文体检测器还没做, 当前路由只是
+    给调用方一个可选的文体标签, 不改变 ai_probability。
+
+    非英文直接标 not_applicable, 因为路由器只在英文语料上训练过。
+    """
+    if lang != "en":
+        return {"genre": None, "genre_confidence": 0.0,
+                "router_decision": "not_applicable"}
+    try:
+        from genre_router import detect_genre
+        g = detect_genre(text)
+    except Exception:
+        # 模型缺失/加载失败不能让整个检测失败 —— 文体是附加信息, 不是主结果
+        return {"genre": None, "genre_confidence": 0.0,
+                "router_decision": "router_unavailable"}
+    return {"genre": g["genre"], "genre_confidence": g["confidence"],
+            "router_decision": "genre_used" if g["reliable"] else "fallback_generic"}
+
+
+def detect(text, tier="auto", use_genre=False):
     # 输入校验: 空/纯空白/过短无意义输入直接返回明确结果, 不做无意义的概率猜测
     if text is None:
         text = ""
@@ -548,6 +572,11 @@ def detect(text, tier="auto"):
         chosen = tier
     if chosen not in _ALL_PREDICTORS:
         chosen = "tier1"
+    if use_genre:
+        # 路由约 0.5ms, 放在计时器外面, 不计入 latency_ms
+        genre_fields = _genre_fields(text, lang)
+    else:
+        genre_fields = None
     t0 = time.time()
     # 长文分段聚合: 只对主力档生效。tier0/en_tier0 是 Hashing+NB 轻量档,
     # 没有在长文上验过分段行为, 保持原样。
@@ -581,21 +610,23 @@ def detect(text, tier="auto"):
     # 极好(AI中位0.980/人类中位0.002), 该标定反而把人类误报从~2.5%抬到~5.5%,
     # 与主 en 档 v9 同理(见上方注释), 故移除。3种子实测: 误报 5-6.6%->2.5-3.8%,
     # 召回仅微降 0.2-0.5%(仍>99%)。
-    _EN_CAL = {}  # 所有档位均不再标定; 保留字典以兼容下方逻辑
-    if chosen in _EN_CAL:
-        CAL_LO, CAL_HI = _EN_CAL[chosen]
-        p = (p - CAL_LO) / (CAL_HI - CAL_LO) * 0.5 + 0.5
-        p = min(0.999, max(0.001, p))
+    # 英文档概率标定: all tiers dropped it. en_tier0's old (0.25,0.80) map was
+    # built for the NB era and inflates human FPR on the SGD model (see v0.4.6
+    # changelog). The empty dict + `if chosen in {}` branch that used to sit
+    # here never executed and only made readers believe a calibration still runs.
 
     # 分桶F1来自 report.json 的实测评测(分组防泄漏切分)
     if n >= 200: confidence = "高(长文本 F1~0.99)"
     elif n >= 80: confidence = "中(80-200字 F1~0.98)"
     elif n >= 40: confidence = "中低(40-80字 F1~0.95)"
     else: confidence = "低(<40字,仅供参考)"
-    return {"language": lang, "tier": chosen, "ai_probability": round(p, 4),
-            "bucket": bucket(p), "confidence": confidence, "text_len": n,
-            "latency_ms": round((time.time()-t0)*1000, 1),
-            "profile": prof if tier == "auto" else "manual"}
+    result = {"language": lang, "tier": chosen, "ai_probability": round(p, 4),
+              "bucket": bucket(p), "confidence": confidence, "text_len": n,
+              "latency_ms": round((time.time()-t0)*1000, 1),
+              "profile": prof if tier == "auto" else "manual"}
+    if genre_fields is not None:
+        result.update(genre_fields)
+    return result
 
 if __name__ == "__main__":
     # Windows 控制台默认 cp1252/cp936, 直接 print 中文会 UnicodeEncodeError。
@@ -639,7 +670,7 @@ if __name__ == "__main__":
         print("\n注: '首次'含模型加载/import开销; '热推理'是 200 次调用的中位数")
         sys.exit(0)
     USAGE = ('用法: python model_zoo.py "文本" [--tier tier1|tier0|en|en_tier0] '
-             '[--benchmark] [--info]')
+             '[--genre] [--benchmark] [--info]')
     if not args:
         print(USAGE); sys.exit(1)
 
@@ -655,7 +686,7 @@ if __name__ == "__main__":
     # 取第一个非选项、且不是 --tier 值 的参数作为待检测文本。
     # 以前直接 args[0], 于是 `--tier tier1` 会把 "--tier" 当成文本去检测,
     # 输出一个 JSON 好像真做了什么事。
-    KNOWN_FLAGS = ("--benchmark", "--info", "--tier")
+    KNOWN_FLAGS = ("--benchmark", "--info", "--tier", "--genre")
     text = None
     skip_next = False
     for a in args:
@@ -674,4 +705,5 @@ if __name__ == "__main__":
         print(f"错误: 没有给出待检测的文本\n{USAGE}", file=sys.stderr)
         sys.exit(2)
 
-    print(json.dumps(detect(text, tier), ensure_ascii=False, indent=2))
+    print(json.dumps(detect(text, tier, use_genre="--genre" in args),
+                     ensure_ascii=False, indent=2))

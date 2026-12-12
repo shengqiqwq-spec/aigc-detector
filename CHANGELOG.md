@@ -1,3 +1,20 @@
+## v0.5.1 (2026-12-12)
+- **文体路由器接进主链路**（v0.5.0 的库一直没人调用：CLI/HTTP/库都拿不到 genre）
+  - `detect(text, use_genre=True)` 多返回 `genre` / `genre_confidence` / `router_decision`
+  - CLI `--genre`，HTTP `{"use_genre": true}`；默认关闭，`ai_probability` 不受影响
+  - 非英文输入返回 `router_decision="not_applicable"`，不回退成假标签
+- **修复中文被英文文体模型谎报**：v0.5.0 下中文 AI 文本被判 `descriptive` / 0.6569 /
+  `reliable=True`，下游照这个标签路由就是错的。加拉丁字母占比守卫（<50% 直接拒绝）
+- **HTTP 请求体上限 4MB**：原来 `rfile.read(Content-Length)` 没有上限，一个
+  `Content-Length: 2147483647` 就能让进程尝试分配 2GB 内存；现在返回 413，
+  非法 Content-Length 返回 400
+- **修复 Windows clone**：`docs\能力边界说明.md` 等 3 个路径把反斜杠写进了文件名，
+  `git clone` 在 Windows 上以 `error: invalid path` 失败、工作树无法 checkout。
+  内容字节未变，只改路径；CI 增加反斜杠路径守卫（Linux 上合法，所以以前一直是绿的）
+- 清理：`pred_tier1o` / `pred_tier3o` 指向已不存在的 ckpt 目录，标注 DEPRECATED；
+  移除永不执行的空标定分支 `_EN_CAL`
+- 新增 14 项测试（`tests/test_genre_integration.py`）：开关幂等、中文拒绝、413/400
+
 ## v0.5.0 (2026-12-12)
 - **新增实验性功能：文体路由器（genre router）**——先判文体，再按文体选检测策略的基础设施
   - `src/genre_router.py`：纯 numpy 推理，char-TFIDF(2,5)+多类 LR，输入文本 → (文体, 置信度)

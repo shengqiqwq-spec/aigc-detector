@@ -81,7 +81,7 @@ Windows 用户可直接双击 `启动Demo.bat`。
 > 话题外检出率 **97.5%**（p 中位 0.990），混入训练后人类误报仍 0.00%。
 > 那几条低分手写样本过于简短、不在真实生成分布里，不代表模型能力。
 
-### 🧪 文体路由器（v0.5.0 实验性）
+### 🧪 文体路由器（v0.5.x 实验性）
 
 先判文体、再按文体选检测策略的基础设施。当前**仅英文 4 类可用**，中文暂缓。
 
@@ -90,6 +90,27 @@ from genre_router import detect_genre
 r = detect_genre("1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes.")
 # r = {"genre": "instructional", "confidence": 0.82, "reliable": True, ...}
 ```
+
+v0.5.1 起它接进了主检测链路，但**默认关闭**（分文体检测器还没做，路由不改变 `ai_probability`）：
+
+```bash
+# CLI
+python src/model_zoo.py --genre "1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes."
+
+# HTTP
+curl -X POST http://127.0.0.1:8000/detect -H 'Content-Type: application/json' \
+  -d '{"text":"1. Preheat the oven. 2. Mix the flour.","use_genre":true}'
+```
+
+```python
+# 库
+from model_zoo import detect
+detect(text, use_genre=True)
+# 多出 genre / genre_confidence / router_decision 三个字段
+```
+
+非英文输入返回 `router_decision="not_applicable"` —— 路由器只在英文语料上训练，
+v0.5.0 会把中文强行分到 4 个英文类别之一并标 `reliable=True`，v0.5.1 直接拒绝。
 
 | 指标 | v7 值 | 说明 |
 |---|---|---|

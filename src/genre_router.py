@@ -43,6 +43,14 @@ def _load():
     _MODEL["keymap"] = {k: int(idx[i]) for i, k in enumerate(keys)}
     return _MODEL
 
+def _latin_ratio(text):
+    """拉丁字母在全部字母中的占比。英文模型只对拉丁文本负责。"""
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return 0.0
+    latin = sum(1 for c in letters if c.isascii())
+    return latin / len(letters)
+
 def _ngrams(text, m):
     a, b = m["ng"]
     t = text.lower() if m["lowercase"] else text
@@ -56,11 +64,20 @@ def _ngrams(text, m):
 
 def detect_genre(text):
     if not isinstance(text, str) or not text.strip():
-        return {"genre": "unknown", "confidence": 0.0, "reliable": False}
+        return {"genre": "unknown", "confidence": 0.0, "reliable": False,
+                "reason": "empty_input"}
+    # 语言守卫: 训练语料是英文, 但这里原来不检查语言, 于是中文/日文会被强行塞进
+    # 4 个英文类别之一, 还常常给出 0.6 以上的置信度 + reliable=True。
+    # 实测中文 AI 文本 -> descriptive / 0.6569 / reliable=True, 下游照这个标签
+    # 路由就是错的。宁可返回 unknown, 也不能给一个自己都不该负责的答案。
+    if _latin_ratio(text) < 0.5:
+        return {"genre": "unknown", "confidence": 0.0, "reliable": False,
+                "lang_hint": "non_en", "reason": "english_model_only"}
     m = _load()
     grams = _ngrams(text, m)
     if not grams:
-        return {"genre": "unknown", "confidence": 0.0, "reliable": False}
+        return {"genre": "unknown", "confidence": 0.0, "reliable": False,
+                "reason": "no_features"}
     # 构建词频向量 (与 sklearn TfidfVectorizer 对齐)
     tf = {}
     for g in grams:
