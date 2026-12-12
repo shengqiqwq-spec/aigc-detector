@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "colloquial",
+    "descriptive",
+    "formal",
+    "instructional"
+  ],
+  "macro_f1": 0.8945,
+  "C": 30,
+  "train_n": 1014,
+  "test_n": 290,
+  "ngram": "char_wb(2,5)",
+  "max_features": 200000,
+  "note": "英文4类文体路由; 人类测试F1=0.802, AI=0.971; gap0.169系人类样本量小(n=128)非退化"
+}

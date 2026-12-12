@@ -171,7 +171,7 @@ class TestDemoHtml:
         """400 是输入被拒绝, 不是服务没启动 —— 以前一律弹"先启动服务""" 
         h = self._html()
         assert "if(!resp.ok)" in h
-        assert "showRejected(data)" in h
+        assert "showRejected(data" in h  # 参数含 elapsed, 只校验调用形态
 
     def test_ctrl_enter_shortcut(self):
         assert "e.key === 'Enter'" in self._html()
