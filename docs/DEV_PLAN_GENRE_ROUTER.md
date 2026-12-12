@@ -11,8 +11,8 @@
 
 | 阶段 | 状态 | 完成日期 | 关键产物 | 备注 |
 |---|---|---|---|---|
-| P0 统一标签与数据总线 | ✅ 完成（英文）/ ⏸️ 中文 | 2026-12-12 | `data/genre/`、`data/genre_bal/`、`scripts/collect_human_genres.py`、`balance_genre_dataset.py` | 采集 SE 真人语料1971条;配平后英文门禁3解除(文体猜AI 94.2%→51.9%);中文真人语料仍不足 |
-| P1 文体识别 AI | ✅ 完成（英文4类，v7质量升级） | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`tests/test_genre_router.py` | v7: macro F1 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy准确率0.9535;中文暂缓 |
+| P0 统一标签与数据总线 | ✅ 完成（英文）/ 🔄 中文（真人语料已补齐 §1.9，切分+合并待做） | 2026-12-12 | `data/genre/`、`data/genre_bal/`、`scripts/collect_human_genres.py`、`scripts/collect_human_genres_zh.py`、`balance_genre_dataset.py` | SE 真人 1971 条;配平后英文门禁3解除(94.2%→51.9%);2026-12-13 补中文 v2ex 真人 765 条(4 类各≥151),"文体猜AI" 89.2%→63.5% 门禁解除 |
+| P1 文体识别 AI | ✅ 完成（英文4类，v7质量升级）/ ⏸️ 中文（语料已备，未训练） | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`tests/test_genre_router.py` | v7: macro F1 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy准确率0.9535;中文路由器下一轮可训 |
 | P2 分文体检测器（7 子项目） | 🔄 进行中（专用检测器实验完成） | — | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json` | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(+0.050,FPR 5.1→1.7%),formal +0.019 打平不立项 |
 | P3 路由集成与回退 | 🔄 部分实现（v0.5.1 已接 detect(use_genre=)） | — | `model_zoo.detect(use_genre=True)` → genre/genre_confidence/router_decision | 无专用检测器可路由,当前只输出文体标签不改变概率 |
 | P4 文档/CI/发布 | ⬜ 未开始 | — | 中英 README + CHANGELOG | CI 全绿 |
@@ -152,6 +152,67 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
 
 **影响面（必须诚实说）**：P1 路由器的 0.9535、P2 基线 0.915/16.4%、阈值校准 0.942/7.3%
 都是在含泄漏的 v7 test 上算的。重测（不重训 ckpt）见 P2 实验 2 一节。
+
+### 1.9 中文真人语料源打通 + 节点纯度实测（2026-12-13 06:00 回检，重要）
+
+§1.7 记的"中文真人多文体语料缺口（4 类各需 ≥150）"本轮打通了，但过程里踩了两个坑，都值得写死：
+
+**A. 网络与取数路径（实测，不是猜）**
+- 复测：知乎 403、百度贴吧 403、cnbeta 000（仍不通）；**v2ex 站点与 API 均 200**
+  （§1.7 记的"v2ex 超时"已恢复），`x-rate-limit-limit: 600/h`；豆瓣/澎湃/虎扑/IT之家/
+  sspai/36 氪站点 200（未评估，作备选）。
+- `/api/topics/show.json?node_name=X` **忽略 `p` 参数**（p=1/2/3 返回同一批 id），
+  单节点只给最新 10 条 → 去短去重后约 7 条。**只靠 API 补不到 150 条/文体。**
+- `/go/<node>?p=N` 可翻页（约 20 个 id/页）；正文走 `/api/topics/show.json?id=` 只对
+  **第 1 页**的 topic 有效，更深的旧 topic 一律 **403**（不是限速：同时
+  `x-rate-limit-remaining` 仍 599）。踩坑代价：把 403 当网络故障重试 3 次退避，
+  一条白等约 40s，第一轮在 movie 节点上原地磨了 5 分钟没进一条。
+- 修法（`scripts/collect_human_genres_zh.py`，已实测）：第 1 页走 API，**第 2 页起直接解析
+  `/t/<id>` 的 `topic_content`**；4xx 一律 `Skipped` 不重试。稳定产出约 **5s/条**
+  （1 次列表页/20 条 + 1 次正文页/条），一次 6h 回检窗口能采 300–400 条。
+
+**B. 节点语义 ≠ 顶层文体（§1.7 "site≠genre" 的中文版，比英文更隐蔽）**
+逐节点读样本后修正映射，**重标 100 条**：
+
+| 节点 | 初判 | 实读 | 结论 |
+|---|---|---|---|
+| jobs | formal | 招聘启事/岗位职责/JD | ✅ 唯一纯正式源 |
+| career | formal | offer 比较、"各位佬怎么选" | ❌ 口语求教 |
+| edu | formal | 教育话题议论/成绩复述 | ❌ 口语议论 |
+| car | descriptive | 车险报价咨询、追尾经过叙述 | ❌ 口语叙事 |
+| programmer | instructional | 观点长文、被约谈经历 | ❌ 观点/经历 |
+| movie / tv / travel | descriptive | 影评、剧评、游记 | ✅ |
+| games / music | descriptive | 自家项目介绍、播放器发版说明、AI 音乐吐槽 | 🟡 产品介绍(属 §3.1 descriptive) 与吐槽混杂 |
+| create / android / linux / python / nas | instructional | 折腾记录、排障过程、工具介绍 | ✅（nas/python 夹约 1/3 求推荐帖） |
+
+**产出（`D:/ai_train/data/genre_human_zh/`，765 条去重后）**
+
+| 文体 | n | 中位长 | ≥300字 | 节点数 | 节点分布 |
+|---|---|---|---|---|---|
+| formal | 151 | 886 | 144 | 1 | jobs |
+| descriptive | 218 | 285 | 98 | 5 | movie 63 / tv 42 / travel 42 / games 42 / music 29 |
+| instructional | 184 | 441 | 130 | 5 | create 48 / android 46 / linux 40 / nas 25 / python 25 |
+| colloquial | 212 | 319 | 118 | 8 | life 29 / ideas 29 / share 29 / qna 25 / career 25 / edu 25 / car 22 / programmer 28 |
+
+**门禁 3 复算（只算计数，不训练）**：把上述真人样本与 `genre_bal/zh` 的 AI 样本按文体合并，
+"文体猜 AI"加权多数类准确率 **89.2% → 63.5%**（含 academic 单类 67:0 全 AI）；
+按英文同口径剔除 academic 后 **70.6%**，**均 < 80% → 中文门禁 3 解除** ✅。
+
+**还没做（下一轮，别当成已完成）**
+1. 未并入训练集、未训中文路由器：`genre_human_zh/` 只是采集产物，`genre_bal/zh` 与
+   `genre/zh` 没有改动。
+2. 并入前必须按 §5 P0 步骤 5 分组切分：`gkey = v2ex:<node>`，大节点（jobs 151、
+   movie 63）按 `hash(norm(text)) % 50` 分片后再贪心分配 70/10/20，并跑
+   `tests/test_split_integrity.py` 口径的"test 无原文重复"自检。
+3. **单源风险**：formal 151 条全来自 jobs 一个节点，"留出来源"切分会退化成
+   "留出 jobs"，formal 的人类侧实际上没有跨来源验证。补量需再找 1–2 个正式文体源
+   （候选：v2ex `career` 的招聘帖、外站公告类）。
+4. 风险标注：v2ex 正文可能夹带作者用 AI 生成/贴入的内容，未做自动过滤，人工目检
+   未见批量；并入前应抽样量化。
+5. 关键词"文体命中率"（`p0_zh_genre_probe.py`）在 descriptive 上只有 7–17%，
+   属**标记词表太窄**而非标签错（影评/游记不命中"性能/对比/值得"）；该指标只作提示，
+   不得当精度用（同 `references` 里"规则式不是路由器"的结论）。
+
 
 ## §2 总体架构
 
@@ -375,6 +436,11 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
   天然不同（同一棵树、不同提交对象），所以"远端与本地一致"的判定标准是
   **逐个文件比对 blob sha（内容寻址，字节级相同）**，不是比 commit sha。
   推送脚本：`scripts/push_via_api.py 文件...`（建 blob→建 tree→建 commit→PATCH refs/heads/master→回读校验）。
+- **比对坑（2026-12-13 06:00 回检实测）**：仓库开了 autocrlf，工作区文件是 CRLF、仓库内 blob 是 LF。
+  用 `git hash-object <file>` 得到的是 **LF 版的 sha**，而 `gh api contents` 返回的是**远端实际存储字节**
+  —— 两者一比，docs/、src/genre_router.py 等 CRLF 文件在"内容逐字节相同"的情况下也会报 DIFF。
+  正确做法：直接对原始字节算 `sha1(b"blob %d\0" + data)`（Python 里 `hashlib`），
+  或 `git hash-object --no-filters`。看到 DIFF 先按这个口径复核，再判断是不是真不同步。
 - **删除条件**：仅当 §8 完成定义全部满足，先删除 cron 回检 job，
   再将本文档移入 `docs/archive/`（不直接物理删除，保留历史）。
 
@@ -438,4 +504,5 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 | 2026-12-12 17:05 | 30B仲裁否决 | P0✅ P1✅(v7) P2-P4⬜ | 30B-A3B Q3_K_M指令跟随坏(补全吐1.1.1/chat吐乱码),~20s/条 | 模型量化损坏 | 放弃洗标签,v7为当前最优 |
 | 2026-12-12 18:00 | cron回检#1 | P0✅ P1✅(v7) P2🔄 P3-P4⬜ | 测试180 passed/6 skipped(新增2条性能回归);远端HEAD与本地逐字节一致;路由器keymap缓存修正12.70→2.51ms(准确率0.9535不变);P2基线=通用模型v7留出集F1 0.915/误报16.4%;分文体阈值→0.942/7.3% | **门禁2基准更新**:formal误报28.1%/descriptive33.3%需专用模型;中文4类真人=0 | G-B/G-F立项理由坐实,colloquial降优先级;中文维持暂缓(各缺≥150真人) |
 | 2026-12-13 00:00 | cron回检#2 | P0✅ P1✅(v7) P2🔄 P3🔄部分 P4⬜ | **查出 v7 切分泄漏**:test 21-52% 原文在 train 里(根因 `hash(text+str(i))` 把行下标拼进分组键;全池 35% 是重复行)→ 建 genre_v8(2867 行,0 泄漏);干净集重测:v7 ckpt 不重训 acc AI 0.9878/人 0.9683 gap 0.020;专用检测器仅 **descriptive** 过门禁(F1 0.988 vs 校准 0.938,误报 5.1%→1.7%,AI 82 条,跨生成器 96%)、formal +0.019 打平不立项、instructional/colloquial AI 仅 13/16 条无统计意义;新增 `tests/test_split_integrity.py` 2 条守卫→ **196 passed/6 skipped** | 门禁1 formal 未过;门禁2 基准改为 v8 校准值(formal 3.3%/instructional 1.0%/descriptive 5.1%/colloquial 0.6%) | 收回"formal 必须做专用检测器"的一半理由;仅 descriptive 进 P3 候选;P2 结论必须附样本条数(AI<30 只记观察) |
+| 2026-12-13 06:00 | cron回检#3 | P0✅(英)🔄(中) P1✅(v7) P2🔄 P3🔄部分 P4⬜ | **中文语料缺口打通**:v2ex 恢复 200,取数路径实测(API 忽略 p 参数;深页 topic API 403→改解析 /t/<id> topic_content;4xx 不重试,5s/条);采真人 **765 条**(formal 151 jobs/descriptive 218 五源/instructional 184 五源/colloquial 212 八源,4 类各≥151);逐节点目检后重标 100 条(career/edu/car 实为口语,programmer 为观点帖);**中文"文体猜AI" 89.2%→63.5%(4 类口径 70.6%)<80%,门禁3 解除**;P2 干净评估逐项复现(formal +0.019❌/descriptive +0.050✅);196 passed/6 skipped(新增 `tests/test_zh_collector.py` 3 条守卫→199);远端逐字节一致(发现 git hash-object 与 autocrlf 的假 DIFF 坑,已写进 §6) | 未过:门禁1 formal;未做:中文切分/合并/训练(P0 步骤5);formal 单源(jobs)有"留出来源"退化风险 | 新增 `scripts/collect_human_genres_zh.py` + `p0_zh_genre_probe.py`;下一轮按 §1.9「还没做」1-5 执行 |
 
