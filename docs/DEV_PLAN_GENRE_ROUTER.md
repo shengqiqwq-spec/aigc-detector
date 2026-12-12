@@ -370,6 +370,11 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
   报告：各阶段进度、上次回检后的变更、卡点、门禁触发情况。
 - **回检结果**追加到 §9 回检记录表。
 - **动态守护**：旧的超时守护（守到 2026-11-21）已过期；本项目周期以 cron 回检为准。
+- **推送约定（2026-12-13 起）**：本机 github.com 直连不通，`git push` 走不了，一律用
+  `gh api` blob→tree→commit→PATCH ref 推送。这样远端 commit sha 与本地 `git log` 的 sha
+  天然不同（同一棵树、不同提交对象），所以"远端与本地一致"的判定标准是
+  **逐个文件比对 blob sha（内容寻址，字节级相同）**，不是比 commit sha。
+  推送脚本：`scripts/push_via_api.py 文件...`（建 blob→建 tree→建 commit→PATCH refs/heads/master→回读校验）。
 - **删除条件**：仅当 §8 完成定义全部满足，先删除 cron 回检 job，
   再将本文档移入 `docs/archive/`（不直接物理删除，保留历史）。
 
