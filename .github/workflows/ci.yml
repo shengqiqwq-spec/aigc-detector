@@ -23,15 +23,18 @@ jobs:
       # Backslash filenames are legal on Linux and fatal on Windows: the job
       # above would go green while every Windows clone dies with
       # "error: invalid path". Guard the index instead of trusting the runner.
+      # quotePath=false is required: with the default, git escapes non-ASCII
+      # names as "\346\226\260..." and this check would flag every Chinese file.
       - name: Reject backslash paths
         shell: bash
         run: |
-          bad=$(git ls-files | grep '\\' || true)
+          bad=$(git -c core.quotePath=false ls-files | grep -F '\' || true)
           if [ -n "$bad" ]; then
             echo "::error::Git paths must not contain backslashes (breaks Windows checkout):"
             printf '%s\n' "$bad"
             exit 1
           fi
+          echo "ok: no backslash paths in index"
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
