@@ -45,3 +45,6 @@ ckpt/*/*.pkl
 # 不进仓库 —— 一个能 import 但没接任何入口的模型会诱使别人直接接线。
 ckpt/genre_zh/
 ckpt/genre_zh_3class/
+ckpt/genre_zh_v2/
+ckpt/genre_zh_v2_3class/
+ckpt/genre_zh_v3/
