@@ -1,0 +1,147 @@
+{
+  "conf_threshold": 0.45,
+  "negatives_file": "D:/ai_train/data/gate6_neg/negatives.jsonl",
+  "guard": "genre_router: 语言守卫 + _form_guard(碎片/表格/对白/JSON/代码)",
+  "generated": "2026-12-14T06:00+08:00 cron review #7",
+  "categories": {
+    "code": {
+      "n": 120,
+      "hits": 9,
+      "share": 0.075,
+      "attempted": 13,
+      "share_of_attempted": 0.6923,
+      "median_conf": 0.486,
+      "reject_reasons": {
+        "code": 102,
+        "english_model_only": 5
+      }
+    },
+    "dialogue_transcript": {
+      "n": 80,
+      "hits": 0,
+      "share": 0.0,
+      "attempted": 0,
+      "share_of_attempted": 0.0,
+      "median_conf": 0.0,
+      "reject_reasons": {
+        "transcript": 80
+      }
+    },
+    "fragment_short": {
+      "n": 120,
+      "hits": 0,
+      "share": 0.0,
+      "attempted": 0,
+      "share_of_attempted": 0.0,
+      "median_conf": 0.0,
+      "reject_reasons": {
+        "fragment_short": 120
+      }
+    },
+    "markdown_table": {
+      "n": 64,
+      "hits": 0,
+      "share": 0.0,
+      "attempted": 0,
+      "share_of_attempted": 0.0,
+      "median_conf": 0.0,
+      "reject_reasons": {
+        "table": 23,
+        "english_model_only": 41
+      }
+    },
+    "non_target_lang": {
+      "n": 140,
+      "hits": 3,
+      "share": 0.0214,
+      "attempted": 5,
+      "share_of_attempted": 0.6,
+      "median_conf": 0.5162,
+      "reject_reasons": {
+        "english_model_only": 135
+      }
+    },
+    "structured_json": {
+      "n": 26,
+      "hits": 1,
+      "share": 0.0385,
+      "attempted": 2,
+      "share_of_attempted": 0.5,
+      "median_conf": 0.4688,
+      "reject_reasons": {
+        "json": 24
+      }
+    }
+  },
+  "indomain": {
+    "val": {
+      "n": 287,
+      "rejected": {
+        "transcript": 1
+      },
+      "n_kept": 286,
+      "false_reject_rate": 0.0035,
+      "acc_before": 0.9791,
+      "acc_after_guard": 0.9825
+    },
+    "test": {
+      "n": 574,
+      "rejected": {
+        "transcript": 1
+      },
+      "n_kept": 573,
+      "false_reject_rate": 0.0017,
+      "acc_before": 0.9739,
+      "acc_after_guard": 0.9756
+    }
+  },
+  "signals": {
+    "code": {
+      "latin_ratio": 0.9166,
+      "alpha_ratio": 0.6865,
+      "coverage": 0.3353,
+      "margin": 0.5171
+    },
+    "dialogue_transcript": {
+      "latin_ratio": 1.0,
+      "alpha_ratio": 0.9557,
+      "coverage": 0.6019,
+      "margin": 2.4723
+    },
+    "fragment_short": {
+      "latin_ratio": 1.0,
+      "alpha_ratio": 1.0,
+      "coverage": 0.726,
+      "margin": 0.5554
+    },
+    "markdown_table": {
+      "latin_ratio": 0.443,
+      "alpha_ratio": 0.4113,
+      "coverage": 0.1652,
+      "margin": 0.1966
+    },
+    "non_target_lang": {
+      "latin_ratio": 0.0195,
+      "alpha_ratio": 0.8861,
+      "coverage": 0.0155,
+      "margin": 0.4529
+    },
+    "structured_json": {
+      "latin_ratio": 0.9904,
+      "alpha_ratio": 0.4698,
+      "coverage": 0.3584,
+      "margin": 0.3982
+    },
+    "_indomain_val": {
+      "latin_ratio": 1.0,
+      "alpha_ratio": 0.962,
+      "coverage": 0.6284,
+      "margin": 3.323
+    }
+  },
+  "overall": {
+    "n": 550,
+    "hits": 13,
+    "share": 0.0236
+  }
+}

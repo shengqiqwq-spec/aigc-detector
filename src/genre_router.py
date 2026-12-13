@@ -51,6 +51,70 @@ def _latin_ratio(text):
     latin = sum(1 for c in letters if c.isascii())
     return latin / len(letters)
 
+# ---- 门禁 6: 文类外拒识 (2026-12-14) ----
+# 路由器只对"英文连续散文"负责。旧口径拿口语测试行当负样本是错的(见计划文档 §1.12 C),
+# 新口径的负样本是非目标语言 / 非散文形态 / 碎片。实测(scripts/gate6_openness_eval.py):
+# 不加守卫时, 路由器对代码 70.8%、对白转录 91.3%、碎片 90%、JSON 61.5% 都给了 >=0.45 的
+# 自信标签 —— softmax 置信度不是拒识机制。这里只按**形态**拒识, 不看内容。
+_RE_SENT_END = re.compile(r"[.!?。！？…][\"'”’)\]]?$")
+_RE_SPEAKER = re.compile(r"^([A-Z][A-Za-z .'\-]{0,24}):\s+\S")
+# 邮件/备忘录的表头字段: 长得像 "Name: ..." 但不是说话人标签, 不能当对白脚本拒掉
+# (genre_v8 里 13 条 formal 邮件/纪要被误拒就是栽在这里)
+_HDR_WORDS = frozenset({
+    "subject", "subject line", "date", "time", "from", "to", "cc", "bcc",
+    "action required", "decision", "attendees", "agenda", "location",
+    "meeting title", "title", "re", "purpose", "background", "attachment",
+})
+_RE_CODE_KW = re.compile(
+    r"\b(def|function|class|import|return|var|let|const|public|private|await|async"
+    r"|package|#include|namespace|struct|elif|printf)\b")
+
+
+def _form_guard(text):
+    """非散文形态拒识。返回原因字符串或 None。
+
+    只拒"这段不是英文散文"，不拒内容: 带百分号/产品名/冒号/括号/项目符号的真实报告
+    必须照常通过(实测 861 条 in-domain 只误拒 2 条 = 0.23%, 都是真的对白转录)。
+    """
+    s = text.strip()
+    if not s:
+        return "empty"
+    # 碎片: <40 字且没有句末标点 —— 没有足够文本判文体
+    if len(s) < 40 and not _RE_SENT_END.search(s):
+        return "fragment_short"
+    sample = s[:600]
+    lines = [ln.strip() for ln in sample.split("\n") if ln.strip()]
+    # markdown / 对齐表格
+    if sum(1 for ln in lines if ln.startswith("|")) >= 3:
+        return "table"
+    # 说话人转录/对白脚本: 2 个以上不同说话人, 且带标签的行占多数
+    labels = []
+    for ln in lines:
+        m = _RE_SPEAKER.match(ln)
+        if m and m.group(1).lower() not in _HDR_WORDS:
+            labels.append(m.group(1).lower())
+    if len(set(labels)) >= 2 and len(labels) / max(1, len(lines)) >= 0.5:
+        return "transcript"
+    # JSON 结构: 引号键 + 值, 或大量纯括号标点行
+    if re.match(r"^\s*[\{\[]", sample) and len(re.findall(r"[\"']\s*:\s*", sample)) >= 2:
+        return "json"
+    if sum(1 for ln in lines if re.match(r"^[{}\[\],]+\s*$", ln)) >= 2 and sample.count(":") >= 3:
+        return "json"
+    # 代码: 需要强信号(关键字/运算符) + 至少一项结构信号, 且不能只靠缩进或行末括号
+    # (那两项在真正的散文里也会出现: 列表缩进、"(详见附录)" 之类)
+    kw = bool(_RE_CODE_KW.search(sample))
+    oper = any(x in sample for x in ("==", "->", "::", ");", "&&", "||"))
+    brace_end = sum(1 for ln in lines if re.search(r"[{}\[\]);]\s*$", ln))
+    indent = sum(1 for ln in sample.split("\n") if re.match(r"^\s{2,}\S", ln))
+    assign = sum(1 for ln in lines if re.match(r"^\s*[A-Za-z_]\w*\s*=\s*[^=]", ln))
+    struct = sum([brace_end >= 2, indent >= 2, assign >= 2])
+    if (kw or oper) and struct >= 1:
+        return "code"
+    if struct >= 2 and brace_end / max(1, len(lines)) > 0.6:
+        return "code"
+    return None
+
+
 _WS2 = re.compile(r"\s\s+")
 
 def _ngrams(text, m):
@@ -81,6 +145,12 @@ def detect_genre(text):
     if _latin_ratio(text) < 0.5:
         return {"genre": "unknown", "confidence": 0.0, "reliable": False,
                 "lang_hint": "non_en", "reason": "english_model_only"}
+    # 门禁 6: 形态守卫必须在打分**之前**跑。代码/表格/对白/碎片进去只会得到一个
+    # 看着很自信的假标签(实测代码 70.8%、对白 91.3% 都 >=0.45)。
+    _form = _form_guard(text)
+    if _form:
+        return {"genre": "unknown", "confidence": 0.0, "reliable": False,
+                "lang_hint": "en", "reason": _form}
     m = _load()
     grams = _ngrams(text, m)
     if not grams:

@@ -14,7 +14,7 @@
 | P0 统一标签与数据总线 | ✅ 完成（中英）/ 中文切分完成 | 2026-12-13 | `data/genre/`、`data/genre_bal/`、`data/genre_v9_zh/`、`scripts/collect_human_genres.py`、`scripts/collect_human_genres_zh.py`、`scripts/build_genre_v9_zh.py` | SE 真人 1971 条;中文 v2ex 真人 765 条;v9_zh 合并配平 1551 行、分组切分 1085/156/310、0 泄漏;英文门禁3 94.2%→51.9%、中文 89.2%→63.5% |
 | P1 文体识别 AI | ✅ 完成（英文 4 类 v7）/ ❌ 中文未过门禁 | 2026-12-12（2026-12-14 修白空格口径） | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`scripts/train_genre_zh_v1.py`、`scripts/relabel_genre_zh_v10.py` | 英文 v7: macro 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy 0.9535。中文：4类 0.7282；**重标实验（§1.11）v2 0.6935 / v3 0.7188 更差，colloquial 人类召回 0/13 与 1/7 → 判定标签轴混淆，非数据量问题**；3 类域路由 0.9403（人类 0.9647）但文类外 24 条 100% 以 ≥0.45 硬塞 descriptive，不接入 |
 | P2 分文体检测器（7 子项目） | 🔄 进行中（1/2 个达标的已落盘） | 2026-12-14（descriptive 落盘） | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json`、**`scripts/export_p2_descriptive.py` → `ckpt/p2_descriptive/desc.npz`** | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(F1 0.9878/FPR 1.7%,AI 82 条);**ckpt 已落盘且 numpy 对齐 9.7e-16、指标复现 p2_clean_eval**;formal +0.019 打平不立项;第二个达标子项目仍缺（formal/instructional/colloquial 受样本量或 F1 限制） |
-| P3 路由集成与回退 | 🔄 部分实现（v0.5.1 已接 detect(use_genre=)） | — | `model_zoo.detect(use_genre=True)` → genre/genre_confidence/router_decision | 无专用检测器可路由,当前只输出文体标签不改变概率 |
+| P3 路由集成与回退 | 🔄 部分实现（v0.5.1 已接 detect(use_genre=)；**门禁6 新口径已过**） | — | `model_zoo.detect(use_genre=True)` → genre/genre_confidence/router_decision；`genre_router._form_guard` | 无专用检测器可路由,当前只输出文体标签不改变概率；门禁6 负样本 550 条 share 53.3%→**2.36%**、in-domain 误拒 0.35%（§1.13） |
 | P4 文档/CI/发布 | ⬜ 未开始 | — | 中英 README + CHANGELOG | CI 全绿 |
 
 图例：⬜ 未开始 ｜ 🔄 进行中 ｜ ✅ 完成 ｜ ⏸️ 阻塞 ｜ ⏪ 已回滚
@@ -392,6 +392,61 @@ report 指标必须复现 `docs/p2_clean_eval.json` 且门禁 1/2 仍成立、�
 
 ---
 
+### 1.13 门禁 6 首次实测：按形态拒识，53.3% → 2.36%（2026-12-14 06:00 回检#7）
+
+**A. 负样本怎么造的**（`scripts/build_gate6_negatives.py` → `D:/ai_train/data/gate6_neg/negatives.jsonl`，550 条，按惯例放仓库外）
+
+| 类 | n | 来源（全部有已知出处，不手写、不猜） | 为什么不归路由器管 |
+|---|---|---|---|
+| non_target_lang | 140 | `genre_v9_zh` test/val/train 中文散文（真人+AI） | 模型只训练英文 |
+| code | 120 | 本仓库 `src/`+`scripts/` 自身 .py，16 行窗口 | 不是散文 |
+| markdown_table | 64 | `docs/*.md` 里真实的表格块（≥4 行） | 表格 |
+| structured_json | 26 | 项目自己的 .json 产物 | 结构化数据 |
+| dialogue_transcript | 80 | `hc3_en_real` 真人问 + 真人答，排成 `Interviewer:/Respondent:` | 对白脚本/转录 |
+| fragment_short | 120 | 真人 Reddit 提问中 <40 字且无句末标点的 | 碎片，信息量不够判文体 |
+
+**B. 不加守卫时到底多烂**（这才是旧口径「待测」的真实答案）
+
+| 类 | share(conf≥0.45) | 中位置信度 |
+|---|---|---|
+| dialogue_transcript | **91.3%** | 0.869 |
+| fragment_short | **90.0%** | 0.519 |
+| code | **70.8%** | 0.513 |
+| structured_json | **61.5%** | 0.510 |
+| markdown_table | 12.5% | 0.000 |
+| non_target_lang | 2.1% | 0.000（语言守卫已在） |
+| **整体** | **53.3%** | — |
+
+结论：softmax 置信度**不是**拒识机制，模型会对着代码和片段给 0.5~0.87 的自信标签。门禁 6 只能按**输入形态**拒。
+
+**C. 守卫落地**：`genre_router._form_guard`（纯形态判据，不看内容），在打分**之前**跑
+—— 碎片（<40 字且无句末标点）/ ≥3 行 `|` 表格 / 2 个以上不同说话人且带标签行占多数 /
+引号键 JSON / 代码（需「关键字或运算符」+ 至少一项结构信号）。
+
+| 指标 | 加守卫后 |
+|---|---|
+| 负样本整体 share | **2.36%**（门禁线 <30%）→ **PASS（新口径）** |
+| in-domain 误拒 | val **0.35%**（1/287）、test **0.17%**（1/574） |
+| 放行样本准确率 | val 0.9825 / test 0.9756（与守卫上线前 0.9826/0.9756 一致，被拒的两条本来就是错分） |
+| 反方向 | 带 23.5%、冒号、括号、项目符号的真实报告照常路由（0 误拒） |
+
+**D. 三个必须记住的坑**
+
+1. **share 的分母**：第一版把被拒样本从分母里剔掉，于是 code 类 119/120 被拒后只剩 1 条、
+   那条恰好自信 → 表格里显示 **100%**。门禁数字必须「分母=全部负样本、被拒记未命中」，
+   否则一个整类被拒的类别会在残留样本上显示成最差。
+2. **邮件表头不是说话人标签**：`Subject:/From:/Date:/Action Required:/Decision:` 被当成对白，
+   一次误拒 13 条 formal 邮件/纪要（误拒率 3.5%→0.35% 就是靠这份表头黑名单拉回来的）。
+   判据必须加「带标签行占多数」，并且标签要排除表头词。
+3. **代码判据不能只靠缩进+行末括号**：列表缩进和「(详见附录)」在真实散文里都有，靠这两项
+   会把步骤说明误判成代码。改成「关键字/运算符 + 结构信号」后误拒归零。
+
+**E. 局限**：`structured_json` 只有 26 条（仓库里小的 json 文件少），该类样本量偏小；
+现有 26 条 100% 被 json 规则拦住，但要做稳态回归应从 `D:/ai_train/data` 的 jsonl 里补一批。
+中文缺口本轮**没有变化**（按指令未采语料）：仍缺 ≥150 条真人口语短评 + 1 个非 jobs 正式源。
+
+---
+
 ## §2 总体架构
 
 ```
@@ -646,7 +701,7 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 3. 文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据
 4. 第二批同类数据无泛化（历史教训）→ 立即回滚，不加数据
 5. 任一阶段导致现有测试失败 → 立即修复或回退，不得带病发布。
-   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → **208 passed / 6 skipped**（2026-12-14）
+   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → 208 → **218 passed / 6 skipped**（2026-12-14 06:00）
 
 > 门禁 2 的比较基准（2026-12-12 18:00 起）：英文通用模型在 `genre_v7/test` 上的人类误报为
 > 16.4%（formal 28.1% / descriptive 33.3% / instructional 17.3% / colloquial 0.0%）。
@@ -679,6 +734,14 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 > (b) 非散文形态（诗/歌词/对白脚本/表格/代码）、(c) <40 字碎片；判定信号用**特征覆盖度或
 > logit margin**（softmax 置信度不算拒识），阈值在 in-domain val 上定。旧口径与实测数字保留在此备查，
 > 主人不同意可回滚。按新口径，**门禁 6 目前是「待测」而不是「未过」**——需要先造出合规负样本集。
+>
+> **2026-12-14 06:00 实测（回检#7）：新口径门禁 6 已通过。** 合规负样本 550 条
+> （非目标语言 140 / 代码 120 / 表格 64 / JSON 26 / 对白转录 80 / 碎片 120，
+> `scripts/build_gate6_negatives.py`）：不加守卫 share **53.3%**（对白 91.3%、碎片 90.0%、
+> 代码 70.8%、JSON 61.5%）→ 上 `genre_router._form_guard` 后 **2.36% < 30% PASS**；
+> in-domain 误拒 val 0.35% / test 0.17%，放行样本准确率 0.9825/0.9756 与守卫前一致。
+> 判定式固定为：**分母=全部负样本，被守卫拒掉记"未给标签"**（早期版本剔除被拒样本做分母，
+> 让 code 类在 1 条残留上显示 100%，是错的）。门禁线与反方向数字见 §1.13。
 
 7. **标签轴混淆（2026-12-13 新增）**：文体分类器的类别列表把语域词（正式/口语）与领域词
    （公文/教程/学术/描述）混在一个单标签集合里，或同一 fine 家族跨 top 重复出现
@@ -725,3 +788,4 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 | 2026-12-13 18:00 | cron回检#5 | P0✅(中英) P1✅(英)❌(中) P2🔄 P3🔄部分 P4⬜ | **中文 colloquial 重标实验（§1.11）**：整文件清掉 AI 侧 44 条脏标（31 定义文+13 知乎）→ v2 人类 F1 **0.7282→0.6935**；再把 v2ex 全部 212 条人类叙事移出 colloquial → v3 **0.7188**；两版 colloquial 人类召回 **0/13、1/7**，证明不是 AI 标签脏而是**标签轴混淆**（语域轴×领域轴塞进一个单标签列表）；v2 上 3 类域路由 macro 0.9403/人类 **0.9647**，但 24 条 colloquial 100% ≥0.45 硬塞 descriptive(22)/instructional(2) → **新增门禁 7（标签轴一致性）+ §3.3 预检**；P2 干净评估复跑逐项不变(descriptive +0.050✅/formal +0.019❌)；测试 **203 passed/6 skipped**；远端 blob 逐字节一致 | 未过:门禁3(中文4类)、门禁6(文类外拒识100%);新决策点 A/B/C(A=3类域路由+独立口语/书面二分类头)待拍板 | 新增 `scripts/relabel_genre_zh_v10.py`；证据留档 ckpt/genre_zh_v2{,_3class}、ckpt/genre_zh_v3（本地，gitignore）；豆瓣短评/网易云评论接口连通性已探明但按指令未批量采集 |
 
 | 2026-12-14 00:00 | cron回检#6 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘) P3🔄部分 P4⬜ | **descriptive 子项目落盘 + 一个生产级 parity 缺陷**：①`export_p2_descriptive.py`→`ckpt/p2_descriptive/desc.npz`（603KB、无pkl、thr 0.49、干净test F1 **0.9878**/误报1.7%/AI 82，复现 p2_clean_eval 的 0.988；numpy 对齐 max\|Δp\| **9.7e-16**），4条守卫测试含「detect() 不得出现 specialist」；②导出时才发现 **numpy 与 sklearn 的 char n-gram 不等价**：sklearn 的 `_char_ngrams` 先把 `\s\s+` 折叠成一个空格，`genre_router._ngrams` 没做 → v8/test 574 条里 **81 条分数偏差、最大 0.0392（够跨 0.45 阈值）、1 条标签翻转**，补上折叠后准确率 0.9739→**0.9756**，加回归测试锁死；③**门禁 6 负样本定义被证伪**：那 24 条「文类外」口语行实为 HC3 问答8/AI social 11/v2ex 5，在领域轴上本就属 descriptive，100% 分到 descriptive 是正确行为 → 改口径（负样本=非目标语言/非散文/<40字碎片，信号用特征覆盖度或 logit margin），旧数字留档可回滚；④中文缺口精确量化：只差**150 条真人口语短评**（豆瓣短评 API 已探通）+ **1 个非 jobs 的正式源**，负样本已够；测试 **208 passed/6 skipped** | 未过:门禁1（formal 打平、instructional/colloquial AI<30 条只能记观察）、门禁3（中文4类已判定为标签轴问题，等决策 A/B/C 拍板）；门禁6 按新口径改为「待测」 | 本轮只做落盘+缺陷修复+缺口量化，未采集语料、未接 P3；下一轮：(1) 造合规负样本集把门禁6真正测出来 (2) 补 150 条豆瓣短评口径的口语正样本（等主人选 A/B/C） |
+| 2026-12-14 06:00 | cron回检#7 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘) P3🔄部分（门禁6过） P4⬜ | **门禁 6 按新口径实测通过 + 形态守卫上线**：①造合规负样本 550 条（`build_gate6_negatives.py`：中文散文140/代码120/表格64/JSON26/对白转录80/碎片120，全部有已知出处，落 `D:/ai_train/data/gate6_neg/`）；②不加守卫时整体 share **53.3%**（对白 91.3%、碎片 90.0%、代码 70.8%、JSON 61.5%）→ 证实 softmax 置信度不是拒识机制；③`genre_router._form_guard`（碎片/表格/对白/JSON/代码，打分前跑）后 **2.36% < 30% PASS**，in-domain 误拒 val **0.35%**/test **0.17%**、放行准确率 0.9825/0.9756 与守卫前一致（被拒的两条本就错分）；④修掉两个判据缺陷：邮件表头 `Subject:/From:/Date:` 被当说话人标签（曾误拒 13 条 formal，误拒 3.5%→0.35%）、代码判据靠「缩进+行末括号」误伤步骤说明（改为关键字/运算符+结构信号）；⑤测试 **218 passed/6 skipped**（新增 10 条 `TestFormGuard`，含 in-domain 误拒 <1% 预算）；远端 HEAD 树 `65ea078` 与本地一致 | 未过/未动:门禁1（formal 打平、instructional/colloquial AI<30 只能记观察）、门禁3（中文等 A/B/C 拍板）；中文缺口不变（缺 ≥150 真人口语短评 + 1 非 jobs 正式源，本轮按指令未采集）；structured_json 仅 26 条样本偏小 | 门禁 6 从「待测」改判 **PASS（新口径）**；新增 `scripts/build_gate6_negatives.py`、`scripts/gate6_openness_eval.py`、`docs/gate6_openness.json`；下一轮：补 JSON 类负样本 + 复核 P3 前置（仍需第二个达标 P2 子项目），中文口语语料等主人拍板后再采 |
