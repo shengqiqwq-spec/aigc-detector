@@ -1,7 +1,7 @@
 # 文体路由 + 分文体检测器 — 长期研发计划（活文档）
 
 > **⚠️ 生命周期约束：本文件为长期文档，直到本计划全部任务执行完毕（见 §8 完成定义）方可归档删除。在此之前禁止删除。**
-> 制定日期：2026-11-22 ｜ 最近更新：2026-12-13 ｜ 状态：🔄 开发中
+> 制定日期：2026-11-22 ｜ 最近更新：2026-12-14 ｜ 状态：🔄 开发中
 > 架构目标：`文体识别AI（前置路由）` → `按文体选择专用AIGC检测器`
 > 原则：每个分项独立可验证、独立发布；任一环节不达标即回滚，不硬上。
 
@@ -12,8 +12,8 @@
 | 阶段 | 状态 | 完成日期 | 关键产物 | 备注 |
 |---|---|---|---|---|
 | P0 统一标签与数据总线 | ✅ 完成（中英）/ 中文切分完成 | 2026-12-13 | `data/genre/`、`data/genre_bal/`、`data/genre_v9_zh/`、`scripts/collect_human_genres.py`、`scripts/collect_human_genres_zh.py`、`scripts/build_genre_v9_zh.py` | SE 真人 1971 条;中文 v2ex 真人 765 条;v9_zh 合并配平 1551 行、分组切分 1085/156/310、0 泄漏;英文门禁3 94.2%→51.9%、中文 89.2%→63.5% |
-| P1 文体识别 AI | ✅ 完成（英文 4 类 v7）/ ❌ 中文未过门禁 | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`scripts/train_genre_zh_v1.py`、`scripts/relabel_genre_zh_v10.py` | 英文 v7: macro 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy 0.9535。中文：4类 0.7282；**重标实验（§1.11）v2 0.6935 / v3 0.7188 更差，colloquial 人类召回 0/13 与 1/7 → 判定标签轴混淆，非数据量问题**；3 类域路由 0.9403（人类 0.9647）但文类外 24 条 100% 以 ≥0.45 硬塞 descriptive，不接入 |
-| P2 分文体检测器（7 子项目） | 🔄 进行中（专用检测器实验完成） | — | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json` | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(+0.050,FPR 5.1→1.7%),formal +0.019 打平不立项 |
+| P1 文体识别 AI | ✅ 完成（英文 4 类 v7）/ ❌ 中文未过门禁 | 2026-12-12（2026-12-14 修白空格口径） | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`scripts/train_genre_zh_v1.py`、`scripts/relabel_genre_zh_v10.py` | 英文 v7: macro 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy 0.9535。中文：4类 0.7282；**重标实验（§1.11）v2 0.6935 / v3 0.7188 更差，colloquial 人类召回 0/13 与 1/7 → 判定标签轴混淆，非数据量问题**；3 类域路由 0.9403（人类 0.9647）但文类外 24 条 100% 以 ≥0.45 硬塞 descriptive，不接入 |
+| P2 分文体检测器（7 子项目） | 🔄 进行中（1/2 个达标的已落盘） | 2026-12-14（descriptive 落盘） | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json`、**`scripts/export_p2_descriptive.py` → `ckpt/p2_descriptive/desc.npz`** | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(F1 0.9878/FPR 1.7%,AI 82 条);**ckpt 已落盘且 numpy 对齐 9.7e-16、指标复现 p2_clean_eval**;formal +0.019 打平不立项;第二个达标子项目仍缺（formal/instructional/colloquial 受样本量或 F1 限制） |
 | P3 路由集成与回退 | 🔄 部分实现（v0.5.1 已接 detect(use_genre=)） | — | `model_zoo.detect(use_genre=True)` → genre/genre_confidence/router_decision | 无专用检测器可路由,当前只输出文体标签不改变概率 |
 | P4 文档/CI/发布 | ⬜ 未开始 | — | 中英 README + CHANGELOG | CI 全绿 |
 
@@ -325,6 +325,72 @@ gap **−0.0443**（域轴本身很好分）。但把 24 条被排除的 colloqu
 
 ---
 
+### 1.12 descriptive 子项目落盘 + numpy/sklearn 白空格不等价（2026-12-14 00:00 回检#6，两个真缺陷）
+
+**A. 为什么必须落盘**：p2_clean_eval 的 descriptive 专用检测器只活在内存里，仓库里没有任何
+东西能复跑出 F1 0.988 —— 按 skill 的「shipped weights must be the docs numbers」规则，
+只在实验日志里存在的模型不算产物。本轮补上 `scripts/export_p2_descriptive.py`：
+
+| 项 | 值 |
+|---|---|
+| ckpt | `ckpt/p2_descriptive/desc.npz`（603 KB，vocab 52 209，**无 .pkl**） |
+| 模型 | char(2,5) TF-IDF(sublinear, min_df=2, max_features=150k) + LR(C=8, balanced) |
+| 阈值 | 0.49（train∪val 五折 CV，准则 F1−4·max(0,FPR−5%)；test 不参与） |
+| 干净 test | n=141（AI 82 / 人 59）recall 98.8%、误报 1.7%、**F1 0.9878**（复现 p2_clean_eval 的 0.988） |
+| numpy 对齐 | max\|Δp\| = **9.7e-16**（脚本里硬断言 <1e-6，不达标非零退出） |
+
+守卫测试 `tests/test_p2_descriptive.py` 4 条：npz 可 `allow_pickle=False` 读且目录无 .pkl、
+report 指标必须复现 `docs/p2_clean_eval.json` 且门禁 1/2 仍成立、推理确定且空白不敏感、
+**detect() 里不得出现 specialist 字样**（P3 前置未满足，不能偷跑）。
+`P2 step 6 的「导出 ckpt + report」对 descriptive 已完成，剩下的是「+ 独立 README 待发布」**。
+注意它仍只有 1 个达标子项目，P3 的「≥2 个」前置没变。
+
+**B. numpy 推理与 sklearn 不等价（生产路由器也中招，已修）**
+导出时 numpy 路径与 sklearn 概率差 1.26e-2，F1 却一模一样 —— 这种"指标对、分数不对"最容易蒙混过关。
+逐特征定位到根因：**sklearn 的 `_char_ngrams` 在切 n-gram 前先做 `re.sub(r"\s\s+", " ", text)`**，
+把连续空白的第二段起折叠成一个空格；`genre_router._ngrams` 从来没做这一步，于是带空行/缩进的文本
+会生成 `"ns.\n"` 这类 sklearn 永远没有的 n-gram。
+
+影响面实测（`genre_v8/test` 574 条，83 条含连续空白）：
+
+| 指标 | 不折叠（旧） | 折叠（修后） |
+|---|---|---|
+| 分数有任何变化的样本 | — | **81 / 574** |
+| 最大置信度偏差 | **0.0392**（够跨过 0.45 阈值改变 reliable） | 0 |
+| 分类标签翻转 | 1 条（descriptive→formal） | 0 |
+| 全量准确率 | 0.9739 | **0.9756** |
+
+已改 `src/genre_router.py` 并在 `tests/test_genre_router.py` 加
+`test_whitespace_collapse_matches_sklearn`（同文带空行 vs 单空格必须完全同分）。
+这是"纯 numpy 移植"这一类工作的通用坑：**只要声称与 sklearn 等价，就必须比逐样本概率，不能比指标**。
+
+**C. 中文「文类外」负样本定义被证伪（门禁 6 的口径要改）**
+重看那 24 条被当成"文类外"的口语测试行，来源是：HC3 真人问答 8、AI social（小红书种草 5 /
+朋友圈 3 / 微博 2 / 论坛求助 1）、v2ex 长帖 5，中位长 170–198 字。
+按 §1.11 的结论，这些在**领域轴**上本来就属于 descriptive/instructional ——
+100% 被分到 descriptive **不是模型缺陷，是标签叫错了名字**。
+所以旧口径「口语样本 share(conf≥0.45) < 30%」在数学上永远不可能通过，继续拿它当门禁会
+逼着模型去学一个不存在的类。
+
+**新口径（本轮起用于域轴模型，旧数字保留在 §7 备查）**：门禁 6 的负样本必须是**真正不在
+模型职责内**的输入 —— (a) 非目标语言、(b) 非散文形态（诗/歌词/对白脚本/表格/代码）、
+(c) 碎片（<40 字、无完整句）。而且判定信号不能只看 softmax 置信度（softmax 总会给某个类高分），
+要用特征覆盖度（命中词表的 n-gram 占比）或 logit margin，阈值在 in-domain val 上定。
+这条改动会改变门禁 6 的判定结果，**若主人不同意可回滚（旧口径与实测 100% 数字都写在 §7）**。
+
+**D. 中文缺口精确量化（按 §1.11 决策 A：域轴 3 类 + 独立口语/书面二分类头）**
+
+| 需要的样本 | 现状 | 缺口 |
+|---|---|---|
+| 口语轴正样本：真人口语短评（≤200 字，微博/豆瓣短评/群聊） | **0 条**（v2ex 长帖中位 319 字，替代不了；HC3 问答是"问答体"不是"社交短评"） | **≥150 条**，豆瓣短评 API 上轮已探通（`m.douban.com/rexxar/api/v2/movie/<id>/interests`，200），分组键用 movie id |
+| 口语轴负样本：公文/教程/学术段落 | formal 真人 100 + AI 55、instructional 真人 116 + AI 167、descriptive 真人 162 + AI 224（train 口径） | **0**，现有数据够 |
+| formal 的第二真人来源（单源风险） | 151 条全来自 v2ex `jobs` | ≥1 个非 jobs 的正式文体源（否则"留出来源"退化成"留出 jobs"） |
+| academic 中文真人 | 0 | 若要做 academic 专用检测器才需要，当前不进路由，**不阻塞** |
+
+结论：中文卡的不是算力也不是模型，是 **150 条真人口语短评 + 1 个正式文体第二源**，
+两者都必须外部采集（本轮按指令未批量采）。
+
+---
 
 ## §2 总体架构
 
@@ -579,7 +645,8 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 2. 人类误报上升 > 0.5 点 → 回滚
 3. 文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据
 4. 第二批同类数据无泛化（历史教训）→ 立即回滚，不加数据
-5. 任一阶段导致现有 174 项测试失败 → 立即修复或回退，不得带病发布
+5. 任一阶段导致现有测试失败 → 立即修复或回退，不得带病发布。
+   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → **208 passed / 6 skipped**（2026-12-14）
 
 > 门禁 2 的比较基准（2026-12-12 18:00 起）：英文通用模型在 `genre_v7/test` 上的人类误报为
 > 16.4%（formal 28.1% / descriptive 33.3% / instructional 17.3% / colloquial 0.0%）。
@@ -604,8 +671,14 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 > 需先设计 open-set 拒识（per-class 阈值、语言/长度先验护栏）。
 >
 > **2026-12-13 18:00 复测（v2 数据 3 类模型）**：24 条 colloquial 测试行中位置信度 0.7867、
-> **100%（24/24）≥0.45**，分到 descriptive 22 / instructional 2 → 门禁 6 仍未过。
-> 这次的高占比还顺带证明了「口语样本按内容本就是描述/说明文」，见 §1.11 C。
+> **100%（24/24）≥0.45**，分到 descriptive 22 / instructional 2。
+>
+> **2026-12-14 00:00 口径修订（§1.12 C）**：上面那条「100% 未过」的**负样本选错了**。
+> 那 24 行按 §1.11 的结论在领域轴上本来就是 descriptive/instructional，被分到 descriptive 是
+> **正确行为**；旧口径在这一类模型上数学上不可能通过。新口径：负样本 = (a) 非目标语言、
+> (b) 非散文形态（诗/歌词/对白脚本/表格/代码）、(c) <40 字碎片；判定信号用**特征覆盖度或
+> logit margin**（softmax 置信度不算拒识），阈值在 in-domain val 上定。旧口径与实测数字保留在此备查，
+> 主人不同意可回滚。按新口径，**门禁 6 目前是「待测」而不是「未过」**——需要先造出合规负样本集。
 
 7. **标签轴混淆（2026-12-13 新增）**：文体分类器的类别列表把语域词（正式/口语）与领域词
    （公文/教程/学术/描述）混在一个单标签集合里，或同一 fine 家族跨 top 重复出现
@@ -650,3 +723,5 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 | 2026-12-13 06:00 | cron回检#3 | P0✅(英)🔄(中) P1✅(v7) P2🔄 P3🔄部分 P4⬜ | **中文语料缺口打通**:v2ex 恢复 200,取数路径实测(API 忽略 p 参数;深页 topic API 403→改解析 /t/<id> topic_content;4xx 不重试,5s/条);采真人 **765 条**(formal 151 jobs/descriptive 218 五源/instructional 184 五源/colloquial 212 八源,4 类各≥151);逐节点目检后重标 100 条(career/edu/car 实为口语,programmer 为观点帖);**中文"文体猜AI" 89.2%→63.5%(4 类口径 70.6%)<80%,门禁3 解除**;P2 干净评估逐项复现(formal +0.019❌/descriptive +0.050✅);196 passed/6 skipped(新增 `tests/test_zh_collector.py` 3 条守卫→199);远端逐字节一致(发现 git hash-object 与 autocrlf 的假 DIFF 坑,已写进 §6) | 未过:门禁1 formal;未做:中文切分/合并/训练(P0 步骤5);formal 单源(jobs)有"留出来源"退化风险 | 新增 `scripts/collect_human_genres_zh.py` + `p0_zh_genre_probe.py`;下一轮按 §1.9「还没做」1-5 执行 |
 | 2026-12-13 12:00 | cron回检#4 | P0✅(中英) P1✅(英)❌(中) P2🔄 P3🔄部分 P4⬜ | **中文切分落地**:`build_genre_v9_zh.py` 把 v2ex 真人 765 + AI 配平并集→1551 行/1085-156-310/0 泄漏/四类 AI≥29 人类≥20;`test_split_integrity.py` 参数化覆盖 zh_v9(en_v8+zh_v9 各3条)→ **203 passed/6 skipped**;中文路由器首训:4类 macro 0.7889 但**人类 F1 0.7282 <0.80 门禁3未过**,短板全在 colloquial(人类召回0.25/AI 0.586);混淆矩阵+原文确认是**标签噪声**(真人侧客服回复/岗位描述/叙事帖,AI 侧"X是指…"定义文);剔口语的3类 0.9157/人类0.9210/gap−0.006 但**文类外输入91.8%以≥0.45置信度硬塞进descriptive**→不接 detect();远端 blob 逐字节一致 | 门禁3(中文4类)未过;新立门禁6(文类外拒识,share≥阈值<30%);P1要求≥2个P2子项目仍未满足(仅descriptive) | 两模型仅本地留档(ckpt/genre_zh{,_3class},report.json 写 ship 原因);下一轮先整节点/整文件重标 colloquial 定义,再谈补短对话式口语语料;文档+2脚本+测试已推送 |
 | 2026-12-13 18:00 | cron回检#5 | P0✅(中英) P1✅(英)❌(中) P2🔄 P3🔄部分 P4⬜ | **中文 colloquial 重标实验（§1.11）**：整文件清掉 AI 侧 44 条脏标（31 定义文+13 知乎）→ v2 人类 F1 **0.7282→0.6935**；再把 v2ex 全部 212 条人类叙事移出 colloquial → v3 **0.7188**；两版 colloquial 人类召回 **0/13、1/7**，证明不是 AI 标签脏而是**标签轴混淆**（语域轴×领域轴塞进一个单标签列表）；v2 上 3 类域路由 macro 0.9403/人类 **0.9647**，但 24 条 colloquial 100% ≥0.45 硬塞 descriptive(22)/instructional(2) → **新增门禁 7（标签轴一致性）+ §3.3 预检**；P2 干净评估复跑逐项不变(descriptive +0.050✅/formal +0.019❌)；测试 **203 passed/6 skipped**；远端 blob 逐字节一致 | 未过:门禁3(中文4类)、门禁6(文类外拒识100%);新决策点 A/B/C(A=3类域路由+独立口语/书面二分类头)待拍板 | 新增 `scripts/relabel_genre_zh_v10.py`；证据留档 ckpt/genre_zh_v2{,_3class}、ckpt/genre_zh_v3（本地，gitignore）；豆瓣短评/网易云评论接口连通性已探明但按指令未批量采集 |
+
+| 2026-12-14 00:00 | cron回检#6 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘) P3🔄部分 P4⬜ | **descriptive 子项目落盘 + 一个生产级 parity 缺陷**：①`export_p2_descriptive.py`→`ckpt/p2_descriptive/desc.npz`（603KB、无pkl、thr 0.49、干净test F1 **0.9878**/误报1.7%/AI 82，复现 p2_clean_eval 的 0.988；numpy 对齐 max\|Δp\| **9.7e-16**），4条守卫测试含「detect() 不得出现 specialist」；②导出时才发现 **numpy 与 sklearn 的 char n-gram 不等价**：sklearn 的 `_char_ngrams` 先把 `\s\s+` 折叠成一个空格，`genre_router._ngrams` 没做 → v8/test 574 条里 **81 条分数偏差、最大 0.0392（够跨 0.45 阈值）、1 条标签翻转**，补上折叠后准确率 0.9739→**0.9756**，加回归测试锁死；③**门禁 6 负样本定义被证伪**：那 24 条「文类外」口语行实为 HC3 问答8/AI social 11/v2ex 5，在领域轴上本就属 descriptive，100% 分到 descriptive 是正确行为 → 改口径（负样本=非目标语言/非散文/<40字碎片，信号用特征覆盖度或 logit margin），旧数字留档可回滚；④中文缺口精确量化：只差**150 条真人口语短评**（豆瓣短评 API 已探通）+ **1 个非 jobs 的正式源**，负样本已够；测试 **208 passed/6 skipped** | 未过:门禁1（formal 打平、instructional/colloquial AI<30 条只能记观察）、门禁3（中文4类已判定为标签轴问题，等决策 A/B/C 拍板）；门禁6 按新口径改为「待测」 | 本轮只做落盘+缺陷修复+缺口量化，未采集语料、未接 P3；下一轮：(1) 造合规负样本集把门禁6真正测出来 (2) 补 150 条豆瓣短评口径的口语正样本（等主人选 A/B/C） |

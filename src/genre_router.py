@@ -12,6 +12,7 @@ docs/DEV_PLAN_GENRE_ROUTER.md。中文暂无可用模型(真人语料不足)。
     detect_genre("一段英文文本")  -> {"genre": "formal", "confidence": 0.87, "lang_hint": "en"}
 """
 import os
+import re
 import numpy as np
 
 _MODEL = None
@@ -50,9 +51,17 @@ def _latin_ratio(text):
     latin = sum(1 for c in letters if c.isascii())
     return latin / len(letters)
 
+_WS2 = re.compile(r"\s\s+")
+
 def _ngrams(text, m):
     a, b = m["ng"]
     t = text.lower() if m["lowercase"] else text
+    # sklearn 的 TfidfVectorizer(analyzer="char") 在切 n-gram 前会先
+    # re.sub(r"\s\s+", " ", text)（见 _char_ngrams）。之前这里没做, 于是带空行/
+    # 缩进的文本会生成 "ns.\n" 这类 sklearn 永远没有的 n-gram, numpy 路径与它
+    # 导出的 sklearn 模型不再等价。实测 genre_v8/test 574 条里 81 条分数有偏差
+    # (最大 0.039)、1 条标签翻转; 补上折叠后与 sklearn 逐位对齐, 准确率 0.9739→0.9756。
+    t = _WS2.sub(" ", t)
     out = []
     n = len(t)
     for i in range(n):

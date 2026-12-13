@@ -33,6 +33,19 @@ class TestGenreRouter:
         assert r["human_f1"] >= 0.88, "v7质量门禁: 人类F1 >= 0.88"
         assert set(r["classes"]) == {"colloquial", "descriptive", "formal", "instructional"}
 
+    def test_whitespace_collapse_matches_sklearn(self):
+        """sklearn 的 char analyzer 会先把连续空白折叠成一个空格; numpy 路径必须一致。
+
+        漏这一步时, 同一段话带空行与不带空行会给出不同分数(实测最大差 0.039,
+        genre_v8/test 574 条里 81 条受影响, 1 条标签翻转), numpy 就不再等价于
+        它导出的 sklearn 模型。
+        """
+        a = "The kettle switches off automatically.\n\nThe base keeps it warm for an hour."
+        b = "The kettle switches off automatically. The base keeps it warm for an hour."
+        ra, rb = G.detect_genre(a), G.detect_genre(b)
+        assert ra["genre"] == rb["genre"]
+        assert abs(ra["confidence"] - rb["confidence"]) < 1e-9
+
     def test_keymap_cached_not_rebuilt_per_call(self):
         """词表->列号映射必须缓存在模型对象上(68k 词表每次重建 = 12.7ms -> 2.5ms)"""
         m = G._load()

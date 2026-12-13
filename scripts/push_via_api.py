@@ -36,6 +36,25 @@ def gh(args, payload=None, method=None):
     return json.loads(r.stdout) if r.stdout.strip() else {}
 
 
+def file_bytes(p):
+    """取**提交到 git 的字节**, 而不是工作区字节。
+
+    坑(2026-12-13 踩到): 仓库开了 core.autocrlf=true, 工作区是 CRLF、blob 是 LF。
+    这里原来读 open(path, "rb"), 于是推上去的 blob 是 CRLF 版, 与本地 HEAD 的 LF blob
+    sha 不同 —— 下一轮回检就会出现"两份 json 内容不一致"的**假 DIFF**(逐字节比才看得出)。
+    有 HEAD 版本就 cat-file 拿它(与 git 完全一致); 新文件按 autocrlf 规矩把 CRLF 归一成 LF,
+    二进制(npz/png 等, 含 \x00)原样上。
+    """
+    r = subprocess.run(["git", "-C", ROOT, "cat-file", "blob", "HEAD:" + p],
+                       capture_output=True)
+    if r.returncode == 0:
+        return r.stdout
+    data = open(os.path.join(ROOT, p), "rb").read()
+    if b"\x00" in data[:8192]:
+        return data
+    return data.replace(b"\r\n", b"\n")
+
+
 def main(paths):
     head = gh([f"repos/{REPO}/commits?sha={BRANCH}&per_page=1"])[0]
     head_sha = head["sha"]
@@ -44,7 +63,7 @@ def main(paths):
 
     entries = []
     for p in paths:
-        data = open(os.path.join(ROOT, p), "rb").read()
+        data = file_bytes(p)
         blob = gh([f"repos/{REPO}/git/blobs"],
                   {"content": base64.b64encode(data).decode(), "encoding": "base64"})
         entries.append({"path": p.replace("\\", "/"), "mode": "100644", "type": "blob", "sha": blob["sha"]})
