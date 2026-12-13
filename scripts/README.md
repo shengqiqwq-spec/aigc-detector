@@ -25,6 +25,20 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `train_en_tier0.py` | **英文轻量档** | `ckpt/detector_en_tier0/` |
 | `train_cnn_full.py` | CharTextCNN 极速档（需 torch） | `ckpt/detector_cnn_full/` |
 
+## 文体路由项目脚本（P0/P1/P2，见 `docs/DEV_PLAN_GENRE_ROUTER.md`）
+
+| 脚本 | 作用 | 产出 / 说明 |
+|---|---|---|
+| `collect_human_genres.py` | 采 StackExchange 真人多文体回答（英文） | `data/genre_human/`（1971 条） |
+| `collect_human_genres_zh.py` | 采 v2ex 真人多文体帖子（中文） | `data/genre_human_zh/`（765 条；第 1 页走 API、深页解析 `/t/<id>`，4xx 不重试） |
+| `balance_genre_dataset.py` | 按类配平人类/AI，解"文体猜 AI"混淆 | `data/genre_bal/{zh,en}/` |
+| `build_genre_v7.py` | 旧切分（**有泄漏**，留作反面教材） | `data/genre_v7/` |
+| `build_genre_v8_split.py` | 修泄漏：内容寻址分组键、按 `(top,is_ai,norm)` 去重 | `data/genre_v8/`（英文，0 泄漏） |
+| `build_genre_v9_zh.py` | 中文合并配平 + 分组切分（剔除 academic） | `data/genre_v9_zh/`（1551 行，0 泄漏） |
+| `train_genre_zh_v1.py` | 中文文体路由器（char TF-IDF + LR）；`--exclude colloquial` 出 3 类实验版 | `ckpt/genre_zh{,_3class}/`（**均未接入 detect()**，原因见 plan §1.10） |
+| `p2_baseline.py` / `p2_threshold_calib.py` / `p2_genre_specialist.py` / `p2_clean_eval.py` | P2 基线、阈值校准、专用检测器、干净集评估 | `docs/p2_*.json` |
+| `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
+
 ## 复现完整流程
 
 ### 1. 准备基础数据

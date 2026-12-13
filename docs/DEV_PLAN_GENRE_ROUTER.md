@@ -11,8 +11,8 @@
 
 | 阶段 | 状态 | 完成日期 | 关键产物 | 备注 |
 |---|---|---|---|---|
-| P0 统一标签与数据总线 | ✅ 完成（英文）/ 🔄 中文（真人语料已补齐 §1.9，切分+合并待做） | 2026-12-12 | `data/genre/`、`data/genre_bal/`、`scripts/collect_human_genres.py`、`scripts/collect_human_genres_zh.py`、`balance_genre_dataset.py` | SE 真人 1971 条;配平后英文门禁3解除(94.2%→51.9%);2026-12-13 补中文 v2ex 真人 765 条(4 类各≥151),"文体猜AI" 89.2%→63.5% 门禁解除 |
-| P1 文体识别 AI | ✅ 完成（英文4类，v7质量升级）/ ⏸️ 中文（语料已备，未训练） | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`tests/test_genre_router.py` | v7: macro F1 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy准确率0.9535;中文路由器下一轮可训 |
+| P0 统一标签与数据总线 | ✅ 完成（中英）/ 中文切分完成 | 2026-12-13 | `data/genre/`、`data/genre_bal/`、`data/genre_v9_zh/`、`scripts/collect_human_genres.py`、`scripts/collect_human_genres_zh.py`、`scripts/build_genre_v9_zh.py` | SE 真人 1971 条;中文 v2ex 真人 765 条;v9_zh 合并配平 1551 行、分组切分 1085/156/310、0 泄漏;英文门禁3 94.2%→51.9%、中文 89.2%→63.5% |
+| P1 文体识别 AI | ✅ 完成（英文 4 类 v7）/ ❌ 中文未过门禁 | 2026-12-12 | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`scripts/train_genre_zh_v1.py` | 英文 v7: macro 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy 0.9535。**中文 v1: 4类人类 F1 0.7282 < 0.80 门禁未过**;剔口语的 3 类 0.9157 但文类外输入 91.8% 高置信硬塞,不接入 |
 | P2 分文体检测器（7 子项目） | 🔄 进行中（专用检测器实验完成） | — | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json` | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(+0.050,FPR 5.1→1.7%),formal +0.019 打平不立项 |
 | P3 路由集成与回退 | 🔄 部分实现（v0.5.1 已接 detect(use_genre=)） | — | `model_zoo.detect(use_genre=True)` → genre/genre_confidence/router_decision | 无专用检测器可路由,当前只输出文体标签不改变概率 |
 | P4 文档/CI/发布 | ⬜ 未开始 | — | 中英 README + CHANGELOG | CI 全绿 |
@@ -28,9 +28,11 @@
 > （`genre/`、`genre_bal/`、`genre_v7/`、`genre_human/`、`genre_max/`），
 > 训练/评估虚拟环境是 **`D:/ai_train/venv/Scripts/python.exe`**。
 > 复跑基线：`cd D:/aigc-detector && D:/ai_train/venv/Scripts/python.exe scripts/p2_baseline.py`；
-> 复跑全量测试：同解释器 `-m pytest -q`（数据在 D:/ai_train 时预期 **196 passed / 6 skipped**；
-> CI 无本地数据时 `tests/test_split_integrity.py` 的 2 条 skip → 194 passed / 8 skipped）。
+> 复跑全量测试：同解释器 `-m pytest -q`（数据在 D:/ai_train 时预期 **203 passed / 6 skipped**；
+> CI 无本地数据时 `tests/test_split_integrity.py` 的 6 条 skip → 197 passed / 12 skipped）。
 > P2 干净重测：`scripts/build_genre_v8_split.py` → `scripts/p2_clean_eval.py`（读 `genre_v8/`）。
+> 中文切分：`scripts/build_genre_v9_zh.py` → `scripts/train_genre_zh_v1.py`（读 `genre_v9_zh/`，
+> `--exclude colloquial` 出 3 类实验版）。
 
 
 ### 1.1 资产
@@ -212,6 +214,55 @@ AI 样本才覆盖 formal/instructional/descriptive——**文体与AI标签高�
 5. 关键词"文体命中率"（`p0_zh_genre_probe.py`）在 descriptive 上只有 7–17%，
    属**标记词表太窄**而非标签错（影评/游记不命中"性能/对比/值得"）；该指标只作提示，
    不得当精度用（同 `references` 里"规则式不是路由器"的结论）。
+
+### 1.10 中文切分落地 + 中文路由器首训（2026-12-13 12:00 回检，门禁 3 未过）
+
+§1.9 只采了中文真人语料、没并进训练集。本轮补上这一步，并且在训练里量出一个
+**比模型本身更重要的结论：colloquial 这个类在现有数据里定义不清，两侧都有标签噪声**。
+
+**A. 切分（`scripts/build_genre_v9_zh.py` → `D:/ai_train/data/genre_v9_zh/`）**
+- 池 = `genre_bal/zh` 的 AI 侧 + HC3 真人 colloquial + `genre_human_zh` 765 条 v2ex 真人；
+  按 `(top, is_ai, norm(text))` 去重；**剔除 academic**（AI 49+8+10、人类 0，训练它等于让模型把"学术"学成"AI"，与英文同口径）。
+- 配平：每类 AI 上限 300，人类取 `min(可用, 该类 AI 条数)`；最终 **1551 行**。
+- 分组键 `gkey + md5(norm(text))%50`（不含行下标，v7 的坑不重犯），贪心 70/10/20 →
+  **train 1085 / val 156 / test 310**，泄漏自检 **0/310**；每类测试样本 AI ≥29 / 人类 ≥20。
+- 守卫：`tests/test_split_integrity.py` 改成**按数据集参数化**（en_v8 + zh_v9 各 3 条），
+  锁 "test 无原文重复"、"分组键与行序无关"、"每类测试样本 ≥10"。本地 6 passed。
+
+**B. 中文路由器首训（`scripts/train_genre_zh_v1.py`，char TF-IDF + 多类 LR，网格只在 val 上选）**
+
+| 模式 | macro F1 | AI 侧 F1 | 人类侧 F1 | gap | 门禁 3 |
+|---|---|---|---|---|---|
+| 4 类（含 colloquial） | 0.7889 | 0.8270 | **0.7282** | 0.0988 | ❌ 人类 F1 < 0.80 |
+| 3 类（`--exclude colloquial`） | **0.9157** | 0.9153 | 0.9210 | −0.0057 | ✅ |
+
+4 类的短板完全在 colloquial：测试集人类侧召回 **0.25**、AI 侧召回 **0.586**；
+其余三类人类召回 0.816 / 0.966 / 0.895。看混淆矩阵和原文后确认这是**标签问题**，不是模型容量问题：
+
+- 真人侧被标成 colloquial 的样本实际是：客服回复（"5173回复客服02…"）、岗位描述（"数据分析师 基于业务…"）、
+  长叙事分享（二手宝马 X3 买车经历）、操作建议清单（"1. 低峰期价格减半…"）。
+- AI 侧被标成 colloquial 的样本实际是定义型说明文（"智能家居是指…"、"元宇宙是一个正在迅速发展的概念…"），
+  按 §3.1 应属 descriptive。
+- 也就是说：v2ex 的 life/ideas/share 节点语义 ≠ 微博/朋友圈式口语；AI 语料里叫 social 的文件也不全是口语体。
+
+**C. 3 类版为什么仍然不接入 `detect()`**
+3 类版指标漂亮，但必须问"模型不负责的文体进来了怎么办"。实测 49 条 colloquial 测试行：
+中位置信度 **0.7666**，**91.8% 以 ≥0.45 置信度**被硬塞进 3 个类（descriptive 41 / formal 5 / instructional 3）。
+现有回退机制是"置信度 < CONF_THRESHOLD 才回退通用检测器"，**这种闸门拦不住文类外输入**——
+下游会拿到一个自信但错误的文体标签，正好违反 §2 设计决策 2 的初衷。
+→ 结论：3 类模型（`ckpt/genre_zh_3class/`）只作实验产物留档，**不进仓库、不接 detect()**；
+4 类模型（`ckpt/genre_zh/`）作为门禁未过的证据留档。两者都只在本地 `ckpt/` 下，report.json 里写了 `ship` 字段说明原因。
+
+**D. 下一轮要做的（按顺序，别跳）**
+1. **修标签定义再谈补数据**：把 v2ex `life/ideas/share/career` 这类叙事/求助帖按 §1.9 的口径重新定性
+   （多数应归 descriptive，只有短促对话式才留 colloquial）；AI 侧把 social 文件里"X是指…"的定义型段落改标 descriptive。
+   重标必须**整节点/整文件**做，不能只挑模型判错的样本改（那是拿 test 喂标签，属于作弊）。
+2. 口语真人语料仍然缺：真正需要的是**短对话式**中文真人文本（微博/小红书评论/群聊），
+   现有 v2ex 长贴替代不了。没有它就别再训 4 类。
+3. 路由器的"文类外拒识"需要单独设计（如 per-class open-set 阈值、或语言+长度+句式的先验护栏），
+   不能靠 softmax 置信度。暂列 P3 设计项。
+
+---
 
 
 ## §2 总体架构
@@ -469,6 +520,12 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 >
 > 附加要求（同一日起）：任何 P2 结论都必须附 **AI/人类样本条数**；
 > 某类 AI 测试样本 <30 条时只能记为"观察"，不得据此立项或发布。
+>
+> **2026-12-13 12:00 新增门禁 6（文类外拒识）**：文体路由器上线前必须证明它**不会**给
+> 自己不负责的文体一个自信标签。实测 3 类中文路由器对 49 条口语样本中位置信度 0.7666、
+> 91.8% ≥0.45 阈值 → softmax 置信度**不是**拒识机制。判定方法：取被排除文体/非目标语言的
+> 样本 50 条，`share(conf ≥ CONF_THRESHOLD)` 必须 < 30%，否则不得接入 `detect()`，
+> 需先设计 open-set 拒识（per-class 阈值、语言/长度先验护栏）。
 
 ---
 
@@ -505,4 +562,5 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 | 2026-12-12 18:00 | cron回检#1 | P0✅ P1✅(v7) P2🔄 P3-P4⬜ | 测试180 passed/6 skipped(新增2条性能回归);远端HEAD与本地逐字节一致;路由器keymap缓存修正12.70→2.51ms(准确率0.9535不变);P2基线=通用模型v7留出集F1 0.915/误报16.4%;分文体阈值→0.942/7.3% | **门禁2基准更新**:formal误报28.1%/descriptive33.3%需专用模型;中文4类真人=0 | G-B/G-F立项理由坐实,colloquial降优先级;中文维持暂缓(各缺≥150真人) |
 | 2026-12-13 00:00 | cron回检#2 | P0✅ P1✅(v7) P2🔄 P3🔄部分 P4⬜ | **查出 v7 切分泄漏**:test 21-52% 原文在 train 里(根因 `hash(text+str(i))` 把行下标拼进分组键;全池 35% 是重复行)→ 建 genre_v8(2867 行,0 泄漏);干净集重测:v7 ckpt 不重训 acc AI 0.9878/人 0.9683 gap 0.020;专用检测器仅 **descriptive** 过门禁(F1 0.988 vs 校准 0.938,误报 5.1%→1.7%,AI 82 条,跨生成器 96%)、formal +0.019 打平不立项、instructional/colloquial AI 仅 13/16 条无统计意义;新增 `tests/test_split_integrity.py` 2 条守卫→ **196 passed/6 skipped** | 门禁1 formal 未过;门禁2 基准改为 v8 校准值(formal 3.3%/instructional 1.0%/descriptive 5.1%/colloquial 0.6%) | 收回"formal 必须做专用检测器"的一半理由;仅 descriptive 进 P3 候选;P2 结论必须附样本条数(AI<30 只记观察) |
 | 2026-12-13 06:00 | cron回检#3 | P0✅(英)🔄(中) P1✅(v7) P2🔄 P3🔄部分 P4⬜ | **中文语料缺口打通**:v2ex 恢复 200,取数路径实测(API 忽略 p 参数;深页 topic API 403→改解析 /t/<id> topic_content;4xx 不重试,5s/条);采真人 **765 条**(formal 151 jobs/descriptive 218 五源/instructional 184 五源/colloquial 212 八源,4 类各≥151);逐节点目检后重标 100 条(career/edu/car 实为口语,programmer 为观点帖);**中文"文体猜AI" 89.2%→63.5%(4 类口径 70.6%)<80%,门禁3 解除**;P2 干净评估逐项复现(formal +0.019❌/descriptive +0.050✅);196 passed/6 skipped(新增 `tests/test_zh_collector.py` 3 条守卫→199);远端逐字节一致(发现 git hash-object 与 autocrlf 的假 DIFF 坑,已写进 §6) | 未过:门禁1 formal;未做:中文切分/合并/训练(P0 步骤5);formal 单源(jobs)有"留出来源"退化风险 | 新增 `scripts/collect_human_genres_zh.py` + `p0_zh_genre_probe.py`;下一轮按 §1.9「还没做」1-5 执行 |
+| 2026-12-13 12:00 | cron回检#4 | P0✅(中英) P1✅(英)❌(中) P2🔄 P3🔄部分 P4⬜ | **中文切分落地**:`build_genre_v9_zh.py` 把 v2ex 真人 765 + AI 配平并集→1551 行/1085-156-310/0 泄漏/四类 AI≥29 人类≥20;`test_split_integrity.py` 参数化覆盖 zh_v9(en_v8+zh_v9 各3条)→ **203 passed/6 skipped**;中文路由器首训:4类 macro 0.7889 但**人类 F1 0.7282 <0.80 门禁3未过**,短板全在 colloquial(人类召回0.25/AI 0.586);混淆矩阵+原文确认是**标签噪声**(真人侧客服回复/岗位描述/叙事帖,AI 侧"X是指…"定义文);剔口语的3类 0.9157/人类0.9210/gap−0.006 但**文类外输入91.8%以≥0.45置信度硬塞进descriptive**→不接 detect();远端 blob 逐字节一致 | 门禁3(中文4类)未过;新立门禁6(文类外拒识,share≥阈值<30%);P1要求≥2个P2子项目仍未满足(仅descriptive) | 两模型仅本地留档(ckpt/genre_zh{,_3class},report.json 写 ship 原因);下一轮先整节点/整文件重标 colloquial 定义,再谈补短对话式口语语料;文档+2脚本+测试已推送 |
 

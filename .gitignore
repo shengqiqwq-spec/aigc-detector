@@ -40,3 +40,8 @@ gradio_cached_examples/
 # sklearn 原件不进仓库 —— fast.npz/fast_nb.npz 已完全覆盖其功能, 体积只有 1/4。
 # 需要重训后再导出的用户, 自己生成 pkl 并运行 scripts/export_fast.py。
 ckpt/*/*.pkl
+
+# 中文文体路由器: 门禁 3 未过 / 文类外输入无法拒识, 只作本地实验留档,
+# 不进仓库 —— 一个能 import 但没接任何入口的模型会诱使别人直接接线。
+ckpt/genre_zh/
+ckpt/genre_zh_3class/
