@@ -1,0 +1,273 @@
+{
+  "generated_from": "scripts/p2_provenance_preview.py",
+  "data": "D:/ai_train/data/genre_v8",
+  "frozen_split_untouched": true,
+  "raw_rows": 2867,
+  "deduped": 2867,
+  "gkey_fix": {
+    "human": 2056,
+    "gkey": 544,
+    "source_file": 267
+  },
+  "new_split": {
+    "train": {
+      "n": 2006,
+      "by_genre": {
+        "formal": {
+          "n": 482,
+          "ai": 178,
+          "human": 304
+        },
+        "instructional": {
+          "n": 424,
+          "ai": 39,
+          "human": 385
+        },
+        "descriptive": {
+          "n": 497,
+          "ai": 311,
+          "human": 186
+        },
+        "colloquial": {
+          "n": 603,
+          "ai": 42,
+          "human": 561
+        }
+      }
+    },
+    "val": {
+      "n": 287,
+      "by_genre": {
+        "formal": {
+          "n": 77,
+          "ai": 22,
+          "human": 55
+        },
+        "instructional": {
+          "n": 49,
+          "ai": 8,
+          "human": 41
+        },
+        "descriptive": {
+          "n": 71,
+          "ai": 41,
+          "human": 30
+        },
+        "colloquial": {
+          "n": 90,
+          "ai": 6,
+          "human": 84
+        }
+      }
+    },
+    "test": {
+      "n": 574,
+      "by_genre": {
+        "formal": {
+          "n": 144,
+          "ai": 53,
+          "human": 91
+        },
+        "instructional": {
+          "n": 118,
+          "ai": 13,
+          "human": 105
+        },
+        "descriptive": {
+          "n": 141,
+          "ai": 82,
+          "human": 59
+        },
+        "colloquial": {
+          "n": 171,
+          "ai": 16,
+          "human": 155
+        }
+      }
+    }
+  },
+  "movement": {
+    "test->test": 574,
+    "train->train": 2006,
+    "val->val": 287
+  },
+  "compat": {
+    "old_test_rows": 574,
+    "old_test_still_test": 574,
+    "old_test_now_in_train_or_val": 0,
+    "old_test_retention": 1.0
+  },
+  "leak_check": {
+    "test_rows": 574,
+    "exact_dup_in_train_val": 0
+  },
+  "generator_distribution": {
+    "formal": {
+      "train": {
+        "qwen2.5-1.5b": 147,
+        "Qwen3-VL-30B-A3B": 16,
+        "qwen15": 15
+      },
+      "val": {
+        "qwen2.5-1.5b": 17,
+        "Qwen3-VL-30B-A3B": 3,
+        "qwen15": 2
+      },
+      "test": {
+        "qwen2.5-1.5b": 42,
+        "Qwen3-VL-30B-A3B": 9,
+        "qwen15": 2
+      }
+    },
+    "instructional": {
+      "train": {
+        "qwen2.5-1.5b": 22,
+        "Qwen3-VL-30B-A3B": 11,
+        "qwen15": 6
+      },
+      "val": {
+        "qwen2.5-1.5b": 4,
+        "Qwen3-VL-30B-A3B": 3,
+        "qwen15": 1
+      },
+      "test": {
+        "qwen2.5-1.5b": 6,
+        "Qwen3-VL-30B-A3B": 4,
+        "qwen15": 3
+      }
+    },
+    "descriptive": {
+      "train": {
+        "Qwen2.5-1.5B-OV-GPU": 288,
+        "Qwen3-VL-30B-A3B": 23
+      },
+      "val": {
+        "Qwen2.5-1.5B-OV-GPU": 37,
+        "Qwen3-VL-30B-A3B": 4
+      },
+      "test": {
+        "Qwen2.5-1.5B-OV-GPU": 75,
+        "Qwen3-VL-30B-A3B": 7
+      }
+    },
+    "colloquial": {
+      "train": {
+        "Qwen3-VL-30B-A3B": 42
+      },
+      "val": {
+        "Qwen3-VL-30B-A3B": 6
+      },
+      "test": {
+        "Qwen3-VL-30B-A3B": 16
+      }
+    }
+  },
+  "order_preserving": {
+    "rows_in_identical_order": true,
+    "files_with_single_generator": {
+      "ai_en_func_fresh.jsonl": [
+        "qwen15"
+      ],
+      "ai_en_functional.jsonl": [
+        "qwen2.5-1.5b"
+      ],
+      "ai_en_genres.jsonl": [
+        "Qwen3-VL-30B-A3B"
+      ],
+      "ai_en_short.jsonl": [
+        "Qwen2.5-1.5B-OV-GPU"
+      ],
+      "ai_en_styles3.jsonl": [
+        "Qwen3-VL-30B-A3B"
+      ],
+      "ai_en_styles3_clean.jsonl": [
+        "Qwen3-VL-30B-A3B"
+      ]
+    },
+    "why": "修 gkey 只把占位符换成真实生成器名; 每个源文件恰好只有一个生成器 → 排序在文件块内仍按 md5(norm(text)) → 排序列逐行不变 → 分组/切分不变"
+  },
+  "cross_generator_after_fix": {
+    "formal": {
+      "test_ai_n": 53,
+      "generators": {
+        "qwen2.5-1.5b": 42,
+        "Qwen3-VL-30B-A3B": 9,
+        "qwen15": 2
+      },
+      "enough_ai_for_claim": true,
+      "held_out_generator": "qwen2.5-1.5b",
+      "held_out_thr": 0.14,
+      "n": 42,
+      "recall": 1.0,
+      "valid": true,
+      "note": "阈值在 keep 样本上选(与原脚本一致), 召回在**训练时从未见过该生成器**的 held 行上量; 修复后 held 是真模型名, 数字可解释"
+    },
+    "instructional": {
+      "test_ai_n": 13,
+      "generators": {
+        "qwen2.5-1.5b": 6,
+        "Qwen3-VL-30B-A3B": 4,
+        "qwen15": 3
+      },
+      "enough_ai_for_claim": false,
+      "held_out_generator": "qwen2.5-1.5b",
+      "skipped": "样本条件不满足(需 held>=8, keep>=100 且两类都在)",
+      "n_held_rows": 6
+    },
+    "descriptive": {
+      "test_ai_n": 82,
+      "generators": {
+        "Qwen2.5-1.5B-OV-GPU": 75,
+        "Qwen3-VL-30B-A3B": 7
+      },
+      "enough_ai_for_claim": true,
+      "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+      "held_out_thr": 0.12,
+      "n": 75,
+      "recall": 0.96,
+      "valid": true,
+      "note": "阈值在 keep 样本上选(与原脚本一致), 召回在**训练时从未见过该生成器**的 held 行上量; 修复后 held 是真模型名, 数字可解释"
+    },
+    "colloquial": {
+      "test_ai_n": 16,
+      "generators": {
+        "Qwen3-VL-30B-A3B": 16
+      },
+      "enough_ai_for_claim": false,
+      "held_out_generator": "Qwen3-VL-30B-A3B",
+      "skipped": "样本条件不满足(需 held>=8, keep>=100 且两类都在)",
+      "n_held_rows": 16
+    }
+  },
+  "descriptive_ckpt_on_new_test": {
+    "ckpt": "ckpt/p2_descriptive/desc.npz",
+    "retrained": false,
+    "new_test": {
+      "n": 141,
+      "n_ai": 82,
+      "n_human": 59,
+      "recall": 0.9878,
+      "fpr": 0.0169,
+      "precision": 0.9878,
+      "f1": 0.9878,
+      "thr": 0.49,
+      "ai_recall_by_generator": {
+        "Qwen2.5-1.5B-OV-GPU": {
+          "n": 75,
+          "recall": 1.0
+        },
+        "Qwen3-VL-30B-A3B": {
+          "n": 7,
+          "recall": 0.8571
+        }
+      }
+    },
+    "frozen_test_reference": {
+      "f1": 0.9878,
+      "fpr": 0.017,
+      "n_ai": 82,
+      "n_human": 59
+    }
+  },
+  "verdict": "预演只读。**核心发现: 修 provenance 不改变切分**（每个源文件单一生成器 → 排序保持 → 与 genre_v8 逐行相同），所以此前担心的『改 gkey 会重排分组、冻结数字全部失效』不成立：修 gkey 只需重写 gkey 字符串 + 复跑 p2_clean_eval，切分与既有阈值都不用动。落地仍需主人一句话批准（会改 D:/ai_train/data/genre_v8/*.jsonl 的 gkey 字段与 p2_clean_eval.json / ai_provenance_audit.json 的 valid 标记）。"
+}

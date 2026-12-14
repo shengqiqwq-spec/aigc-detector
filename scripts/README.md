@@ -40,6 +40,8 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `export_p2_descriptive.py` | 导出 descriptive 专用检测器为纯 numpy 产物（无 pkl） | `ckpt/p2_descriptive/desc.npz`（F1 0.9878 / 误报 1.7%） |
 | `p2_formal_sweep.py` | formal 子项目超参扫描（9 配置，CV 全饱和 → 无选择信号） | `docs/p2_formal_sweep.json`（结论：Δ+0.0192 不过门禁） |
 | `p2_threshold_budget.py` | 阈值准则对照：`max F1 s.t. oof FPR≤3%`，通用/专用同规则 | `docs/p2_threshold_budget.json` |
+| `audit_ai_provenance.py` | 只读审计：哪些 AI 行的生成器是占位符 `?`（跨生成器结论无效） | `docs/ai_provenance_audit.json` |
+| `p2_provenance_preview.py` | 只读预演：把 `?` 换回真名后按 builder 规则**在内存**重算切分，并量修正后的跨生成器召回 | `docs/p2_provenance_preview.json`（结论：修 gkey **不**改切分；formal 100%(42) 变有效） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程
