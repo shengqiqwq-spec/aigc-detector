@@ -1,0 +1,136 @@
+{
+  "generated_from": "scripts/p3_shadow_eval.py",
+  "data": "D:/ai_train/data/genre_v8",
+  "test_n": 574,
+  "config": {
+    "general": "pred_en raw @0.50",
+    "desc": "ckpt/p2_descriptive/desc.npz @0.49 (train∪val CV)",
+    "route_rule": "genre=='descriptive' and reliable(conf>=0.45) and form_guard pass",
+    "wired_into_detect": false
+  },
+  "policies": {
+    "general": {
+      "n": 574,
+      "n_ai": 164,
+      "n_human": 410,
+      "recall": 0.9878,
+      "fpr": 0.1244,
+      "precision": 0.7606,
+      "f1": 0.8594,
+      "policy": "general",
+      "n_routed": 0
+    },
+    "shadow_router": {
+      "n": 574,
+      "n_ai": 164,
+      "n_human": 410,
+      "recall": 0.9878,
+      "fpr": 0.1,
+      "precision": 0.798,
+      "f1": 0.8828,
+      "policy": "shadow_router",
+      "n_routed": 135
+    },
+    "oracle_true_genre": {
+      "n": 574,
+      "n_ai": 164,
+      "n_human": 410,
+      "recall": 0.9878,
+      "fpr": 0.0927,
+      "precision": 0.81,
+      "f1": 0.8901,
+      "policy": "oracle_true_genre",
+      "n_routed": 135
+    }
+  },
+  "delta_shadow_vs_general": {
+    "f1": 0.0234,
+    "recall": 0.0,
+    "fpr": -0.0244
+  },
+  "route_cost_gap_shadow_vs_oracle": {
+    "f1": -0.0073,
+    "fpr": 0.0073
+  },
+  "coverage": {
+    "human": {
+      "n": 410,
+      "routed_desc": 52,
+      "share_routed": 0.1268,
+      "unreliable": 6,
+      "rejected_form": 0
+    },
+    "ai": {
+      "n": 164,
+      "routed_desc": 83,
+      "share_routed": 0.5061,
+      "unreliable": 2,
+      "rejected_form": 1
+    }
+  },
+  "routed_flips": {
+    "human_rescued_fp_to_tn": 11,
+    "human_harmed_tn_to_fp": 1,
+    "ai_kept_tp": 82,
+    "ai_lost_tp_to_fn": 0,
+    "ai_gained_fn_to_tp": 0
+  },
+  "router_confusion_vs_gold": {
+    "colloquial->colloquial": 171,
+    "descriptive->colloquial": 1,
+    "descriptive->descriptive": 133,
+    "descriptive->formal": 6,
+    "descriptive->instructional": 1,
+    "formal->descriptive": 3,
+    "formal->formal": 139,
+    "formal->instructional": 1,
+    "formal->unknown": 1,
+    "instructional->colloquial": 1,
+    "instructional->descriptive": 1,
+    "instructional->instructional": 116
+  },
+  "descriptive_subset": {
+    "general": {
+      "n": 141,
+      "n_ai": 82,
+      "n_human": 59,
+      "recall": 0.9878,
+      "fpr": 0.2373,
+      "precision": 0.8526,
+      "f1": 0.9153
+    },
+    "specialist": {
+      "n": 141,
+      "n_ai": 82,
+      "n_human": 59,
+      "recall": 0.9878,
+      "fpr": 0.0169,
+      "precision": 0.9878,
+      "f1": 0.9878
+    },
+    "routed_only_general": {
+      "n": 133,
+      "n_ai": 82,
+      "n_human": 51,
+      "recall": 0.9878,
+      "fpr": 0.2157,
+      "precision": 0.8804,
+      "f1": 0.931
+    },
+    "routed_only_specialist": {
+      "n": 133,
+      "n_ai": 82,
+      "n_human": 51,
+      "recall": 0.9878,
+      "fpr": 0.0196,
+      "precision": 0.9878,
+      "f1": 0.9878
+    }
+  },
+  "verdict": {
+    "p3_prep_worth_it": true,
+    "gate2_fpr_ok": true,
+    "reason": "shadow 整体 F1 +0.0234 / FPR -0.0244（门禁2：误报升幅须 ≤0.5 点）",
+    "blocker": "P3 前置未满足: 达标 P2 子项目 1/2，故本脚本只读、不接 detect()"
+  }
+}

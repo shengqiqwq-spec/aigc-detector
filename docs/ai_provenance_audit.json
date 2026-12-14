@@ -1,0 +1,117 @@
+{
+  "generated_from": "scripts/audit_ai_provenance.py",
+  "data": "D:/ai_train/data/genre_v8",
+  "ai_rows": 811,
+  "genres": {
+    "formal": {
+      "ai_rows_total": 253,
+      "unknown_gen": 225,
+      "unknown_share": 0.8893,
+      "by_split": {
+        "train": {
+          "unknown": 162,
+          "?": 162,
+          "known": 16,
+          "Qwen3-VL-30B-A3B": 16
+        },
+        "val": {
+          "unknown": 19,
+          "?": 19,
+          "known": 3,
+          "Qwen3-VL-30B-A3B": 3
+        },
+        "test": {
+          "unknown": 44,
+          "?": 44,
+          "known": 9,
+          "Qwen3-VL-30B-A3B": 9
+        }
+      },
+      "cross_generator_claim_valid": false,
+      "note": "部分 AI 行生成器缺失, 『留出生成器』结论不可解释（需先修 provenance）"
+    },
+    "instructional": {
+      "ai_rows_total": 60,
+      "unknown_gen": 42,
+      "unknown_share": 0.7,
+      "by_split": {
+        "train": {
+          "unknown": 28,
+          "?": 28,
+          "known": 11,
+          "Qwen3-VL-30B-A3B": 11
+        },
+        "val": {
+          "unknown": 5,
+          "?": 5,
+          "known": 3,
+          "Qwen3-VL-30B-A3B": 3
+        },
+        "test": {
+          "unknown": 9,
+          "?": 9,
+          "known": 4,
+          "Qwen3-VL-30B-A3B": 4
+        }
+      },
+      "cross_generator_claim_valid": false,
+      "note": "部分 AI 行生成器缺失, 『留出生成器』结论不可解释（需先修 provenance）"
+    },
+    "descriptive": {
+      "ai_rows_total": 434,
+      "unknown_gen": 0,
+      "unknown_share": 0.0,
+      "by_split": {
+        "train": {
+          "known": 311,
+          "Qwen3-VL-30B-A3B": 23,
+          "Qwen2.5-1.5B-OV-GPU": 288
+        },
+        "val": {
+          "known": 41,
+          "Qwen2.5-1.5B-OV-GPU": 37,
+          "Qwen3-VL-30B-A3B": 4
+        },
+        "test": {
+          "known": 82,
+          "Qwen3-VL-30B-A3B": 7,
+          "Qwen2.5-1.5B-OV-GPU": 75
+        }
+      },
+      "cross_generator_claim_valid": true,
+      "note": "跨生成器/生成器留出结论可用"
+    },
+    "colloquial": {
+      "ai_rows_total": 64,
+      "unknown_gen": 0,
+      "unknown_share": 0.0,
+      "by_split": {
+        "train": {
+          "known": 42,
+          "Qwen3-VL-30B-A3B": 42
+        },
+        "val": {
+          "known": 6,
+          "Qwen3-VL-30B-A3B": 6
+        },
+        "test": {
+          "known": 16,
+          "Qwen3-VL-30B-A3B": 16
+        }
+      },
+      "cross_generator_claim_valid": true,
+      "note": "跨生成器/生成器留出结论可用"
+    }
+  },
+  "unknown_gen_total": 267,
+  "recoverable_from_source": 267,
+  "recovered_gen_counter": {
+    "qwen2.5-1.5b": 238,
+    "qwen15": 29
+  },
+  "affected_claims": [
+    "formal",
+    "instructional"
+  ],
+  "why_not_fixed_here": "改 gkey 会重排分组 → 现有冻结数字全部失效, 属重切分决策点; 本脚本只做只读审计, 不动数据文件"
+}

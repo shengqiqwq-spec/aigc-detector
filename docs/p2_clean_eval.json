@@ -17,7 +17,7 @@
           "recall": 0.9831
         },
         "descriptive": {
-          "f1": 0.9534,
+          "f1": 0.9568,
           "recall": 0.9433
         },
         "colloquial": {
@@ -69,7 +69,9 @@
         "cross_generator": {
           "held_out_generator": "?",
           "n": 44,
-          "recall": 1.0
+          "recall": 1.0,
+          "valid": false,
+          "reason": "held_out_generator 是占位符, 不是真实生成器; 见 docs/ai_provenance_audit.json"
         }
       },
       "instructional": {
@@ -113,7 +115,9 @@
         "cross_generator": {
           "held_out_generator": "?",
           "n": 9,
-          "recall": 1.0
+          "recall": 1.0,
+          "valid": false,
+          "reason": "held_out_generator 是占位符, 不是真实生成器; 见 docs/ai_provenance_audit.json"
         }
       },
       "descriptive": {
@@ -157,7 +161,8 @@
         "cross_generator": {
           "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
           "n": 75,
-          "recall": 0.96
+          "recall": 0.96,
+          "valid": true
         }
       },
       "colloquial": {
@@ -201,5 +206,14 @@
         "cross_generator": null
       }
     }
+  },
+  "provenance_caveats": {
+    "cross_generator_invalid_genres": [
+      "formal",
+      "instructional"
+    ],
+    "audit": "docs/ai_provenance_audit.json",
+    "explain": "这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl, 该文件有 src 字段(qwen2.5-1.5b) 但没写进 gkey 的生成器位, 跨生成器结论不可解释; 修复需重切分(会改分组), 属决策点",
+    "first_observed": "2026-12-14 18:00 回检#9（scripts/audit_ai_provenance.py）"
   }
 }

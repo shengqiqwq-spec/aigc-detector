@@ -31,6 +31,7 @@ D = os.environ.get("GENRE_DIR_V8", r"D:/ai_train/data/genre_v8")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "p2_clean_eval.json")
 GENRES = ["formal", "instructional", "descriptive", "colloquial"]
 FPR_TARGET = 0.05
+PLACEHOLDER_GENS = {"?", "", "unknown", "none", "None"}
 
 
 def load(n):
@@ -169,6 +170,13 @@ def main():
                                      [r["text"] for r in held_rows])
                 cross = dict(held_out_generator=held, n=len(held_rows),
                              recall=sum(1 for p in cprobs if p >= cthr) / len(held_rows))
+                # 占位符不是生成器: ai_en_functional.jsonl 那批的 src(qwen2.5-1.5b) 没传进
+                # gkey, 于是 gkey 尾巴是 "?"。把它当"留出生成器"算出的召回没有意义,
+                # 必须显式标注, 否则这份 JSON 会一直散播一个假结论。
+                cross["valid"] = held not in PLACEHOLDER_GENS
+                if not cross["valid"]:
+                    cross["reason"] = ("held_out_generator 是占位符, 不是真实生成器; "
+                                       "见 docs/ai_provenance_audit.json")
 
         res["sections"]["specialist"][g] = dict(
             test_n=len(te_g), n_ai=sp["n_ai"], n_human=sp["n_human"],
@@ -180,6 +188,17 @@ def main():
               f"{sp['recall']:>9.1%}{sp['fpr']:>9.1%}{sp['f1']:>8.3f}{gp['f1']:>10.3f}"
               f"{gp['fpr']:>11.1%}{sp['f1']-gp['f1']:>+7.3f}"
               f"{(f'{cross[chr(114)+chr(101)+chr(99)+chr(97)+chr(108)+chr(108)]:.0%}({cross[chr(110)]})' if cross else 'n/a'):>12}  {verdict}")
+
+    bad = [g for g, v in res["sections"]["specialist"].items()
+           if v.get("cross_generator") and not v["cross_generator"].get("valid", True)]
+    res["provenance_caveats"] = {
+        "cross_generator_invalid_genres": bad,
+        "audit": "docs/ai_provenance_audit.json",
+        "first_observed": "2026-12-14 18:00 回检#9（scripts/audit_ai_provenance.py）",
+        "explain": ("这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl, 该文件有 src 字段"
+                    "(qwen2.5-1.5b) 但没写进 gkey 的生成器位, 跨生成器结论不可解释; "
+                    "修复需重切分(会改分组), 属决策点"),
+    }
 
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=2)
