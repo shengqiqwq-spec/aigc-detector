@@ -37,6 +37,9 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `build_genre_v9_zh.py` | 中文合并配平 + 分组切分（剔除 academic） | `data/genre_v9_zh/`（1551 行，0 泄漏） |
 | `train_genre_zh_v1.py` | 中文文体路由器（char TF-IDF + LR）；`--exclude colloquial` 出 3 类实验版 | `ckpt/genre_zh{,_3class}/`（**均未接入 detect()**，原因见 plan §1.10） |
 | `p2_baseline.py` / `p2_threshold_calib.py` / `p2_genre_specialist.py` / `p2_clean_eval.py` | P2 基线、阈值校准、专用检测器、干净集评估 | `docs/p2_*.json` |
+| `export_p2_descriptive.py` | 导出 descriptive 专用检测器为纯 numpy 产物（无 pkl） | `ckpt/p2_descriptive/desc.npz`（F1 0.9878 / 误报 1.7%） |
+| `p2_formal_sweep.py` | formal 子项目超参扫描（9 配置，CV 全饱和 → 无选择信号） | `docs/p2_formal_sweep.json`（结论：Δ+0.0192 不过门禁） |
+| `p2_threshold_budget.py` | 阈值准则对照：`max F1 s.t. oof FPR≤3%`，通用/专用同规则 | `docs/p2_threshold_budget.json` |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程

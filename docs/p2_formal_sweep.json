@@ -1,0 +1,568 @@
+{
+  "data": "D:/ai_train/data/genre_v8",
+  "genre": "formal",
+  "fit_rows": 559,
+  "val_rows": 77,
+  "test_rows": 144,
+  "protocol": "配置与阈值只由 train∪val 5折CV 的 F1-4*max(0,FPR-5%) 选；val(train拟合) 做第二裁判；test 只对选中配置报一次，全表 test 列标注 DIAG 不参与选择",
+  "general_calibrated": {
+    "n": 144,
+    "n_ai": 53,
+    "n_human": 91,
+    "recall": 0.9623,
+    "fpr": 0.033,
+    "precision": 0.9444,
+    "f1": 0.9533,
+    "tp": 51,
+    "fp": 3,
+    "fn": 2,
+    "tn": 88
+  },
+  "general_thr": 0.95,
+  "gate": "专用 F1 >= 通用校准 F1 + 0.02 且 误报 <= 通用校准误报",
+  "chosen": "base_c2_5_C8",
+  "chosen_detail": {
+    "cfg": {
+      "kind": "char",
+      "ngram": [
+        2,
+        5
+      ],
+      "C": 8.0,
+      "min_df": 2,
+      "max_features": 150000
+    },
+    "cv_score": 1.0,
+    "cv_thr": 0.22,
+    "cv": {
+      "n": 559,
+      "n_ai": 200,
+      "n_human": 359,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "tp": 200,
+      "fp": 0,
+      "fn": 0,
+      "tn": 359
+    },
+    "val": {
+      "n": 77,
+      "n_ai": 22,
+      "n_human": 55,
+      "recall": 1.0,
+      "fpr": 0.0,
+      "precision": 1.0,
+      "f1": 1.0,
+      "tp": 22,
+      "fp": 0,
+      "fn": 0,
+      "tn": 55
+    },
+    "test_diag": {
+      "n": 144,
+      "n_ai": 53,
+      "n_human": 91,
+      "recall": 1.0,
+      "fpr": 0.033,
+      "precision": 0.9464,
+      "f1": 0.9725,
+      "tp": 53,
+      "fp": 3,
+      "fn": 0,
+      "tn": 88
+    },
+    "test_pass_diag": false
+  },
+  "table": {
+    "base_c2_5_C8": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          2,
+          5
+        ],
+        "C": 8.0,
+        "min_df": 2,
+        "max_features": 150000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.22,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.033,
+        "precision": 0.9464,
+        "f1": 0.9725,
+        "tp": 53,
+        "fp": 3,
+        "fn": 0,
+        "tn": 88
+      },
+      "test_pass_diag": false
+    },
+    "char1_5_C8": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          1,
+          5
+        ],
+        "C": 8.0,
+        "min_df": 2,
+        "max_features": 150000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.22,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.033,
+        "precision": 0.9464,
+        "f1": 0.9725,
+        "tp": 53,
+        "fp": 3,
+        "fn": 0,
+        "tn": 88
+      },
+      "test_pass_diag": false
+    },
+    "char2_5_C16": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          2,
+          5
+        ],
+        "C": 16.0,
+        "min_df": 2,
+        "max_features": 150000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.19,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.033,
+        "precision": 0.9464,
+        "f1": 0.9725,
+        "tp": 53,
+        "fp": 3,
+        "fn": 0,
+        "tn": 88
+      },
+      "test_pass_diag": false
+    },
+    "char2_5_C4": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          2,
+          5
+        ],
+        "C": 4.0,
+        "min_df": 2,
+        "max_features": 150000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.26,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.033,
+        "precision": 0.9464,
+        "f1": 0.9725,
+        "tp": 53,
+        "fp": 3,
+        "fn": 0,
+        "tn": 88
+      },
+      "test_pass_diag": false
+    },
+    "char2_5_mdf1_C8": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          2,
+          5
+        ],
+        "C": 8.0,
+        "min_df": 1,
+        "max_features": 200000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.22,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.033,
+        "precision": 0.9464,
+        "f1": 0.9725,
+        "tp": 53,
+        "fp": 3,
+        "fn": 0,
+        "tn": 88
+      },
+      "test_pass_diag": false
+    },
+    "char3_5_C8": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          3,
+          5
+        ],
+        "C": 8.0,
+        "min_df": 2,
+        "max_features": 150000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.24,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.022,
+        "precision": 0.9636,
+        "f1": 0.9815,
+        "tp": 53,
+        "fp": 2,
+        "fn": 0,
+        "tn": 89
+      },
+      "test_pass_diag": true
+    },
+    "char2_4_C8": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          2,
+          4
+        ],
+        "C": 8.0,
+        "min_df": 2,
+        "max_features": 100000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.24,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.022,
+        "precision": 0.9636,
+        "f1": 0.9815,
+        "tp": 53,
+        "fp": 2,
+        "fn": 0,
+        "tn": 89
+      },
+      "test_pass_diag": true
+    },
+    "word12_char25_C8": {
+      "cfg": {
+        "kind": "union",
+        "ngram": [
+          2,
+          5
+        ],
+        "C": 8.0,
+        "min_df": 2,
+        "max_features": 150000
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.19,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.033,
+        "precision": 0.9464,
+        "f1": 0.9725,
+        "tp": 53,
+        "fp": 3,
+        "fn": 0,
+        "tn": 88
+      },
+      "test_pass_diag": false
+    },
+    "char2_5_C8_nobal": {
+      "cfg": {
+        "kind": "char",
+        "ngram": [
+          2,
+          5
+        ],
+        "C": 8.0,
+        "min_df": 2,
+        "max_features": 150000,
+        "balanced": false
+      },
+      "cv_score": 1.0,
+      "cv_thr": 0.18,
+      "cv": {
+        "n": 559,
+        "n_ai": 200,
+        "n_human": 359,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 200,
+        "fp": 0,
+        "fn": 0,
+        "tn": 359
+      },
+      "val": {
+        "n": 77,
+        "n_ai": 22,
+        "n_human": 55,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0,
+        "tp": 22,
+        "fp": 0,
+        "fn": 0,
+        "tn": 55
+      },
+      "test_diag": {
+        "n": 144,
+        "n_ai": 53,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.033,
+        "precision": 0.9464,
+        "f1": 0.9725,
+        "tp": 53,
+        "fp": 3,
+        "fn": 0,
+        "tn": 88
+      },
+      "test_pass_diag": false
+    }
+  },
+  "notes": "test 人类仅 91 条，1 条误报=1.1pt；formal 的判定余量小于单样本噪声时按『观察』记，不据此发布。"
+}
