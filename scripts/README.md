@@ -42,6 +42,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `p2_threshold_budget.py` | 阈值准则对照：`max F1 s.t. oof FPR≤3%`，通用/专用同规则 | `docs/p2_threshold_budget.json` |
 | `audit_ai_provenance.py` | 只读审计：哪些 AI 行的生成器是占位符 `?`（跨生成器结论无效） | `docs/ai_provenance_audit.json` |
 | `p2_provenance_preview.py` | 只读预演：把 `?` 换回真名后按 builder 规则**在内存**重算切分，并量修正后的跨生成器召回 | `docs/p2_provenance_preview.json`（结论：修 gkey **不**改切分；formal 100%(42) 变有效） |
+| `p2_second_specialist_preflight.py` | 只读预检：instructional/colloquial 的 CV 是否饱和、test 排序间距、按当前 test 占比还差多少 AI 行、生成器够不够 | `docs/p2_second_specialist_preflight.json`（需池内补 AI +79 / +56 条；colloquial 全池单一生成器） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程
