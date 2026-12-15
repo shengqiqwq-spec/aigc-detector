@@ -45,6 +45,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `p2_provenance_preview.py` | 只读预演：把 `?` 换回真名后按 builder 规则**在内存**重算切分，并量修正后的跨生成器召回 | `docs/p2_provenance_preview.json`（结论：修 gkey **不**改切分；formal 100%(42) 变有效） |
 | `p2_second_specialist_preflight.py` | 只读预检：instructional/colloquial 的 CV 是否饱和、test 排序间距、按当前 test 占比还差多少 AI 行、生成器够不够 | `docs/p2_second_specialist_preflight.json`（需池内补 AI +79 / +56 条；colloquial 全池单一生成器） |
 | `p2_claim_uncertainty.py` | 只读：唯一已发布结论（descriptive）的 Wilson 区间与配对 bootstrap 不确定度，并反推「误报≤5%」所需人类样本量 | `docs/p2_claim_uncertainty.json`（误报 1/59 的 Wilson 上界 9.0% > 5%；需 73/110/142 条人类） |
+| `p2_pool_supply_audit.py` | 只读：按 v7 规则在内存重建候选池并与 genre_v8 对账 —— 缺口能不能用盘上存量补（不新采集） | `docs/p2_pool_supply_audit.json`（descriptive 人类余量 145 条 = 补 29 test 行；instructional/colloquial AI 余量 0；formal 人类余量 0） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程

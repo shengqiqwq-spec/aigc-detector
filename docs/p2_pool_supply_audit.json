@@ -1,0 +1,197 @@
+{
+  "read_only": true,
+  "candidates": {
+    "ai_rows": 907,
+    "human_rows": 3201
+  },
+  "genres": {
+    "formal": {
+      "ai": {
+        "candidates": 348,
+        "in_v8": 253,
+        "unused": 95,
+        "by_generator": {
+          "qwen15": 30,
+          "qwen2.5-1.5b": 280,
+          "Qwen3-VL-30B-A3B": 38
+        },
+        "in_v8_by_generator": {
+          "qwen15": 19,
+          "qwen2.5-1.5b": 206,
+          "Qwen3-VL-30B-A3B": 28
+        },
+        "unused_by_generator": {
+          "qwen15": 11,
+          "qwen2.5-1.5b": 74,
+          "Qwen3-VL-30B-A3B": 10
+        },
+        "n_generators": 3
+      },
+      "human": {
+        "candidates": 450,
+        "in_v8": 450,
+        "unused": 0,
+        "by_source": {
+          "se": 450
+        },
+        "in_v8_by_source": {
+          "se": 450
+        },
+        "unused_by_source": {
+          "se": 0
+        }
+      },
+      "test_share": 0.2048
+    },
+    "instructional": {
+      "ai": {
+        "candidates": 60,
+        "in_v8": 60,
+        "unused": 0,
+        "by_generator": {
+          "qwen15": 10,
+          "qwen2.5-1.5b": 32,
+          "Qwen3-VL-30B-A3B": 18
+        },
+        "in_v8_by_generator": {
+          "qwen15": 10,
+          "qwen2.5-1.5b": 32,
+          "Qwen3-VL-30B-A3B": 18
+        },
+        "unused_by_generator": {
+          "qwen15": 0,
+          "qwen2.5-1.5b": 0,
+          "Qwen3-VL-30B-A3B": 0
+        },
+        "n_generators": 3
+      },
+      "human": {
+        "candidates": 531,
+        "in_v8": 531,
+        "unused": 0,
+        "by_source": {
+          "se": 531
+        },
+        "in_v8_by_source": {
+          "se": 531
+        },
+        "unused_by_source": {
+          "se": 0
+        }
+      },
+      "test_share": 0.1997
+    },
+    "colloquial": {
+      "ai": {
+        "candidates": 65,
+        "in_v8": 65,
+        "unused": 0,
+        "by_generator": {
+          "Qwen3-VL-30B-A3B": 65
+        },
+        "in_v8_by_generator": {
+          "Qwen3-VL-30B-A3B": 65
+        },
+        "unused_by_generator": {
+          "Qwen3-VL-30B-A3B": 0
+        },
+        "n_generators": 1
+      },
+      "human": {
+        "candidates": 1800,
+        "in_v8": 800,
+        "unused": 1000,
+        "by_source": {
+          "hc3": 1800
+        },
+        "in_v8_by_source": {
+          "hc3": 800
+        },
+        "unused_by_source": {
+          "hc3": 1000
+        }
+      },
+      "test_share": 0.1979
+    },
+    "descriptive": {
+      "ai": {
+        "candidates": 434,
+        "in_v8": 434,
+        "unused": 0,
+        "by_generator": {
+          "Qwen3-VL-30B-A3B": 34,
+          "Qwen2.5-1.5B-OV-GPU": 400
+        },
+        "in_v8_by_generator": {
+          "Qwen3-VL-30B-A3B": 34,
+          "Qwen2.5-1.5B-OV-GPU": 400
+        },
+        "unused_by_generator": {
+          "Qwen3-VL-30B-A3B": 0,
+          "Qwen2.5-1.5B-OV-GPU": 0
+        },
+        "n_generators": 2
+      },
+      "human": {
+        "candidates": 420,
+        "in_v8": 275,
+        "unused": 145,
+        "by_source": {
+          "se": 420
+        },
+        "in_v8_by_source": {
+          "se": 275
+        },
+        "unused_by_source": {
+          "se": 145
+        }
+      },
+      "test_share": 0.1989
+    }
+  },
+  "gap_budget": {
+    "descriptive_human_test": {
+      "now": 59,
+      "required": 110,
+      "need": 51,
+      "why": "1 误报下 Wilson 上界≤5% 需 110 条人类 (回检#14 §1.20)"
+    },
+    "instructional_ai_test": {
+      "now": 13,
+      "required": 92,
+      "need": 79,
+      "why": "按 test 占比反推池内 AI 60→139 (回检#11 §1.17)"
+    },
+    "colloquial_ai_test": {
+      "now": 16,
+      "required": 72,
+      "need": 56,
+      "why": "池内 64→120 且必须第二生成器（现全池唯一 VL-30B）"
+    },
+    "formal_human": {
+      "now": null,
+      "required": null,
+      "need": null,
+      "why": "判死原因是 oof→test 阈值迁移，要的是真人多样性，不定量"
+    }
+  },
+  "projected_extra_test_rows": {
+    "formal": {
+      "human": 0,
+      "ai": 19
+    },
+    "instructional": {
+      "human": 0,
+      "ai": 0
+    },
+    "colloquial": {
+      "human": 198,
+      "ai": 0
+    },
+    "descriptive": {
+      "human": 29,
+      "ai": 0
+    }
+  },
+  "note": "unused 行是磁盘上已存在、按 v7 规则可入池却未被抽中的候选；projected_extra_test_rows 是『全部加进去后 test 按当前占比能多出多少行』的估算，加行会改变贪心分组 → genre_v8 冻结切分作废，发布数字需在新切分重测（ckpt 不重训）。"
+}
