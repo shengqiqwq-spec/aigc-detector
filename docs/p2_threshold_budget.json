@@ -55,6 +55,8 @@
       "n_human": 91,
       "gate_f1": false,
       "gate_fpr": true,
+      "n_ai_ok": true,
+      "claim_eligible": false,
       "verdict": "❌F1不足"
     },
     "instructional": {
@@ -107,7 +109,9 @@
       "n_human": 105,
       "gate_f1": true,
       "gate_fpr": true,
-      "verdict": "✅通过"
+      "n_ai_ok": false,
+      "claim_eligible": false,
+      "verdict": "⚠️观察(n_ai<30,不得立项)"
     },
     "descriptive": {
       "threshold_rule_status": "ok",
@@ -159,6 +163,8 @@
       "n_human": 59,
       "gate_f1": true,
       "gate_fpr": true,
+      "n_ai_ok": true,
+      "claim_eligible": true,
       "verdict": "✅通过"
     },
     "colloquial": {
@@ -211,7 +217,16 @@
       "n_human": 155,
       "gate_f1": true,
       "gate_fpr": true,
-      "verdict": "✅通过"
+      "n_ai_ok": false,
+      "claim_eligible": false,
+      "verdict": "⚠️观察(n_ai<30,不得立项)"
     }
+  },
+  "claim_gate": {
+    "min_ai_for_claim": 30,
+    "rule": "verdict=✅通过 必须同时过门禁 1/2 且 AI 测试样本 ≥30（§7 附加要求）",
+    "eligible_genres": [
+      "descriptive"
+    ]
   }
 }

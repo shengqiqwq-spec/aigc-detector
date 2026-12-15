@@ -31,6 +31,7 @@ D = os.environ.get("GENRE_DIR_V8", r"D:/ai_train/data/genre_v8")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "p2_clean_eval.json")
 GENRES = ["formal", "instructional", "descriptive", "colloquial"]
 FPR_TARGET = 0.05
+MIN_AI_FOR_CLAIM = 30   # §7 附加要求: AI 测试样本 <30 条只能记为观察, 不得立项/发布
 PLACEHOLDER_GENS = {"?", "", "unknown", "none", "None"}
 
 
@@ -149,7 +150,22 @@ def main():
 
         gate1 = sp["f1"] >= gp["f1"] + 0.02
         gate2 = sp["fpr"] <= gp["fpr"] + 1e-9
-        verdict = "✅通过" if gate1 and gate2 else ("❌F1不足" if not gate1 else "❌误报升")
+        # §7 附加要求: 某类 AI 测试样本 <30 条时只能记为「观察」, 不得据此立项或发布。
+        # 只算 gate1/gate2 会把 instructional(13)/colloquial(16) 写成「✅通过」, 读 JSON 的
+        # 人/脚本会以为 P2 已有第 2 个达标子项目 -> P3 前置被误判满足。判定必须带样本量闸门。
+        n_ai_ok = sp["n_ai"] >= MIN_AI_FOR_CLAIM
+        if not gate1:
+            verdict = "❌F1不足"
+        elif not gate2:
+            verdict = "❌误报升"
+        elif not n_ai_ok:
+            verdict = "⚠️观察(n_ai<30,不得立项)"
+        else:
+            verdict = "✅通过"
+        claim_eligible = bool(verdict == "✅通过")
+        claim_note = (None if claim_eligible else
+                      (f"AI 测试样本 {sp['n_ai']} 条 < {MIN_AI_FOR_CLAIM}（§7 附加要求）→ 只记观察，不得据此立项或发布"
+                       if (gate1 and gate2) else "未过门禁 1/2"))
 
         # 跨生成器: 留出一个生成器, 用它自己的 test 行量召回
         ai_te = [r for r in te_g if r["is_ai"] == 1]
@@ -183,11 +199,25 @@ def main():
             specialist_thr=round(thr, 3), specialist=sp,
             general_thr=round(gen_thr, 3), general_calibrated=gp, general_at_0_5=gp05,
             delta_f1=round(sp["f1"] - gp["f1"], 4), delta_fpr=round(sp["fpr"] - gp["fpr"], 4),
-            gate_f1=gate1, gate_fpr=gate2, verdict=verdict, cross_generator=cross)
+            gate_f1=gate1, gate_fpr=gate2, n_ai_ok=n_ai_ok,
+            verdict=verdict, claim_eligible=claim_eligible, claim_note=claim_note,
+            cross_generator=cross)
         print(f"{g:<14}{sp['n']:>4}{sp['n_ai']:>5}{sp['n_human']:>5}{thr:>6.2f}"
               f"{sp['recall']:>9.1%}{sp['fpr']:>9.1%}{sp['f1']:>8.3f}{gp['f1']:>10.3f}"
               f"{gp['fpr']:>11.1%}{sp['f1']-gp['f1']:>+7.3f}"
               f"{(f'{cross[chr(114)+chr(101)+chr(99)+chr(97)+chr(108)+chr(108)]:.0%}({cross[chr(110)]})' if cross else 'n/a'):>12}  {verdict}")
+
+    sp_sec = res["sections"]["specialist"]
+    res["claim_gate"] = {
+        "min_ai_for_claim": MIN_AI_FOR_CLAIM,
+        "rule": "verdict=✅通过 必须同时过门禁 1/2 且 AI 测试样本 ≥30（§7 附加要求）",
+        "eligible_genres": [g for g, v in sp_sec.items() if v.get("claim_eligible")],
+        "observation_only": [g for g, v in sp_sec.items() if not v.get("claim_eligible")],
+        "p3_precondition": "P3 接入需 ≥2 个 eligible 子项目；当前 %d 个" % sum(
+            1 for v in sp_sec.values() if v.get("claim_eligible")),
+    }
+    print(f"[claim gate] eligible={res['claim_gate']['eligible_genres']} "
+          f"observation_only={res['claim_gate']['observation_only']}")
 
     bad = [g for g, v in res["sections"]["specialist"].items()
            if v.get("cross_generator") and not v["cross_generator"].get("valid", True)]

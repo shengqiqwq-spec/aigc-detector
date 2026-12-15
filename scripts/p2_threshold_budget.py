@@ -30,6 +30,7 @@ D = os.environ.get("GENRE_DIR_V8", r"D:/ai_train/data/genre_v8")
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "p2_threshold_budget.json")
 GENRES = ["formal", "instructional", "descriptive", "colloquial"]
 BUDGET = 0.03          # 预注册的 FPR 预算（看 test 之前固定）
+MIN_AI_FOR_CLAIM = 30  # §7 附加要求: AI 测试样本 <30 只记观察, 不得立项/发布
 
 
 def load(n):
@@ -118,18 +119,33 @@ def main():
 
         gate1 = sp["f1"] >= gp["f1"] + 0.02
         gate2 = sp["fpr"] <= gp["fpr"] + 1e-9
-        verdict = "✅通过" if (gate1 and gate2) else ("❌F1不足" if not gate1 else "❌误报升")
+        # 同 p2_clean_eval.py: §7 附加要求 AI 测试样本 <30 只能记观察, 不得写成「✅通过」
+        n_ai_ok = sp["n_ai"] >= MIN_AI_FOR_CLAIM
+        if not gate1:
+            verdict = "❌F1不足"
+        elif not gate2:
+            verdict = "❌误报升"
+        elif not n_ai_ok:
+            verdict = "⚠️观察(n_ai<30,不得立项)"
+        else:
+            verdict = "✅通过"
         res["genres"][g] = dict(threshold_rule_status=status, specialist_thr=round(thr, 2),
                                 specialist_oof=oofm, specialist_test=sp,
                                 general_thr=round(gthr, 2), general_status=gstatus,
                                 general_test=gp, delta_f1=round(sp["f1"] - gp["f1"], 4),
                                 delta_fpr=round(sp["fpr"] - gp["fpr"], 4),
                                 n_ai=sp["n_ai"], n_human=sp["n_human"],
-                                gate_f1=gate1, gate_fpr=gate2, verdict=verdict)
+                                gate_f1=gate1, gate_fpr=gate2, n_ai_ok=n_ai_ok,
+                                claim_eligible=bool(verdict == "✅通过"), verdict=verdict)
         print(f"{g:<14}{thr:>6.2f}{sp['recall']:>9.1%}{sp['fpr']:>9.1%}{sp['f1']:>8.4f}"
               f"{gthr:>8.2f}{gp['recall']:>9.1%}{gp['fpr']:>9.1%}{gp['f1']:>8.4f}"
               f"{sp['f1']-gp['f1']:>+8.4f}  {verdict}  (AI {sp['n_ai']}/人 {sp['n_human']})")
 
+    res["claim_gate"] = {
+        "min_ai_for_claim": MIN_AI_FOR_CLAIM,
+        "rule": "verdict=✅通过 必须同时过门禁 1/2 且 AI 测试样本 ≥30（§7 附加要求）",
+        "eligible_genres": [g for g, v in res["genres"].items() if v.get("claim_eligible")],
+    }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=2)
     print(f"\nwrote {os.path.abspath(OUT)}")

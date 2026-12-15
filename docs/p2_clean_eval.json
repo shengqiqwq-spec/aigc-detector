@@ -65,7 +65,10 @@
         "delta_fpr": 0.0,
         "gate_f1": false,
         "gate_fpr": true,
+        "n_ai_ok": true,
         "verdict": "❌F1不足",
+        "claim_eligible": false,
+        "claim_note": "未过门禁 1/2",
         "cross_generator": {
           "held_out_generator": "qwen2.5-1.5b",
           "n": 42,
@@ -110,7 +113,10 @@
         "delta_fpr": -0.0095,
         "gate_f1": true,
         "gate_fpr": true,
-        "verdict": "✅通过",
+        "n_ai_ok": false,
+        "verdict": "⚠️观察(n_ai<30,不得立项)",
+        "claim_eligible": false,
+        "claim_note": "AI 测试样本 13 条 < 30（§7 附加要求）→ 只记观察，不得据此立项或发布",
         "cross_generator": null
       },
       "descriptive": {
@@ -150,7 +156,10 @@
         "delta_fpr": -0.0339,
         "gate_f1": true,
         "gate_fpr": true,
+        "n_ai_ok": true,
         "verdict": "✅通过",
+        "claim_eligible": true,
+        "claim_note": null,
         "cross_generator": {
           "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
           "n": 75,
@@ -195,10 +204,26 @@
         "delta_fpr": -0.0065,
         "gate_f1": true,
         "gate_fpr": true,
-        "verdict": "✅通过",
+        "n_ai_ok": false,
+        "verdict": "⚠️观察(n_ai<30,不得立项)",
+        "claim_eligible": false,
+        "claim_note": "AI 测试样本 16 条 < 30（§7 附加要求）→ 只记观察，不得据此立项或发布",
         "cross_generator": null
       }
     }
+  },
+  "claim_gate": {
+    "min_ai_for_claim": 30,
+    "rule": "verdict=✅通过 必须同时过门禁 1/2 且 AI 测试样本 ≥30（§7 附加要求）",
+    "eligible_genres": [
+      "descriptive"
+    ],
+    "observation_only": [
+      "formal",
+      "instructional",
+      "colloquial"
+    ],
+    "p3_precondition": "P3 接入需 ≥2 个 eligible 子项目；当前 1 个"
   },
   "provenance_caveats": {
     "cross_generator_invalid_genres": [],
