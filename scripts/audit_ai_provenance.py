@@ -16,7 +16,8 @@ test 53 条：formal 44 / instructional 9）**生成器字段是 "?"**，而源�
 * descriptive 不受影响（全部带真实生成器标签），所以 descriptive 的发布依据仍然成立。
 
 本脚本只读 v8 三个切分 + 反查源文件，**不改任何数据文件、不重切分**。
-重切分（把 "?" 修成真名）会重排分组 → 现有所有冻结数字失效，属于主人决策点。
+（2026-12-15 已由 scripts/fix_ai_provenance.py 落地修复：只把 AI 行 gkey 的生成器位换成真名。
+ §1.16 预演已证明每源文件单生成器 → 切分逐行不变，所以不是重切分。修完本脚本应报 0 未知。）
 
 用法:
     D:/ai_train/venv/Scripts/python.exe scripts/audit_ai_provenance.py
@@ -122,8 +123,9 @@ def main():
         "recoverable_from_source": sum(1 for x in unknown_rows if x["recoverable"]),
         "recovered_gen_counter": dict(recovered),
         "affected_claims": [g for g, v in genres.items() if not v["cross_generator_claim_valid"]],
-        "why_not_fixed_here": ("改 gkey 会重排分组 → 现有冻结数字全部失效, 属重切分决策点; "
-                               "本脚本只做只读审计, 不动数据文件"),
+        "why_not_fixed_here": ("2026-12-15 已由 scripts/fix_ai_provenance.py 落地修复（§1.16 预演证明"
+                               "每源文件单生成器 → 切分逐行不变, 不是重切分）; 本脚本只做只读审计, "
+                               "不写数据文件"),
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=2)

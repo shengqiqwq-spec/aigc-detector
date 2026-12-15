@@ -194,10 +194,13 @@ def main():
     res["provenance_caveats"] = {
         "cross_generator_invalid_genres": bad,
         "audit": "docs/ai_provenance_audit.json",
+        "fix_report": "docs/ai_provenance_fix.json",
         "first_observed": "2026-12-14 18:00 回检#9（scripts/audit_ai_provenance.py）",
-        "explain": ("这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl, 该文件有 src 字段"
-                    "(qwen2.5-1.5b) 但没写进 gkey 的生成器位, 跨生成器结论不可解释; "
-                    "修复需重切分(会改分组), 属决策点"),
+        "fixed_at": ("2026-12-15 12:00 回检#12（scripts/fix_ai_provenance.py）：只把 AI 行 gkey 的"
+                     "生成器位 `?` 换成源文件 src，切分逐行不变（备份 genre_v8_bak_20261215_pre_provenance/）"),
+        "explain": ("这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl / ai_en_func_fresh.jsonl, "
+                    "源文件有 src 字段(qwen2.5-1.5b / qwen15) 但没写进 gkey 的生成器位 → 跨生成器结论"
+                    "不可解释。2026-12-15 已修；此列表非空说明又出现了占位符生成器"),
     }
 
     with open(OUT, "w", encoding="utf-8") as f:

@@ -67,11 +67,10 @@
         "gate_fpr": true,
         "verdict": "❌F1不足",
         "cross_generator": {
-          "held_out_generator": "?",
-          "n": 44,
+          "held_out_generator": "qwen2.5-1.5b",
+          "n": 42,
           "recall": 1.0,
-          "valid": false,
-          "reason": "held_out_generator 是占位符, 不是真实生成器; 见 docs/ai_provenance_audit.json"
+          "valid": true
         }
       },
       "instructional": {
@@ -112,13 +111,7 @@
         "gate_f1": true,
         "gate_fpr": true,
         "verdict": "✅通过",
-        "cross_generator": {
-          "held_out_generator": "?",
-          "n": 9,
-          "recall": 1.0,
-          "valid": false,
-          "reason": "held_out_generator 是占位符, 不是真实生成器; 见 docs/ai_provenance_audit.json"
-        }
+        "cross_generator": null
       },
       "descriptive": {
         "test_n": 141,
@@ -208,12 +201,11 @@
     }
   },
   "provenance_caveats": {
-    "cross_generator_invalid_genres": [
-      "formal",
-      "instructional"
-    ],
+    "cross_generator_invalid_genres": [],
     "audit": "docs/ai_provenance_audit.json",
-    "explain": "这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl, 该文件有 src 字段(qwen2.5-1.5b) 但没写进 gkey 的生成器位, 跨生成器结论不可解释; 修复需重切分(会改分组), 属决策点",
-    "first_observed": "2026-12-14 18:00 回检#9（scripts/audit_ai_provenance.py）"
+    "fix_report": "docs/ai_provenance_fix.json",
+    "first_observed": "2026-12-14 18:00 回检#9（scripts/audit_ai_provenance.py）",
+    "fixed_at": "2026-12-15 12:00 回检#12（scripts/fix_ai_provenance.py）：只把 AI 行 gkey 的生成器位 `?` 换成源文件 src，切分逐行不变（备份 genre_v8_bak_20261215_pre_provenance/）",
+    "explain": "这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl / ai_en_func_fresh.jsonl, 源文件有 src 字段(qwen2.5-1.5b / qwen15) 但没写进 gkey 的生成器位 → 跨生成器结论不可解释。2026-12-15 已修；此列表非空说明又出现了占位符生成器"
   }
 }

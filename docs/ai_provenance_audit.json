@@ -5,57 +5,57 @@
   "genres": {
     "formal": {
       "ai_rows_total": 253,
-      "unknown_gen": 225,
-      "unknown_share": 0.8893,
+      "unknown_gen": 0,
+      "unknown_share": 0.0,
       "by_split": {
         "train": {
-          "unknown": 162,
-          "?": 162,
-          "known": 16,
+          "known": 178,
+          "qwen2.5-1.5b": 147,
+          "qwen15": 15,
           "Qwen3-VL-30B-A3B": 16
         },
         "val": {
-          "unknown": 19,
-          "?": 19,
-          "known": 3,
-          "Qwen3-VL-30B-A3B": 3
+          "known": 22,
+          "qwen2.5-1.5b": 17,
+          "Qwen3-VL-30B-A3B": 3,
+          "qwen15": 2
         },
         "test": {
-          "unknown": 44,
-          "?": 44,
-          "known": 9,
-          "Qwen3-VL-30B-A3B": 9
+          "known": 53,
+          "qwen2.5-1.5b": 42,
+          "Qwen3-VL-30B-A3B": 9,
+          "qwen15": 2
         }
       },
-      "cross_generator_claim_valid": false,
-      "note": "部分 AI 行生成器缺失, 『留出生成器』结论不可解释（需先修 provenance）"
+      "cross_generator_claim_valid": true,
+      "note": "跨生成器/生成器留出结论可用"
     },
     "instructional": {
       "ai_rows_total": 60,
-      "unknown_gen": 42,
-      "unknown_share": 0.7,
+      "unknown_gen": 0,
+      "unknown_share": 0.0,
       "by_split": {
         "train": {
-          "unknown": 28,
-          "?": 28,
-          "known": 11,
-          "Qwen3-VL-30B-A3B": 11
+          "known": 39,
+          "qwen2.5-1.5b": 22,
+          "Qwen3-VL-30B-A3B": 11,
+          "qwen15": 6
         },
         "val": {
-          "unknown": 5,
-          "?": 5,
-          "known": 3,
+          "known": 8,
+          "qwen15": 1,
+          "qwen2.5-1.5b": 4,
           "Qwen3-VL-30B-A3B": 3
         },
         "test": {
-          "unknown": 9,
-          "?": 9,
-          "known": 4,
-          "Qwen3-VL-30B-A3B": 4
+          "known": 13,
+          "qwen15": 3,
+          "Qwen3-VL-30B-A3B": 4,
+          "qwen2.5-1.5b": 6
         }
       },
-      "cross_generator_claim_valid": false,
-      "note": "部分 AI 行生成器缺失, 『留出生成器』结论不可解释（需先修 provenance）"
+      "cross_generator_claim_valid": true,
+      "note": "跨生成器/生成器留出结论可用"
     },
     "descriptive": {
       "ai_rows_total": 434,
@@ -103,15 +103,9 @@
       "note": "跨生成器/生成器留出结论可用"
     }
   },
-  "unknown_gen_total": 267,
-  "recoverable_from_source": 267,
-  "recovered_gen_counter": {
-    "qwen2.5-1.5b": 238,
-    "qwen15": 29
-  },
-  "affected_claims": [
-    "formal",
-    "instructional"
-  ],
-  "why_not_fixed_here": "改 gkey 会重排分组 → 现有冻结数字全部失效, 属重切分决策点; 本脚本只做只读审计, 不动数据文件"
+  "unknown_gen_total": 0,
+  "recoverable_from_source": 0,
+  "recovered_gen_counter": {},
+  "affected_claims": [],
+  "why_not_fixed_here": "2026-12-15 已由 scripts/fix_ai_provenance.py 落地修复（§1.16 预演证明每源文件单生成器 → 切分逐行不变, 不是重切分）; 本脚本只做只读审计, 不写数据文件"
 }

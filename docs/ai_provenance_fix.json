@@ -1,0 +1,49 @@
+{
+  "generated_from": "scripts/fix_ai_provenance.py",
+  "data": "D:/ai_train/data/genre_v8",
+  "backup_dir": "D:/ai_train/data/genre_v8_bak_20261215_pre_provenance",
+  "rows_total": 2867,
+  "fixed_rows": 267,
+  "fixed_by_genre_split": {
+    "formal|test": {
+      "? -> qwen2.5-1.5b": 42,
+      "? -> qwen15": 2
+    },
+    "formal|train": {
+      "? -> qwen2.5-1.5b": 147,
+      "? -> qwen15": 15
+    },
+    "formal|val": {
+      "? -> qwen2.5-1.5b": 17,
+      "? -> qwen15": 2
+    },
+    "instructional|test": {
+      "? -> qwen15": 3,
+      "? -> qwen2.5-1.5b": 6
+    },
+    "instructional|train": {
+      "? -> qwen2.5-1.5b": 22,
+      "? -> qwen15": 6
+    },
+    "instructional|val": {
+      "? -> qwen15": 1,
+      "? -> qwen2.5-1.5b": 4
+    }
+  },
+  "remaining_unknown": 0,
+  "split_invariant": true,
+  "rows_moved_by_refix": 0,
+  "leak_check": 0,
+  "sha256_before": {
+    "train": "6e942a2d6f78ca187ce190e758fcbd8188559e06c4a5d2d1e776cee653e2f5c9",
+    "val": "9b5c1ef26f1cf236c4b7d7e86e147c321f6c4f080b6130a1ba48a8a8ea32b4c0",
+    "test": "734bb0d5dd6576ff753e24259c078f2a4f92255de11385d759fc1f5db2f49323"
+  },
+  "sha256_after": {
+    "train": "52f6357a9377e08752c263ab27a6d89673c805668b26043ea4f326ac8860e12a",
+    "val": "baea514987ef4d9c56ba83d546ef8a5790c2ccbbcbab4c7cb809f0b5deeac320",
+    "test": "d92e79c45be98655c625f70bd2f057bd38d8ac00b98cf2720c904ba1eb55150c"
+  },
+  "restore_cmd": "cp D:/ai_train/data/genre_v8_bak_20261215_pre_provenance/%s.jsonl D:/ai_train/data/genre_v8/",
+  "note": "只改 AI 行 gkey 的生成器位（? -> 源文件 src），行序/切分/其它字段不变; §1.16 预演已证明切分逐行不变; 回滚: 从 backup_dir 拷回三个 jsonl 即可"
+}
