@@ -1,0 +1,101 @@
+{
+  "generated_for": "2026-12-16 00:00 回检#14",
+  "data": "D:/ai_train/data/genre_v8",
+  "artifact": "ckpt/p2_descriptive/desc.npz",
+  "thr": 0.49,
+  "general_thr_from_clean_eval": 0.87,
+  "source_numbers_from": "docs/p2_clean_eval.json",
+  "frozen_reproduced": true,
+  "test": {
+    "n": 141,
+    "n_ai": 82,
+    "n_human": 59,
+    "tp": 81,
+    "fn": 1,
+    "fp": 1,
+    "tn": 58
+  },
+  "point": {
+    "specialist": {
+      "recall": 0.9878,
+      "fpr": 0.0169,
+      "precision": 0.9878,
+      "f1": 0.9878
+    },
+    "general_calibrated": {
+      "recall": 0.9146,
+      "fpr": 0.0508,
+      "precision": 0.9615,
+      "f1": 0.9375
+    },
+    "delta_f1": 0.0503
+  },
+  "wilson_95": {
+    "specialist_recall": [
+      0.9341,
+      0.9978
+    ],
+    "specialist_fpr": [
+      0.003,
+      0.09
+    ],
+    "general_fpr": [
+      0.0174,
+      0.1392
+    ],
+    "note": "二项比例精确区间不是正态近似; n 小的时候下界贴近 0、上界比点估计宽几倍"
+  },
+  "bootstrap": {
+    "n_boot": 10000,
+    "seed": 0,
+    "scheme": "stratified within class, paired(specialist/general)",
+    "recall_95": [
+      0.9634,
+      1.0
+    ],
+    "fpr_95": [
+      0.0,
+      0.0508
+    ],
+    "f1_95": [
+      0.9693,
+      1.0
+    ],
+    "delta_f1_95": [
+      0.0129,
+      0.0913
+    ],
+    "p_delta_f1_gt_0": 0.9988,
+    "p_delta_f1_ge_0_02": 0.9378,
+    "delta_fpr_95": [
+      -0.1017,
+      0.0339
+    ],
+    "p_specialist_fpr_le_general": 0.9042,
+    "note": "bootstrap 只反映抽样波动, 不包含阈值/模型选择的方差; 门禁 1 的 +2 点余量看 p_delta_f1_ge_0_02"
+  },
+  "sample_size_for_fpr_target": {
+    "target": 0.05,
+    "min_human_n_by_observed_fp": [
+      {
+        "fp": 0,
+        "min_human_n": 73
+      },
+      {
+        "fp": 1,
+        "min_human_n": 110
+      },
+      {
+        "fp": 2,
+        "min_human_n": 142
+      }
+    ],
+    "current": {
+      "fp": 1,
+      "n_human": 59,
+      "wilson_upper": 0.09,
+      "one_sided_rule_of_three_n_for_zero_fp": 60
+    },
+    "note": "当前 1 条误报 / 59 人 → Wilson 上界仍 > 5%; 要把「误报 ≤5%」当统计结论讲, 人类样本量得按上表补"
+  }
+}
