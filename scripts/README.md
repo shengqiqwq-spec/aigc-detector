@@ -47,6 +47,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `p2_claim_uncertainty.py` | 只读：唯一已发布结论（descriptive）的 Wilson 区间与配对 bootstrap 不确定度，并反推「误报≤5%」所需人类样本量 | `docs/p2_claim_uncertainty.json`（误报 1/59 的 Wilson 上界 9.0% > 5%；需 73/110/142 条人类） |
 | `p2_pool_supply_audit.py` | 只读：按 v7 规则在内存重建候选池并与 genre_v8 对账 —— 缺口能不能用盘上存量补（不新采集） | `docs/p2_pool_supply_audit.json`（descriptive 人类余量 145 条 = 补 29 test 行；instructional/colloquial AI 余量 0；formal 人类余量 0） |
 | `p2_descriptive_human_sim.py` | 只读推演：把 §1.21 的 145 条未用 descriptive 真人真加进池 + 重切分，测 descriptive 专用检测器；另做「冻结模型直接测这 145 条」的分解实验 | `docs/p2_descriptive_human_sim.json`（新切分 182 行 F1 1.0000/0 误报；分解实验 204 条 1 误报 → Wilson 上界 2.72%<5%；代价=旧 test 80.1% 换集） |
+| `p2_option4_resplit_preview.py` | 只读：§1.22 选项④（145 条 descriptive 真人入池+重切分）的全量账单 —— 四文体专用 vs 通用 + 路由器不重训 + CV 饱和闸门 | `docs/p2_option4_resplit_preview.json`（eligible 仍 ['descriptive']；formal 点估计门过但 CV 饱和→⚠️观察；路由器 gap 0.030；测试 292） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程

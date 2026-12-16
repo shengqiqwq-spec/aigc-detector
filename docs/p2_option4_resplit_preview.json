@@ -1,0 +1,346 @@
+{
+  "read_only": true,
+  "purpose": "§1.22 选项④（145 条盘上 descriptive 真人入池 + 重切分）的全量预览：四个文体各自的专用 vs 通用、样本量闸门、跨生成器、路由器（不重训）在新切分上的表现。供主人拍板③/④；本轮不改 genre_v8、不写数据、不落盘 ckpt。",
+  "warning": "新切分是新考卷 —— 新数字不能与冻结 v8 直接相减当能力提升；可比的只有同一考卷内的 专用-通用差值（ΔF1 / ΔFPR）。",
+  "added_humans": 145,
+  "added_by_site": {
+    "movies": 55,
+    "photo": 39,
+    "travel": 51
+  },
+  "split": {
+    "pool": 3012,
+    "sizes": {
+      "train": 2108,
+      "val": 302,
+      "test": 602
+    },
+    "by_genre": {
+      "train": {
+        "instructional": 409,
+        "colloquial": 596,
+        "descriptive": 592,
+        "formal": 511
+      },
+      "val": {
+        "colloquial": 92,
+        "formal": 68,
+        "instructional": 62,
+        "descriptive": 80
+      },
+      "test": {
+        "instructional": 120,
+        "colloquial": 176,
+        "formal": 124,
+        "descriptive": 182
+      }
+    },
+    "leak_check": {
+      "test_rows": 602,
+      "exact_dup_in_train_val": 0
+    },
+    "note": "加行改变整组贪心分配 → 四个文体 test 构成全部重排；ckpt/pred_en 与路由器都不重训"
+  },
+  "router_new_split": {
+    "acc_ai": 0.9937,
+    "acc_human": 0.964,
+    "gap": 0.0297,
+    "gate3_pass_gap_le_0.15": true,
+    "per_class": {
+      "formal": {
+        "f1": 0.9603,
+        "recall": 0.9758
+      },
+      "instructional": {
+        "f1": 0.9794,
+        "recall": 0.9917
+      },
+      "descriptive": {
+        "f1": 0.9575,
+        "recall": 0.9286
+      },
+      "colloquial": {
+        "f1": 0.9915,
+        "recall": 1.0
+      }
+    },
+    "label_confound_genre_guesses_ai": 0.7375
+  },
+  "specialists_new_split": {
+    "formal": {
+      "test_n": 124,
+      "n_ai": 45,
+      "n_human": 79,
+      "generators_in_test_ai": {
+        "qwen2.5-1.5b": 38,
+        "qwen15": 2,
+        "Qwen3-VL-30B-A3B": 5
+      },
+      "n_generators": 3,
+      "specialist_thr": 0.26,
+      "specialist": {
+        "n": 124,
+        "n_ai": 45,
+        "n_human": 79,
+        "recall": 1.0,
+        "fpr": 0.0127,
+        "precision": 0.9783,
+        "f1": 0.989
+      },
+      "fp_n": 1,
+      "tp_n": 45,
+      "fpr_wilson95": [
+        0.0022,
+        0.0683
+      ],
+      "recall_wilson95": [
+        0.9213,
+        1.0
+      ],
+      "oof_f1": 1.0,
+      "oof_fpr": 0.0,
+      "oof_saturated": true,
+      "cv_saturated": true,
+      "general_thr": 0.95,
+      "general_calibrated": {
+        "n": 124,
+        "n_ai": 45,
+        "n_human": 79,
+        "recall": 0.9778,
+        "fpr": 0.038,
+        "precision": 0.9362,
+        "f1": 0.9565
+      },
+      "delta_f1": 0.0325,
+      "delta_fpr": -0.0253,
+      "gate_f1": true,
+      "gate_fpr": true,
+      "n_ai_ok": true,
+      "verdict": "⚠️观察(CV饱和,无选择信号)",
+      "claim_eligible": false,
+      "cross_generator": {
+        "held_out_generator": "qwen2.5-1.5b",
+        "n": 38,
+        "recall": 1.0,
+        "valid": true
+      }
+    },
+    "instructional": {
+      "test_n": 120,
+      "n_ai": 9,
+      "n_human": 111,
+      "generators_in_test_ai": {
+        "qwen2.5-1.5b": 5,
+        "Qwen3-VL-30B-A3B": 2,
+        "qwen15": 2
+      },
+      "n_generators": 3,
+      "specialist_thr": 0.26,
+      "specialist": {
+        "n": 120,
+        "n_ai": 9,
+        "n_human": 111,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "fp_n": 0,
+      "tp_n": 9,
+      "fpr_wilson95": [
+        0.0,
+        0.0335
+      ],
+      "recall_wilson95": [
+        0.7009,
+        1.0
+      ],
+      "oof_f1": 1.0,
+      "oof_fpr": 0.0,
+      "oof_saturated": true,
+      "cv_saturated": true,
+      "general_thr": 0.91,
+      "general_calibrated": {
+        "n": 120,
+        "n_ai": 9,
+        "n_human": 111,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "delta_f1": 0.0,
+      "delta_fpr": 0.0,
+      "gate_f1": false,
+      "gate_fpr": true,
+      "n_ai_ok": false,
+      "verdict": "❌F1不足",
+      "claim_eligible": false,
+      "cross_generator": null
+    },
+    "descriptive": {
+      "test_n": 182,
+      "n_ai": 91,
+      "n_human": 91,
+      "generators_in_test_ai": {
+        "Qwen2.5-1.5B-OV-GPU": 85,
+        "Qwen3-VL-30B-A3B": 6
+      },
+      "n_generators": 2,
+      "specialist_thr": 0.42,
+      "specialist": {
+        "n": 182,
+        "n_ai": 91,
+        "n_human": 91,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "fp_n": 0,
+      "tp_n": 91,
+      "fpr_wilson95": [
+        0.0,
+        0.0405
+      ],
+      "recall_wilson95": [
+        0.9595,
+        1.0
+      ],
+      "oof_f1": 0.9956,
+      "oof_fpr": 0.0061,
+      "oof_saturated": false,
+      "cv_saturated": false,
+      "general_thr": 0.9,
+      "general_calibrated": {
+        "n": 182,
+        "n_ai": 91,
+        "n_human": 91,
+        "recall": 0.8791,
+        "fpr": 0.044,
+        "precision": 0.9524,
+        "f1": 0.9143
+      },
+      "delta_f1": 0.0857,
+      "delta_fpr": -0.044,
+      "gate_f1": true,
+      "gate_fpr": true,
+      "n_ai_ok": true,
+      "verdict": "✅通过",
+      "claim_eligible": true,
+      "cross_generator": {
+        "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+        "n": 85,
+        "recall": 0.9059,
+        "valid": true
+      }
+    },
+    "colloquial": {
+      "test_n": 176,
+      "n_ai": 13,
+      "n_human": 163,
+      "generators_in_test_ai": {
+        "Qwen3-VL-30B-A3B": 13
+      },
+      "n_generators": 1,
+      "specialist_thr": 0.16,
+      "specialist": {
+        "n": 176,
+        "n_ai": 13,
+        "n_human": 163,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "fp_n": 0,
+      "tp_n": 13,
+      "fpr_wilson95": [
+        0.0,
+        0.023
+      ],
+      "recall_wilson95": [
+        0.7719,
+        1.0
+      ],
+      "oof_f1": 1.0,
+      "oof_fpr": 0.0,
+      "oof_saturated": true,
+      "cv_saturated": true,
+      "general_thr": 0.07,
+      "general_calibrated": {
+        "n": 176,
+        "n_ai": 13,
+        "n_human": 163,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "delta_f1": 0.0,
+      "delta_fpr": 0.0,
+      "gate_f1": false,
+      "gate_fpr": true,
+      "n_ai_ok": false,
+      "verdict": "❌F1不足",
+      "claim_eligible": false,
+      "cross_generator": null
+    }
+  },
+  "claim_gate": {
+    "min_ai_for_claim": 30,
+    "rule": "verdict=✅通过 必须同时过门禁 1/2 且 AI 测试样本 ≥30 且 5 折 CV 未饱和（§1.14 判例：oof F1=1.0/误报=0 → 无选择信号，test 过线属阈值抽奖）",
+    "eligible_genres": [
+      "descriptive"
+    ],
+    "p3_precondition": "P3 接入需 ≥2 个 eligible 子项目；当前 1 个",
+    "cv_saturated_genres": [
+      "formal",
+      "instructional",
+      "colloquial"
+    ]
+  },
+  "frozen_v8_reference": {
+    "formal": {
+      "test_n": 144,
+      "n_ai": 53,
+      "n_human": 91,
+      "thr": 0.22,
+      "f1": 0.9725,
+      "fpr": 0.033,
+      "verdict": "❌F1不足"
+    },
+    "instructional": {
+      "test_n": 118,
+      "n_ai": 13,
+      "n_human": 105,
+      "thr": 0.24,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "verdict": "⚠️观察(n_ai<30,不得立项)"
+    },
+    "descriptive": {
+      "test_n": 141,
+      "n_ai": 82,
+      "n_human": 59,
+      "thr": 0.49,
+      "f1": 0.9878,
+      "fpr": 0.0169,
+      "verdict": "✅通过"
+    },
+    "colloquial": {
+      "test_n": 171,
+      "n_ai": 16,
+      "n_human": 155,
+      "thr": 0.18,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "verdict": "⚠️观察(n_ai<30,不得立项)"
+    },
+    "_router": {
+      "acc_ai": 0.9878,
+      "acc_human": 0.9683,
+      "gap": 0.0195
+    }
+  }
+}
