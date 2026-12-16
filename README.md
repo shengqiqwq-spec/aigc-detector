@@ -123,6 +123,8 @@ v0.5.0 会把中文强行分到 4 个英文类别之一并标 `reliable=True`，
 - **边界**：这是"文体分类"实验功能，不等于检测准确率提升；`confidence < 0.45` 视为不可靠，
   应回退通用检测器。中文缺真人多文体语料，暂无中文路由器。
 - 研发计划（含门禁、失败实验、回检记录）见 [DEV_PLAN_GENRE_ROUTER.md](docs/DEV_PLAN_GENRE_ROUTER.md)。
+- 已达标 1 个分文体子项目（**descriptive 专用检测器**，F1 0.9878，**尚未接入 `detect()`**，需要第 2 个达标子项目才接）：
+  数字、样本量与局限见 [P2_DESCRIPTIVE_SPECIALIST.md](docs/P2_DESCRIPTIVE_SPECIALIST.md)。
 
 **实测对比**（多来源合并取样，非挑选有利样本）：
 
