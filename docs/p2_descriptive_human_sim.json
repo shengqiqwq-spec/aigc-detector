@@ -1,0 +1,187 @@
+{
+  "read_only": true,
+  "purpose": "§1.21 的 145 条盘上未用 descriptive 真人 —— 真的加进去 + 重切分后 descriptive 专用检测器会是什么样（实测，非计数投影）；供主人拍板，本轮不改 genre_v8",
+  "control": {
+    "frozen_v8_reproduced_from_json": true,
+    "frozen_json": {
+      "f1": 0.9878048780487805,
+      "fpr": 0.0169,
+      "recall": 0.9878,
+      "thr": 0.49,
+      "n_ai": 82,
+      "n_human": 59
+    },
+    "measured_now": {
+      "f1": 0.9878,
+      "fpr": 0.0169,
+      "recall": 0.9878,
+      "thr": 0.49,
+      "n_ai": 82,
+      "n_human": 59
+    }
+  },
+  "added_humans": 145,
+  "added_by_site": {
+    "movies": 55,
+    "photo": 39,
+    "travel": 51
+  },
+  "split": {
+    "pool": 3012,
+    "sizes": {
+      "train": 2108,
+      "val": 302,
+      "test": 602
+    },
+    "by_genre": {
+      "train": {
+        "instructional": 409,
+        "colloquial": 596,
+        "descriptive": 592,
+        "formal": 511
+      },
+      "val": {
+        "colloquial": 92,
+        "formal": 68,
+        "instructional": 62,
+        "descriptive": 80
+      },
+      "test": {
+        "instructional": 120,
+        "colloquial": 176,
+        "formal": 124,
+        "descriptive": 182
+      }
+    },
+    "leak_check": {
+      "test_rows": 602,
+      "exact_dup_in_train_val": 0
+    },
+    "old_test_rows_moved_out": 460,
+    "old_test_rows": 574,
+    "note": "加行会改变整组贪心分配 → 四个文体的 test 构成全部重排，不只是 descriptive"
+  },
+  "descriptive_frozen_split": {
+    "tag": "frozen_v8",
+    "test_n": 141,
+    "n_ai": 82,
+    "n_human": 59,
+    "thr": 0.49,
+    "recall": 0.9878,
+    "fpr": 0.0169,
+    "f1": 0.9878,
+    "fp_n": 1,
+    "tp_n": 81,
+    "test_humans_from_newly_added": 0,
+    "oof_f1": 0.9972,
+    "oof_fpr": 0.0046,
+    "oof_saturated": false,
+    "test_min_ai_p": 0.4326,
+    "test_max_human_p": 0.6776,
+    "test_score_gap": -0.245,
+    "fpr_wilson95": [
+      0.003,
+      0.09
+    ],
+    "recall_wilson95": [
+      0.9341,
+      0.9978
+    ],
+    "general_thr": 0.87,
+    "general_recall": 0.9146,
+    "general_fpr": 0.0508,
+    "general_f1": 0.9375,
+    "delta_f1": 0.0503,
+    "delta_fpr": -0.0339,
+    "gate_f1_plus2": true,
+    "gate_fpr_not_up": true,
+    "n_ai_ok": true
+  },
+  "descriptive_augmented_split": {
+    "tag": "augmented_resplit",
+    "test_n": 182,
+    "n_ai": 91,
+    "n_human": 91,
+    "thr": 0.42,
+    "recall": 1.0,
+    "fpr": 0.0,
+    "f1": 1.0,
+    "fp_n": 0,
+    "tp_n": 91,
+    "test_humans_from_newly_added": 30,
+    "oof_f1": 0.9956,
+    "oof_fpr": 0.0061,
+    "oof_saturated": false,
+    "test_min_ai_p": 0.5376,
+    "test_max_human_p": 0.369,
+    "test_score_gap": 0.1686,
+    "fpr_wilson95": [
+      0.0,
+      0.0405
+    ],
+    "recall_wilson95": [
+      0.9595,
+      1.0
+    ],
+    "general_thr": 0.9,
+    "general_recall": 0.8791,
+    "general_fpr": 0.044,
+    "general_f1": 0.9143,
+    "delta_f1": 0.0857,
+    "delta_fpr": -0.044,
+    "gate_f1_plus2": true,
+    "gate_fpr_not_up": true,
+    "n_ai_ok": true
+  },
+  "extra_humans_probe": {
+    "note": "冻结 descriptive 专用模型(旧 train 拟合, thr=0.49) 在两个从未见过的真人集合上的误报 —— 旧 test 人类 59 条 vs 盘上新增的 145 条",
+    "old_test_humans": {
+      "n": 59,
+      "fp": 1,
+      "fpr": 0.0169,
+      "wilson95_upper": 0.09,
+      "median_p": 0.0644
+    },
+    "new_145_humans": {
+      "n": 145,
+      "fp": 0,
+      "fpr": 0.0,
+      "wilson95_upper": 0.0258,
+      "median_p": 0.064,
+      "by_site": {
+        "movies": {
+          "n": 55,
+          "fp": 0
+        },
+        "photo": {
+          "n": 39,
+          "fp": 0
+        },
+        "travel": {
+          "n": 51,
+          "fp": 0
+        }
+      }
+    },
+    "pooled": {
+      "n": 204,
+      "fp": 1,
+      "fpr": 0.0049,
+      "wilson95_upper": 0.0272
+    }
+  },
+  "cost": {
+    "old_test_rows_moved_out": 460,
+    "old_test_rows": 574,
+    "share_moved": 0.8014,
+    "what_it_costs": "旧 test 574 行里 460 行(80%) 在新切分中换了集 —— 「加 145 条」不是只多 29 条 test 行，而是四个文体的冻结切分全部重排：router 门禁3、p3_shadow_eval、p2_clean_eval 的四个文体数字都要在新切分上重测（ckpt 不重训），对旧数字的可比性一并失效"
+  },
+  "verdict_vs_gate": {
+    "gate1_f1_plus2": true,
+    "gate2_fpr_not_up": true,
+    "n_ai_ok": true,
+    "fpr_wilson_upper": 0.0405,
+    "fpr_upper_under_5pct": true,
+    "read": "门禁 1/2/样本量 三项仍须用新切分的数字重判；误报的 Wilson 上界是否压到 5% 以下就是 §1.20 那道「统计上能不能说误报≤5%」的题"
+  }
+}
