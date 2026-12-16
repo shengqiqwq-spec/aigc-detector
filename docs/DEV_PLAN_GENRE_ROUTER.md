@@ -1,7 +1,7 @@
 # 文体路由 + 分文体检测器 — 长期研发计划（活文档）
 
 > **⚠️ 生命周期约束：本文件为长期文档，直到本计划全部任务执行完毕（见 §8 完成定义）方可归档删除。在此之前禁止删除。**
-> 制定日期：2026-11-22 ｜ 最近更新：2026-12-17 00:00 ｜ 状态：🔄 开发中
+> 制定日期：2026-11-22 ｜ 最近更新：2026-12-17 06:00 ｜ 状态：🔄 开发中
 > 架构目标：`文体识别AI（前置路由）` → `按文体选择专用AIGC检测器`
 > 原则：每个分项独立可验证、独立发布；任一环节不达标即回滚，不硬上。
 
@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | P0 统一标签与数据总线 | ✅ 完成（中英）/ 中文切分完成 | 2026-12-13 | `data/genre/`、`data/genre_bal/`、`data/genre_v9_zh/`、`scripts/collect_human_genres.py`、`scripts/collect_human_genres_zh.py`、`scripts/build_genre_v9_zh.py` | SE 真人 1971 条;中文 v2ex 真人 765 条;v9_zh 合并配平 1551 行、分组切分 1085/156/310、0 泄漏;英文门禁3 94.2%→51.9%、中文 89.2%→63.5% |
 | P1 文体识别 AI | ✅ 完成（英文 4 类 v7）/ ❌ 中文未过门禁 | 2026-12-12（2026-12-14 修白空格口径） | `src/genre_router.py`、`ckpt/genre_en_v7/genre.npz`、`scripts/train_genre_zh_v1.py`、`scripts/relabel_genre_zh_v10.py` | 英文 v7: macro 0.9482;AI 0.9915/人类 0.8939;gap0.098;纯numpy 0.9535。中文：4类 0.7282；**重标实验（§1.11）v2 0.6935 / v3 0.7188 更差，colloquial 人类召回 0/13 与 1/7 → 判定标签轴混淆，非数据量问题**；3 类域路由 0.9403（人类 0.9647）但文类外 24 条 100% 以 ≥0.45 硬塞 descriptive，不接入 |
-| P2 分文体检测器（7 子项目） | 🔄 进行中（1/2 个达标的已落盘） | 2026-12-14（descriptive 落盘） | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json`、**`scripts/export_p2_descriptive.py` → `ckpt/p2_descriptive/desc.npz`**、`scripts/p2_formal_sweep.py`、`scripts/p2_threshold_budget.py`、`docs/p2_formal_sweep.json`、`docs/p2_threshold_budget.json`、`scripts/p2_provenance_preview.py`、`docs/p2_provenance_preview.json`、`scripts/p2_second_specialist_preflight.py`、`docs/p2_second_specialist_preflight.json` | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(F1 0.9878/FPR 1.7%,AI 82 条);**ckpt 已落盘且 numpy 对齐 9.7e-16、指标复现 p2_clean_eval**;formal **判死**（超参扫描 CV 饱和 + 阈值准则 3% 预算 两裁判均 <+0.02，§1.14；test 上排序其实完全可分，卡的是阈值迁移）；第二个达标子项目仍缺（instructional/colloquial AI test 仅 13/16 条，需 ≥30 → 各缺 +17/+14）；**AI 侧 provenance 缺陷（§1.15 B）：formal 88.9%(225/253)、instructional 70.0%(42/60) 的 AI 行生成器字段是占位符 `?`，源文件 `src=qwen2.5-1.5b` 未传进 gkey → 这两类的「跨生成器召回」结论已标 valid:false**；**回检#10（§1.16）**：修 provenance **不重排切分**（每源文件单一生成器→排序保持→旧 test 574/574 不动，0 泄漏），修完 gkey 后 formal 跨生成器变**有效 100%(n=42, 留出 qwen2.5-1.5b)**、desc 复现 96%(75)；colloquial 坐实为**生成器单源**(全池唯一 VL-30B)、instructional test AI 13(6/4/3 三生成器)仍<30；**回检#11（§1.17）**：两候选 CV 同 formal 饱和（oof F1 1.0/误报 0）、test 排序间距正（+0.154 / +0.484）、按当前 test 占比需池内补 AI **+79 / +56 条**（colloquial 必须第二生成器）；只读预检未改数据；**回检#12（§1.18）provenance 修复已落地**（`scripts/fix_ai_provenance.py`：267 行 gkey 生成器位→真名，切分逐行不变、备份可回滚）→ audit 0 未知 / affected=[]；formal 跨生成器**有效 100%(42)**、desc 96%(75) 复现；instructional/colloquial 仍无宣称（AI<30 / 单生成器）；**回检#13（§1.19）修机读判定闸门**：两 JSON 的 verdict 原先只算门禁1/2 → instructional(13)/colloquial(16) 被写成「✅通过」违反 §7「AI<30 只记观察」，已加样本量闸门（verdict=⚠️观察，新字段 `claim_eligible`/`n_ai_ok`/`claim_gate`；eligible=[descriptive]，P3 前置仍 1/2），指标逐位不变；**回检#14（§1.20）**：唯一已发布结论的置信区间 —— 误报 1/59 的 Wilson 95% 上界 **9.0%（>5% 目标线）**、召回 81/82 下界 93.4%；配对 bootstrap P(ΔF1≥0.02)=0.938 / P(专用误报≤通用)=0.904；「误报≤5%」要统计成立需人类样本 73/110/142 条（现 59，缺 ≥51）；**回检#15（§1.21）盘上余量盘点**：按 v7 同规则重建候选池对账 → descriptive 人类**盘上还有 145 条 SE 真人没进池**（v7 配平 `random.choices` 有放回抽 420→434 次、去重只剩 275，不是质量过滤），全纳入约补 test +29（59→88：够 0 误报线 73、不够 1 误报线 110）；instructional/colloquial AI 余量 **0**（只能新生成，colloquial 仍单生成器）、formal 人类余量 **0**（真人多样性必须新采集）；只读未改数据；**回检#16（§1.22）把 §1.21 的 145 条『真加进去+重切分』实测了**（只读推演 `scripts/p2_descriptive_human_sim.py`→`docs/p2_descriptive_human_sim.json`，对照逐位复现冻结值）：扩池 2867→3012、泄漏 0、descriptive test 141→**182**(AI 91/人 91)，thr 0.42、召回 100%、误报 **0/91**、F1 **1.0000**（oof 0.9956/0.61% 未饱和、test 分数间距 +0.169 → 不是阈值碰巧），通用对照 0.9143/4.4%、ΔF1 **+0.0857**；**分解实验**（不重切、冻结模型 thr 0.49 直接测新人类）：新 145 条 0 误报、中位分 0.064 与旧 59 条 0.0644 同难度 → 合计 **204 条 1 误报、Wilson 上界 2.72%<5%**（§1.20 要的『误报≤5% 是统计结论』首次成立）；**代价**：旧 test 574 行里 **460 行(80.1%) 换集** → 四个文体冻结切分全重排，门禁3/shadow/clean_eval 都要重测（ckpt 不重训），新 1.0000 不可与 0.9878 直接相减；测试 275→**284** passed/6 skipped；**回检#17（§1.23）选项④全量预览**：把 145 条真人入池重切后把**四个文体 + 路由器**全量重测（§1.22 C 欠的那张账单）→ 路由器不重训仍过门禁3（gap 0.030、标签混淆 73.8%）、descriptive 仍 **✅**(182 条 91/91、F1 1.0/0 误报/Wilson 上界 4.05%、oof 0.9956 未饱和)；**formal 陷阱**：点估计门禁1/2/n_ai 全过（ΔF1 +0.0325、n_ai 45）但 **5 折 CV 饱和（oof 1.0/0 误报）**→ 按 §1.14 判例只能 ⚠️观察，不得 ✅；instructional(9)/colloquial(13) AI 更少且 ΔF1=0 → ❌F1不足；**结论：走④不会变出第二个达标子项目**，eligible 仍 ['descriptive']（1/2），P3 前置不变；测试 284→**292** passed/6 skipped；**回检#18（§1.24）P2 第 6 步最后一项「独立指标卡」补齐**：`scripts/p2_descriptive_card.py`（只读 4 JSON+report、纯函数、`--check`）→ `docs/P2_DESCRIPTIVE_SPECIALIST.md`（唯一发布口径数字+样本量+Wilson 区间+弱点+复现；选项④标「预览」），17 条守卫 `tests/test_p2_descriptive_card.py` 锁「卡=JSON 逐位」「不得过度宣称（上界 9.0% 必须写）」；未改数据/未采集/未重训/未接 detect；测试 292→**309** passed/6 skipped |
+| P2 分文体检测器（7 子项目） | 🔄 进行中（1/2 个达标的已落盘） | 2026-12-14（descriptive 落盘） | `scripts/p2_genre_specialist.py`、`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json`、**`scripts/export_p2_descriptive.py` → `ckpt/p2_descriptive/desc.npz`**、`scripts/p2_formal_sweep.py`、`scripts/p2_threshold_budget.py`、`docs/p2_formal_sweep.json`、`docs/p2_threshold_budget.json`、`scripts/p2_provenance_preview.py`、`docs/p2_provenance_preview.json`、`scripts/p2_second_specialist_preflight.py`、`docs/p2_second_specialist_preflight.json` | 查出 v7 切分泄漏→重建 genre_v8;干净集上仅 descriptive 通过门禁(F1 0.9878/FPR 1.7%,AI 82 条);**ckpt 已落盘且 numpy 对齐 9.7e-16、指标复现 p2_clean_eval**;formal **判死**（超参扫描 CV 饱和 + 阈值准则 3% 预算 两裁判均 <+0.02，§1.14；test 上排序其实完全可分，卡的是阈值迁移）；第二个达标子项目仍缺（instructional/colloquial AI test 仅 13/16 条，需 ≥30 → 各缺 +17/+14）；**AI 侧 provenance 缺陷（§1.15 B）：formal 88.9%(225/253)、instructional 70.0%(42/60) 的 AI 行生成器字段是占位符 `?`，源文件 `src=qwen2.5-1.5b` 未传进 gkey → 这两类的「跨生成器召回」结论已标 valid:false**；**回检#10（§1.16）**：修 provenance **不重排切分**（每源文件单一生成器→排序保持→旧 test 574/574 不动，0 泄漏），修完 gkey 后 formal 跨生成器变**有效 100%(n=42, 留出 qwen2.5-1.5b)**、desc 复现 96%(75)；colloquial 坐实为**生成器单源**(全池唯一 VL-30B)、instructional test AI 13(6/4/3 三生成器)仍<30；**回检#11（§1.17）**：两候选 CV 同 formal 饱和（oof F1 1.0/误报 0）、test 排序间距正（+0.154 / +0.484）、按当前 test 占比需池内补 AI **+79 / +56 条**（colloquial 必须第二生成器）；只读预检未改数据；**回检#12（§1.18）provenance 修复已落地**（`scripts/fix_ai_provenance.py`：267 行 gkey 生成器位→真名，切分逐行不变、备份可回滚）→ audit 0 未知 / affected=[]；formal 跨生成器**有效 100%(42)**、desc 96%(75) 复现；instructional/colloquial 仍无宣称（AI<30 / 单生成器）；**回检#13（§1.19）修机读判定闸门**：两 JSON 的 verdict 原先只算门禁1/2 → instructional(13)/colloquial(16) 被写成「✅通过」违反 §7「AI<30 只记观察」，已加样本量闸门（verdict=⚠️观察，新字段 `claim_eligible`/`n_ai_ok`/`claim_gate`；eligible=[descriptive]，P3 前置仍 1/2），指标逐位不变；**回检#14（§1.20）**：唯一已发布结论的置信区间 —— 误报 1/59 的 Wilson 95% 上界 **9.0%（>5% 目标线）**、召回 81/82 下界 93.4%；配对 bootstrap P(ΔF1≥0.02)=0.938 / P(专用误报≤通用)=0.904；「误报≤5%」要统计成立需人类样本 73/110/142 条（现 59，缺 ≥51）；**回检#15（§1.21）盘上余量盘点**：按 v7 同规则重建候选池对账 → descriptive 人类**盘上还有 145 条 SE 真人没进池**（v7 配平 `random.choices` 有放回抽 420→434 次、去重只剩 275，不是质量过滤），全纳入约补 test +29（59→88：够 0 误报线 73、不够 1 误报线 110）；instructional/colloquial AI 余量 **0**（只能新生成，colloquial 仍单生成器）、formal 人类余量 **0**（真人多样性必须新采集）；只读未改数据；**回检#16（§1.22）把 §1.21 的 145 条『真加进去+重切分』实测了**（只读推演 `scripts/p2_descriptive_human_sim.py`→`docs/p2_descriptive_human_sim.json`，对照逐位复现冻结值）：扩池 2867→3012、泄漏 0、descriptive test 141→**182**(AI 91/人 91)，thr 0.42、召回 100%、误报 **0/91**、F1 **1.0000**（oof 0.9956/0.61% 未饱和、test 分数间距 +0.169 → 不是阈值碰巧），通用对照 0.9143/4.4%、ΔF1 **+0.0857**；**分解实验**（不重切、冻结模型 thr 0.49 直接测新人类）：新 145 条 0 误报、中位分 0.064 与旧 59 条 0.0644 同难度 → 合计 **204 条 1 误报、Wilson 上界 2.72%<5%**（§1.20 要的『误报≤5% 是统计结论』首次成立）；**代价**：旧 test 574 行里 **460 行(80.1%) 换集** → 四个文体冻结切分全重排，门禁3/shadow/clean_eval 都要重测（ckpt 不重训），新 1.0000 不可与 0.9878 直接相减；测试 275→**284** passed/6 skipped；**回检#17（§1.23）选项④全量预览**：把 145 条真人入池重切后把**四个文体 + 路由器**全量重测（§1.22 C 欠的那张账单）→ 路由器不重训仍过门禁3（gap 0.030、标签混淆 73.8%）、descriptive 仍 **✅**(182 条 91/91、F1 1.0/0 误报/Wilson 上界 4.05%、oof 0.9956 未饱和)；**formal 陷阱**：点估计门禁1/2/n_ai 全过（ΔF1 +0.0325、n_ai 45）但 **5 折 CV 饱和（oof 1.0/0 误报）**→ 按 §1.14 判例只能 ⚠️观察，不得 ✅；instructional(9)/colloquial(13) AI 更少且 ΔF1=0 → ❌F1不足；**结论：走④不会变出第二个达标子项目**，eligible 仍 ['descriptive']（1/2），P3 前置不变；测试 284→**292** passed/6 skipped；**回检#18（§1.24）P2 第 6 步最后一项「独立指标卡」补齐**：`scripts/p2_descriptive_card.py`（只读 4 JSON+report、纯函数、`--check`）→ `docs/P2_DESCRIPTIVE_SPECIALIST.md`（唯一发布口径数字+样本量+Wilson 区间+弱点+复现；选项④标「预览」），17 条守卫 `tests/test_p2_descriptive_card.py` 锁「卡=JSON 逐位」「不得过度宣称（上界 9.0% 必须写）」；未改数据/未采集/未重训/未接 detect；测试 292→**309** passed/6 skipped；**回检#19（§1.25）生成器供应链审计+恢复**：查实 §1.1 的 3 套生成器在盘上**全缺**（D:/models 已删、D:/ai_train/models 空、全盘 0 个 gguf/openvino_model.xml/safetensors、无 llama-server）→ 从 hf-mirror 恢复 `OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov` 到 `D:/models/ov_qwen1.5b`（14 文件 893MB，GPU 加载 8–9s、冒烟 2 文体通过，79+56 条投影 ~6–25 分钟）；colloquial 由此有了**真第二生成器**（1.5B vs 全池唯一 VL-30B），instructional 只是加条数不是新生成器；短帖会被 gen_ai_text 的 `bad_en` 400 字下界整批判坏（需单独长度判据）；**未生成任何样本**（加行→genre_v8 冻结切分作废，等拍板）；测试 309→**318** passed/6 skipped |
 | P3 路由集成与回退 | 🔄 部分实现（v0.5.1 已接 detect(use_genre=)；**门禁6 新口径已过**） | — | `model_zoo.detect(use_genre=True)` → genre/genre_confidence/router_decision；`genre_router._form_guard` | 无专用检测器可路由,当前只输出文体标签不改变概率；门禁6 负样本 550 条 share 53.3%→**2.36%**、in-domain 误拒 0.35%（§1.13）；**影子评估（§1.15 A，只读不接）**：路由到 descriptive 专用 → 整体 F1 0.8594→**0.8828**、FPR 12.44%→**10.00%**、AI 召回不丢(0/164)，人类误报救回 11 / 新增 1；与金标签分流的差距仅 −0.0073 F1，说明路由器代价可控，但前置仍是 1/2 子项目 → 不接 |
 | P4 文档/CI/发布 | ⬜ 未开始 | — | 中英 README + CHANGELOG | CI 全绿 |
 
@@ -44,7 +44,9 @@
     guides(147)、marketing(66)、short(500)
   - 英文 ~600 条 / 8+ 类：styles3_clean(8类)、functional(4类)、short(400)
 - 无标签大语料：hc3_aug 18万、academic 2.2万、hc3 系列数万
-- 生成器：ov_qwen1.5b（OpenVINO IR）、Qwen3-14B GGUF + llama.cpp、Qwen3-VL-30B GGUF
+- 生成器：ov_qwen1.5b（OpenVINO IR）——**2026-12-17 06:00 回检#19 查实盘上全缺并已从 hf-mirror 恢复**
+  → `D:/models/ov_qwen1.5b`（`OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov`，14 文件 893MB，GPU 冒烟通过，§1.25）；
+  Qwen3-14B GGUF + llama.cpp、Qwen3-VL-30B GGUF **仍缺**（全盘 0 个 `*.gguf` / `openvino_model.xml` / `llama-server`）
 
 ### 1.2 实测能力边界
 - 中文主流 6 文体：96.7~100% ✅
@@ -979,6 +981,56 @@ formal 真人多样性、中文 ≥150 真人口语短评 + 1 个非 jobs 正式
 
 ---
 
+### 1.25 生成器供应链：§1.1 声称的三套生成器在盘上全缺 → 恢复 1.5B OV IR 并冒烟（2026-12-17 06:00 回检#19）
+
+§1.17/#11 定量出 P2 第二子项目缺口 = instructional 池 **+79 AI** / colloquial 池 **+56 AI**（且要第二生成器），
+§1.21 证明盘上余量 0 → 只能新生成。前 18 轮没人验过一句「现在的盘上还能生成吗」。本轮先回答它。
+
+**A. 发现：三套生成器全缺（§1.1 资产行已过期）**
+- `D:/models/` 目录不存在（原来 `ov_qwen1.5b` 在这里；`ai_train/gen_en_short.py` 的绝对路径 `D:\models\ov_qwen1.5b` 已断）；
+- `D:/ai_train/models/` 存在但是**空目录**；仓库里没有 `models/`（`gen_ai_text.py` 默认相对路径 `models/ov_qwen1.5b` 也没有）；
+- 全盘（D:/ + C:/Users/22340，剪掉回收站/SteamLibrary/系统目录）扫 `*.gguf` = **0**、`openvino_model.xml` = **0**、`*.safetensors` = **0**；无 llama-server 可执行文件；
+- 还在的只有 `D:/ai_train/venv` 的 `openvino_genai`（2026.4.1.0-3408）与 torch 2.15.0+cpu。
+
+→ 结论：**主人哪天点头「补 AI 数据」，这条链路上轮还不能跑**。属 §1.15 C 那类「文档在说、盘上没有」的同类缺陷。
+
+**B. 注册表可达性**（10s 超时探测）：modelscope **200** · hf-mirror **200** · huggingface **0**（直连仍不通）。
+
+**C. 本轮恢复（可逆、仓库外）**：从 hf-mirror 取 `OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov`（现成 int4 IR，免本地转换）
+→ `D:/models/ov_qwen1.5b`，**14 个文件 935 993 595 字节（893MB）**；50MB range 测速 ~13MB/s（整包约 70s）。
+文件清单/字节数/来源全记进 `docs/p2_generator_supply_audit.json`。
+
+**D. 冒烟实测**（GPU，`openvino_genai.LLMPipeline("GPU")`）：加载 **8–9s**；instructional prompt → 1152 字
+（首次冷跑 27.4s / 热跑 7.3s）；colloquial prompt → 70 字（0.6–3.4s）。
+**吞吐在 ~30–160 字/秒之间波动**（同一模型同一 GPU 多次跑，冷启动首次 generate 触发编译），下面的时间只是数量级。
+
+**E. 缺口投影**（读 §1.21 的 `gap_budget`，不手抄）：instructional 79 条×600 字 ≈ **5–20 分钟**；
+colloquial 56 条×150 字 ≈ **1–5 分钟**；合计 **~6–25 分钟**（不含质量过滤丢弃率，本轮未测）。
+
+**F. 这个模型在门禁 8 上的角色（别吹过头）**
+- **colloquial**：池里现有唯一生成器是 `Qwen3-VL-30B-A3B`（§1.16）→ Qwen2.5-1.5B 是**不同模型家族 = 真第二生成器**，补的 56 条可满足跨生成器前提；
+- **instructional**：池里已有 3 个生成器（qwen2.5-1.5b 32 / VL-30B 18 / qwen15 10），**已含 1.5B 家族** → 对 instructional **只是加条数，不是新生成器**；
+- **descriptive**：跨生成器留出用的就是 1.5B-OV（96%(75)）；若用同一模型补 descriptive，跨生成器结论要重算。
+
+**G. 两个坑（写死）**
+1. 仓库 `scripts/gen_ai_text.py` 的 `bad_en` 长度下界是 **400 字**（上界 3000）——colloquial 短帖（60–250 字）会被**整批判坏**；
+   补 colloquial 要单独的长度判据（如 60–350）与 short-post prompt。
+2. 冒烟里 colloquial 原始输出带引号和 hashtag（`"Another delay, can't catch up with time? 📧📱 #Frustrated #TimeWasters"`）
+   → 入库前仍要走原有 clean/过滤，不能直接灌。
+
+**H. 没做的（仍是等主人拍板，理由没变）**：未生成任何 AI 样本（往池子里加行会改变贪心分组 →
+**genre_v8 冻结切分作废**，descriptive 的 0.9878/1.7% 要在新切分重测，ckpt 不重训）；未恢复 GGUF/llama.cpp（14B / VL-30B 仍缺）；
+未改 genre_v8、未动中文语料、未重训。中文缺口不变（≥150 真人口语短评 + 1 个非 jobs 正式源）。
+
+守卫 `tests/test_p2_generator_supply_audit.py` **9 条**：发现留档（三套全缺的事实）、恢复完整（required 齐、
+总字节==文件之和、来源 hf-mirror int4-ov）、冒烟真跑过（两文体、chars/gen_s/chars_per_s 算术自洽）、
+本地模型文件与记账一致（有本地环境时；CI skip）、缺口数字来自 `p2_pool_supply_audit.json`（79/56）、
+投影算术 + 短帖 400 字 caveat、第二生成器角色不夸大（instructional 必须写「只是加条数」）、
+未生成+须写「冻结切分作废/拍板」、脚本只读（唯一写=自己的 JSON）。
+测试 **309 → 318 passed / 6 skipped**。回滚：删 `D:/models/ov_qwen1.5b` + 本脚本 + JSON + 测试即可，未触碰任何数据文件。
+
+---
+
 ## §2 总体架构
 
 ```
@@ -1233,7 +1285,7 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 3. 文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据
 4. 第二批同类数据无泛化（历史教训）→ 立即回滚，不加数据
 5. 任一阶段导致现有测试失败 → 立即修复或回退，不得带病发布。
-   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → 208 → 218 → 221 → 235 → 242 → 248 → 257 → 263 → 268 → 275 → 284 → 292 → **309 passed / 6 skipped**（2026-12-17 00:00）
+   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → 208 → 218 → 221 → 235 → 242 → 248 → 257 → 263 → 268 → 275 → 284 → 292 → **318 passed / 6 skipped**（2026-12-17 06:00）
 
 > 门禁 2 的比较基准（2026-12-12 18:00 起）：英文通用模型在 `genre_v7/test` 上的人类误报为
 > 16.4%（formal 28.1% / descriptive 33.3% / instructional 17.3% / colloquial 0.0%）。
@@ -1367,3 +1419,4 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 | 2026-12-16 12:00 | cron回检#16 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4⬜ | **§1.21 的 145 条盘上真人「真加进去 + 重切分」实测（§1.22）**：`scripts/p2_descriptive_human_sim.py`→`docs/p2_descriptive_human_sim.json`（只读；对照逐位复现冻结值 0.9878/1.69%/thr0.49/82/59，`frozen_v8_reproduced_from_json=true`）；①扩池 2867→**3012**(+145: movies55/photo39/travel51)、train 2108/val 302/test 602、泄漏 **0/602** → descriptive test 141→**182**(AI91/人91，30 条来自新加)；thr 0.42、召回 **100%**、误报 **0/91**、F1 **1.0000**、通用对照 0.9143/4.4%、ΔF1 **+0.0857**；②**不是阈值碰巧**：oof F1 0.9956/误报 0.61%(未饱和)、test 分数间距 **+0.169**(AI 最低 0.5376 > 人类最高 0.3690)、n_ai 91≥30；③**分解实验**（不重切，冻结模型 thr0.49 直接测新人类）：新 145 条 **0 误报**、中位分 0.0640 vs 旧 59 条 0.0644 同量级(不是更好分) → 合计 **204 条 1 误报 = 0.49%，Wilson 上界 2.72% < 5%** —— §1.20 那道「误报≤5% 能不能当统计结论」第一次有数据答案（要 110 条，盘上这 145 就够）；④**代价**：旧 test 574 行里 **460 行(80.1%)** 换集 → 四个文体冻结切分全重排，门禁3/shadow/clean_eval 数字都要在新切分重测(ckpt 不重训)，**新 1.0000 不可与 0.9878 直接相减**；⑤最小改动选项 = 只做③(把 145 条当独立评估集，零成本不动切分)；进训练/正式 test 才需重切+全量重测；⑥新增 9 条守卫 `tests/test_p2_descriptive_human_sim.py` → 测试 **275→284 passed/6 skipped**；不退化：pytest 284 绿 | 未过不变：门禁1 formal（判死 Δ+0.0192）、门禁3 中文（等 A/B/C）；P2 第二子项目仍缺（instructional 池 +79 AI / colloquial 池 +56 AI 且需第二生成器）；中文缺口 ≥150 真人口语短评 + 1 非 jobs 正式源；**本轮只读推演，未改 genre_v8 数据**，仍等主人拍板：145 条走③还是④；formal 真人多样性；中文 A/B/C | 新增 `scripts/p2_descriptive_human_sim.py`、`docs/p2_descriptive_human_sim.json`、`tests/test_p2_descriptive_human_sim.py` + 文档 §0/§1.22/§7(基线→284)/§9 经 gh api blob→tree→commit→ref 推送 |
 | 2026-12-16 18:00 | cron回检#17 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4⬜ | **§1.22 选项④（145 条盘上 descriptive 真人入池+重切分）的全量账单（§1.23）**：`scripts/p2_option4_resplit_preview.py`→`docs/p2_option4_resplit_preview.json`（只读；池 3012 / 2108-302-602 / 泄漏 0/602）；①路由器 genre_en_v7 **不重训**在新切分上仍过门禁3：AI acc 0.9937 / 人类 0.9640 / gap **0.030**（≤0.15）、每类 F1 0.958–0.992、文体猜AI 73.8%（冻结 75.4%）；②四文体同考卷重测：descriptive **182(91/91) F1 1.0000 / 误报 0/91**（Wilson 上界 **4.05%≤5%**、oof 0.9956/0.61% 未饱和、跨生成器 90.6%(85) 有效）→ **✅通过**；③**formal 陷阱**：点估计门禁1/2/n_ai **全过**（ΔF1 +0.0325、误报 1.3% vs 通用 3.8%、n_ai 45≥30、跨生成器 100%(38)）但 **5 折 CV 饱和（oof 1.0/0 误报）**→ 按 §1.14 判例=阈值抽奖，verdict 记 `⚠️观察(CV饱和,无选择信号)`、claim_eligible=false（判定顺序已加 CV 未饱和闸门，写进 JSON claim_gate.rule）；④instructional(9)/colloquial(13) 在④下 AI 更少且 ΔF1=0.0 → ❌F1不足；**结论：走④换不到第二个达标子项目**，eligible 仍 `['descriptive']`（1/2），P3 前置不变；③仍性价比更高；⑤新增 8 条守卫 `tests/test_p2_option4_resplit_preview.py`（formal 数字保留但不得✅ 等）→ 测试 **284→292 passed/6 skipped**；不退化：pytest 292 绿、genre_v8 mtime 未变（未触碰数据） | 未过不变：门禁1 formal（判死 Δ+0.0192；新切分点估计过线但 CV 饱和，不算通过）、门禁3 中文（等 A/B/C）；P2 第二子项目仍缺（instructional 池 +79 AI / colloquial 池 +56 AI 且需第二生成器）；中文缺口 ≥150 真人口语短评 + 1 非 jobs 正式源；仍等主人拍板：145 条走③还是④（④已量化：无第二个子项目）、formal 真人多样性、中文 A/B/C | 新增 `scripts/p2_option4_resplit_preview.py`、`docs/p2_option4_resplit_preview.json`、`tests/test_p2_option4_resplit_preview.py` + 文档 §0/§1.23/§7(基线→292)/§9 经 gh api blob→tree→commit→ref 推送 |
 | 2026-12-17 00:00 | cron回检#18 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4⬜ | **P2 SOP 第 6 步最后一项「独立指标卡」补齐（§1.24）**：`scripts/p2_descriptive_card.py`（只读 4 份 JSON + ckpt report、纯函数、`--check` 只校验不写）→ `docs/P2_DESCRIPTIVE_SPECIALIST.md`（六节：产物 / 唯一发布口径数字+样本量 82·59 / 统计口径 Wilson 上界 **9.0%**+bootstrap+补样表 73·110·142 / 弱点写死 / 门禁状态 eligible=[descriptive] / 复现命令；选项④ 182 条 F1 1.0 标「预览」）；①数字一个不手写（格式函数集中、`build()` 纯函数、确定性测试）；②**Δ 行改比例差**——原 `pct()` 会把 ΔF1 的 bootstrap 区间写成「1.3%–9.1%」像相对提升，改 0.0129–0.0913，门禁 2 改「−3.39 个百分点」；③新增 `tests/test_p2_descriptive_card.py` **17 条**守卫（重跑==磁盘字节 / 脚本只读不落 json·npz / 数字逐位对账含 81/82 与 1/59 / 不得只写「误报已证明≤5%」必须写 Wilson 9.0% / 不是 Turnitin / 未接入 detect / 选项④标预览且不得进发布表）→ 测试 **292→309 passed/6 skipped**；④不退化：pytest 309 绿、远端 138 个 blob 按 LF 归一逐字节一致（20 个原始 DIFF 全是 autocrlf 假差异）、genre_v8 与所有 JSON 未改、未采集未重训 | 未过不变：门禁1 formal（判死 Δ+0.0192）、门禁3 中文（等 A/B/C）；P2 第二子项目仍缺（instructional 池 +79 AI / colloquial 池 +56 AI 且需第二生成器）；descriptive 复测人类样本（§1.20 要 110 条）；中文缺口 ≥150 真人口语短评 + 1 非 jobs 正式源 | 新增 `scripts/p2_descriptive_card.py`、`docs/P2_DESCRIPTIVE_SPECIALIST.md`、`tests/test_p2_descriptive_card.py`；README 加一行指针（写明未接 detect）、scripts/README 加一行；文档 §0/§1.24/§7(基线→309)/§9 经 gh api blob→tree→commit→ref 推送 |
+| 2026-12-17 06:00 | cron回检#19 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4⬜ | **P2 生成器供应链审计 + 恢复（§1.25）**：`scripts/p2_generator_supply_audit.py`→`docs/p2_generator_supply_audit.json`；①发现 §1.1 声称的三套生成器**盘上全缺**（D:/models 不存在、D:/ai_train/models 空、全盘 *.gguf / openvino_model.xml / *.safetensors 0 命中、无 llama-server；只剩 venv 的 openvino_genai 2026.4.1.0）→「补 79+56 条 AI」的供应链当时不可用；②注册表：modelscope 200 / hf-mirror 200 / huggingface 0；③从 hf-mirror 恢复 `OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov` → `D:/models/ov_qwen1.5b`（14 文件 **935,993,595 B / 893MB**，下载 ~13MB/s ≈70s）；④GPU 冒烟：load 8–9s、instructional 1152 字（冷 27.4s / 热 7.3s）、colloquial 70 字（0.6–3.4s），吞吐 ~30–160 字/秒波动；⑤投影（读 §1.21 gap_budget 79/56）：instructional 5–20 分钟 + colloquial 1–5 分钟 ≈ **6–25 分钟**；⑥门禁 8 角色：colloquial 由此有**真第二生成器**（1.5B vs 全池唯一 VL-30B）、instructional **只是加条数不是新生成器**、descriptive 跨生成器留出即 1.5B 需重算；⑦坑：`gen_ai_text.bad_en` 400 字下界会把 colloquial 短帖整批判坏（需单独长度判据）；⑧新增 9 条守卫 `tests/test_p2_generator_supply_audit.py`（发现留档/恢复完整/冒烟算术自洽/本地文件与记账一致(CI skip)/缺口来自 supply_audit/投影+短帖 caveat/第二生成器不夸大/未生成须写冻结切分作废/脚本只读）→ 测试 **309→318 passed/6 skipped**；本机 pytest 318 绿、远端 141 blob 逐字节一致 | 未过不变：门禁1 formal（判死 Δ+0.0192）、门禁3 中文（等 A/B/C）；P2 第二子项目仍缺（instructional 池 +79 AI / colloquial 池 +56 AI）；中文缺口 ≥150 真人口语短评 + 1 非 jobs 正式源；**本轮未生成样本**（加行→genre_v8 冻结切分作废，等拍板）；GGUF/llama.cpp（14B / VL-30B）未恢复 | 新增 `scripts/p2_generator_supply_audit.py`、`docs/p2_generator_supply_audit.json`、`tests/test_p2_generator_supply_audit.py` + 文档 §0/§1.1/§1.25/§7(基线→318)/§9 经 gh api blob→tree→commit→ref 推送；`D:/models/ov_qwen1.5b` 恢复在仓库外 |

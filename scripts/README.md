@@ -49,6 +49,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `p2_descriptive_human_sim.py` | 只读推演：把 §1.21 的 145 条未用 descriptive 真人真加进池 + 重切分，测 descriptive 专用检测器；另做「冻结模型直接测这 145 条」的分解实验 | `docs/p2_descriptive_human_sim.json`（新切分 182 行 F1 1.0000/0 误报；分解实验 204 条 1 误报 → Wilson 上界 2.72%<5%；代价=旧 test 80.1% 换集） |
 | `p2_option4_resplit_preview.py` | 只读：§1.22 选项④（145 条 descriptive 真人入池+重切分）的全量账单 —— 四文体专用 vs 通用 + 路由器不重训 + CV 饱和闸门 | `docs/p2_option4_resplit_preview.json`（eligible 仍 ['descriptive']；formal 点估计门过但 CV 饱和→⚠️观察；路由器 gap 0.030；测试 292） |
 | `p2_descriptive_card.py` | 只读五份机读产物（4 JSON + ckpt report）生成 **descriptive 子项目独立指标卡**；纯函数、`--check` 只校验不写 | `docs/P2_DESCRIPTIVE_SPECIALIST.md`（唯一发布口径的数字+样本量+Wilson 区间+弱点+复现命令；17 条守卫 `tests/test_p2_descriptive_card.py`） |
+| `p2_generator_supply_audit.py` | 回检#19：审计 P2「补 AI 数据」的**生成器供应链**（三套生成器盘上全缺）+ 恢复 1.5B OV int4 + 冒烟测吞吐；不生成样本、不改 genre_v8 | `docs/p2_generator_supply_audit.json`（D:/models/ov_qwen1.5b 893MB 恢复、GPU 加载 8–9s、79+56 条投影 ~6–25 分钟、colloquial 有真第二生成器；9 条守卫） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程

@@ -1,0 +1,148 @@
+{
+  "generated_at": "2026-12-17 06:10:31",
+  "read_only": true,
+  "purpose": "P2 第二子项目（instructional 池 +79 AI / colloquial 池 +56 AI 且需第二生成器）的生成器供应链可用性审计（回检#19）",
+  "discovery": {
+    "snapshot_note": "回检#19 开始时（恢复之前）的现场扫描快照，不是本次运行现场探测",
+    "scan_roots": [
+      "D:/",
+      "C:/Users/22340"
+    ],
+    "gguf_files_found": 0,
+    "openvino_model_xml_found": 0,
+    "safetensors_files_found": 0,
+    "llama_server_binaries_found": 0,
+    "d_models_dir_existed": false,
+    "what_doc_claimed": "§1.1：生成器 ov_qwen1.5b（OpenVINO IR）、Qwen3-14B GGUF + llama.cpp、Qwen3-VL-30B GGUF",
+    "verdict": "§1.1 列的三套生成器在盘上全部找不到（D:/models 已删、D:/ai_train/models 为空、全盘 0 个 gguf/openvino_model.xml/safetensors），只有 D:/ai_train/venv 里的 openvino_genai 包还在 → 「补 79+56 条 AI」的供应链当时不可用"
+  },
+  "discovery_live": {
+    "d_models_dir_exists_now": true,
+    "model_dir_now": "D:/models/ov_qwen1.5b",
+    "model_dir_exists_now": true,
+    "ai_train_models_dir_exists": true,
+    "ai_train_models_dir_empty": true,
+    "repo_models_dir_exists": false
+  },
+  "registries": {
+    "modelscope": {
+      "url": "https://www.modelscope.cn",
+      "http": 200,
+      "probe_s": 0.48
+    },
+    "hf_mirror": {
+      "url": "https://hf-mirror.com",
+      "http": 200,
+      "probe_s": 0.5
+    },
+    "huggingface": {
+      "url": "https://huggingface.co",
+      "http": 0,
+      "probe_s": 10.02
+    }
+  },
+  "restore": {
+    "restored_this_round": true,
+    "source": "https://hf-mirror.com/OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov",
+    "source_repo": "OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov",
+    "target": "D:/models/ov_qwen1.5b",
+    "files": {
+      "added_tokens.json": 605,
+      "config.json": 772,
+      "generation_config.json": 242,
+      "merges.txt": 1671853,
+      "openvino_detokenizer.bin": 2189639,
+      "openvino_detokenizer.xml": 9594,
+      "openvino_model.bin": 909864660,
+      "openvino_model.xml": 2435810,
+      "openvino_tokenizer.bin": 5588628,
+      "openvino_tokenizer.xml": 25114,
+      "special_tokens_map.json": 613,
+      "tokenizer.json": 11421896,
+      "tokenizer_config.json": 7336,
+      "vocab.json": 2776833
+    },
+    "n_files": 14,
+    "total_bytes": 935993595,
+    "required_files_missing": [],
+    "complete": true,
+    "why_this_model": "hf-mirror 上的现成 int4-ov IR（无需本地转换；D 盘 ~940MB，下载实测 ~13MB/s）；原 D:/models/ov_qwen1.5b 就是 1.5B 级 OV IR 生成器，脚本 gen_en_short.py / gen_ai_text.py 的默认模型路径即此",
+    "download_speed_probe": "50MB range 请求 4.0s ≈ 13MB/s（回检#19 实测）"
+  },
+  "smoke": {
+    "ran": true,
+    "device": "GPU",
+    "load_s": 5.7,
+    "runs": [
+      {
+        "genre": "instructional",
+        "prompt": "Write a step-by-step how-to guide of about 400 characters explaining how to descale an electric kettle.",
+        "chars": 1152,
+        "gen_s": 31.5,
+        "chars_per_s": 36.6,
+        "sample_head": "Descaling your electric kettle is crucial to maintain its efficiency and extend its lifespan. Follow these steps for saf"
+      },
+      {
+        "genre": "colloquial",
+        "prompt": "Write a short casual social media post, under 200 characters, complaining that your train is late again.",
+        "chars": 70,
+        "gen_s": 3.1,
+        "chars_per_s": 22.5,
+        "sample_head": "\"Another delay, can't catch up with time? 📧📱 #Frustrated #TimeWasters\""
+      }
+    ],
+    "openvino_genai_version": "2026.4.1.0-3408-ab01d1771e4"
+  },
+  "gap_budget_source": "docs/p2_pool_supply_audit.json:gap_budget（§1.21 口径）",
+  "gap_budget": {
+    "instructional_ai_test": {
+      "now": 13,
+      "required": 92,
+      "need": 79,
+      "why": "按 test 占比反推池内 AI 60→139 (回检#11 §1.17)"
+    },
+    "colloquial_ai_test": {
+      "now": 16,
+      "required": 72,
+      "need": 56,
+      "why": "池内 64→120 且必须第二生成器（现全池唯一 VL-30B）"
+    },
+    "note": "盘上余量均为 0（§1.21），只能新生成；colloquial 必须来自 VL-30B 之外的第二生成器"
+  },
+  "generation_projection": {
+    "per_genre": {
+      "instructional": {
+        "need_rows": 79,
+        "assumed_chars_per_sample": 600,
+        "measured_chars_per_s": 36.6,
+        "est_seconds": 1295.1,
+        "est_minutes": 21.6
+      },
+      "colloquial": {
+        "need_rows": 56,
+        "assumed_chars_per_sample": 150,
+        "measured_chars_per_s": 22.5,
+        "est_seconds": 373.3,
+        "est_minutes": 6.2
+      }
+    },
+    "total_est_minutes": 27.8,
+    "caveat": "投影只是生成耗时（不含 bad_en 质量过滤丢弃率与去重）；实测过滤通过率未在本轮测。另注意仓库 scripts/gen_ai_text.py 的 bad_en 长度下界是 400 字，colloquial 短帖（60–250 字）会被整批判坏 → 补 colloquial 需要单独的长度判据。吞吐方差：同一模型同一 GPU 多次实测在 ~30–160 字/秒之间波动（冷启动首次 generate 触发编译、首跑 1152 字曾花 27.4s），投影只取当次实测值；带过滤重试的批量生成按 2-3 倍余量排时间更稳。"
+  },
+  "second_generator": {
+    "restored_model_family": "Qwen2.5-1.5B-Instruct (OpenVINO int4, GPU)",
+    "colloquial_existing_generators": [
+      "Qwen3-VL-30B-A3B"
+    ],
+    "colloquial_second_generator_ok": true,
+    "colloquial_reason": "colloquial 池里现有唯一生成器是 Qwen3-VL-30B-A3B（§1.16/§1.17）；Qwen2.5-1.5B 是不同模型家族 → 新补的 56 条可满足门禁 8 的跨生成器前提",
+    "instructional_note": "instructional 池里已有 3 个生成器（qwen2.5-1.5b 32 / VL-30B 18 / qwen15 10），含 1.5B 家族 → 这一模型对 instructional 只是加条数，不是新生成器",
+    "descriptive_note": "descriptive 的跨生成器留出用的就是 1.5B-OV（Qwen2.5-1.5B-OV-GPU / qwen2.5-1.5b）；若用同一模型补 descriptive，跨生成器结论需重算"
+  },
+  "not_done": [
+    "未生成任何 AI 样本（等主人拍板：往池子里加行会改变贪心分组 → genre_v8 冻结切分作废，descriptive 的 0.9878 / 1.7% 要在新切分重测，ckpt 不重训；§1.17/§1.22 已写明这个代价）",
+    "未恢复 GGUF / llama.cpp（Qwen3-14B / Qwen3-VL-30B 均缺）",
+    "未改 genre_v8、未动中文语料、未重训任何模型"
+  ],
+  "note": "回检#19 发现 §1.1 声称的生成器在盘上全缺 → 从 hf-mirror 重新取回 OpenVINO/Qwen2.5-1.5B-Instruct-int4-ov 到 D:/models/ov_qwen1.5b 并冒烟通过；本轮只恢复供应链、不生成样本：补数据属主人拍板项，且加行会让 genre_v8 冻结切分作废、descriptive 发布数字需在新切分重测（ckpt 不重训）。"
+}
