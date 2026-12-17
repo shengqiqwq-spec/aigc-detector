@@ -1,0 +1,146 @@
+{
+  "generated_at": "2026-12-17 18:27:52",
+  "read_only_pool": true,
+  "purpose": "P2 缺口（instructional +79 AI / colloquial +56 AI）补样试产：先量过滤丢弃率与单条耗时，把净缺口反推成 raw 条数；候选只落暂存目录，不并入 genre_v8",
+  "model": {
+    "dir": "D:/models/ov_qwen1.5b",
+    "name": "Qwen2.5-1.5B-Instruct-int4-ov",
+    "device": "GPU",
+    "openvino_genai": "2026.4.1.0-3408-ab01d1771e4",
+    "load_s": 6.7,
+    "rng_seed": 33
+  },
+  "gap_source": {
+    "path": "docs/p2_pool_supply_audit.json",
+    "need": {
+      "instructional": 79,
+      "colloquial": 56
+    }
+  },
+  "rules": {
+    "instructional": {
+      "min_chars": 500,
+      "max_chars": 1500,
+      "must_have_numbered_steps": true,
+      "ascii_ratio_min": 0.9,
+      "emoji_max": 0,
+      "why": "对齐池内 instructional AI（min 572 / p25 1008 / med 1153 / max 2180）→ 500-1500；需有编号步骤，否则是普通说明文"
+    },
+    "colloquial": {
+      "min_chars": 300,
+      "max_chars": 1200,
+      "must_have_numbered_steps": false,
+      "ascii_ratio_min": 0.9,
+      "emoji_max": 0,
+      "why": "对齐池内 colloquial AI（min 363 / p25 766 / med 949 / max 2271）→ 300-1200；不用 gen_ai_text.bad_en 的 400 字下界（短帖会被整批判坏，§1.25 G1）；禁 emoji/标题行"
+    }
+  },
+  "topic_pool": {
+    "note": "回检#21：原主题池只有 15 个 → 按缺口反推的 raw 量跑会 8.5 次/主题（instructional）、5 次/主题（colloquial），重复主题的词袋会成为模型捷径 → 两个池都扩到 60 个互不重复主题",
+    "n_topics": {
+      "instructional": 60,
+      "colloquial": 60
+    },
+    "unique": {
+      "instructional": true,
+      "colloquial": true
+    }
+  },
+  "pool_length_stats": {
+    "colloquial": {
+      "human": {
+        "n": 800,
+        "min": 60,
+        "p25": 180,
+        "median": 326,
+        "p75": 539,
+        "max": 1199
+      },
+      "ai": {
+        "n": 64,
+        "min": 363,
+        "p25": 766,
+        "median": 949,
+        "p75": 1341,
+        "max": 2271
+      }
+    }
+  },
+  "pool_format_artifacts": {
+    "colloquial": {
+      "human": {
+        "sample": 0,
+        "n": 800,
+        "share": 0.0
+      },
+      "ai": {
+        "sample": 27,
+        "n": 64,
+        "share": 0.4219
+      }
+    }
+  },
+  "format_artifact_note": "池内 AI 行有相当比例带「短标题行+空行」而人类 0%（见 pool_format_artifacts）→ 新候选在 clean 阶段剥掉标题行，避免继续给模型喂格式捷径",
+  "rule_calibration_note": "第一版判据（instructional 150-800 / colloquial 60-350）与 prompt 的「150-250 words」自相矛盾，8/8 instructional 因 >800 被拒 → 改成按池内 AI 行实测分位定区间，且禁 emoji/hashtag/标题行。",
+  "second_generator": {
+    "colloquial": {
+      "pool_generators": [
+        "Qwen3-VL-30B-A3B"
+      ],
+      "this_model": "Qwen2.5-1.5B-Instruct-int4-ov",
+      "is_second_generator": true,
+      "note": "VL-30B 之外的不同模型家族 → 补进池子后 colloquial 才有跨生成器可测"
+    },
+    "instructional": {
+      "pool_has_15b_family": true,
+      "this_model": "Qwen2.5-1.5B-Instruct-int4-ov",
+      "is_second_generator": false,
+      "note": "池内 3 个生成器已含 qwen2.5-1.5b 家族（§1.25 F）→ 只加条数，不是新生成器"
+    }
+  },
+  "pilots": {
+    "colloquial": {
+      "attempts": 35,
+      "n_topics_in_pool": 60,
+      "topic_reuse_at_raw_needed": 1.43,
+      "accepted": 23,
+      "pass_rate": 0.6571,
+      "filtered": {
+        "too_short(<300)": 11,
+        "non_ascii": 1
+      },
+      "sec_total": 353.6,
+      "sec_per_attempt": 10.1,
+      "chars_mean": 420.0,
+      "chars_min": 308,
+      "chars_max": 1107,
+      "samples": [
+        {
+          "chars": 484,
+          "text": "Ugh, it's already been another night where my plans got disrupted - here I am once more stuck on the moving clock of life, feeling this constant cycle again. Just when things seem to get smoother after that last fiasco, they just throw me back at square one! The trains keep breaking down – what does that say about us? Maybe we should invest in some... *shakes head* Well, until then, maybe grab a c"
+        },
+        {
+          "chars": 360,
+          "text": "Oh no! Just when I thought my charger was working better than usual... This is the second time in two days where it's running low at lunchtime . It’s getting harder to plan my day with tech stuff these days. Maybe next time I can get a small backup or plug something directly into mains before bed. But for now, I’m taking a nap and hoping for more juice soon."
+        }
+      ],
+      "raw_needed_for_gap": 86,
+      "projected_minutes_for_gap": 14.5,
+      "staged_file": "D:/ai_train/data/p2_gap_candidates\\colloquial.jsonl"
+    }
+  },
+  "staging": {
+    "dir": "D:/ai_train/data/p2_gap_candidates",
+    "merged_into_pool": false,
+    "genre_v8_untouched": true,
+    "frozen_split_invalidated_if_merged": true,
+    "why_wait": "往池子加行会改变贪心分组 → genre_v8 冻结切分作废，descriptive 0.9878/1.7% 要在新切分重测（ckpt 不重训）；等主人拍板再合并"
+  },
+  "not_done": [
+    "未合并进 genre_v8",
+    "未重切分",
+    "未重训任何模型",
+    "未动中文语料",
+    "未恢复 GGUF/llama.cpp（14B / VL-30B）"
+  ]
+}

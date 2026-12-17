@@ -65,12 +65,32 @@ RULES = {
     },
 }
 
+# 主题池必须够大：§1.26 的试产用 15 个主题跑 8 条（1 条/主题）没问题，但
+# 按缺口反推的 raw 量跑时 —— instructional 127/15 = 8.5 次/主题、colloquial 75/15 = 5 次/主题。
+# 同一主题重复 8 遍（温度采样仍是同一批词汇）会让新行带着「主题词袋」进池子，
+# 恰好是 skill 说的 shortcut（模型学话题而不是写法）。回检#21 把两个池都扩到 60 个互不重复的主题：
+# 127/60 ≤ 2.2、75/60 ≤ 1.3 → 主题不再可当捷径。守卫 tests/test_p2_gap_pilot.py::TestTopicPool。
 INSTRUCTIONAL_TOPICS = [
     "descale an electric kettle", "replace a bike inner tube", "set up a home Wi-Fi router",
     "clean a front-loading washing machine", "organize a small pantry", "back up a phone to a computer",
     "brew pour-over coffee", "prepare for a job interview", "renew a passport",
     "defrost a small freezer", "sharpen kitchen knives", "remove a red wine stain from a carpet",
     "change a car tire", "set up a budget spreadsheet", "start a vegetable garden in pots",
+    "patch a hole in drywall", "jump-start a car battery", "make a sourdough starter",
+    "replace a shower head", "clean grout in a bathroom", "set up a printer on a laptop",
+    "make a basic vinaigrette", "install a ceiling light fixture", "file a rental deposit claim",
+    "plan a weekly meal prep", "hang a shelf on plaster", "clean a dishwasher filter",
+    "write a simple cover letter", "iron a shirt without scorching it", "replace a smoke detector battery",
+    "sew a button back on", "organize years of digital photos", "prepare a raised garden bed",
+    "make cold brew coffee at home", "tune up a bicycle chain", "test a car battery with a multimeter",
+    "set up two-factor login", "start a compost bin", "fix a squeaky door hinge",
+    "cook rice in a rice cooker", "remove hard water stains from glass", "make a household cleaning checklist",
+    "replace a toilet flapper", "set up cloud storage folders", "prune a potted herb plant",
+    "build a simple bird feeder", "take better notes in a meeting", "prepare a car for winter",
+    "repair a zipper on a jacket", "bake a simple loaf of bread", "clean a laptop keyboard",
+    "set up a guest Wi-Fi network", "organize a bookshelf by subject", "sand and repaint a wooden chair",
+    "make a simple fire escape plan", "freeze fresh herbs", "set up a password manager",
+    "clean a cast iron skillet", "prepare a first-aid kit", "sort recycling correctly",
 ]
 INSTRUCTIONAL_PROMPT = (
     "Write clear step-by-step instructions, about 150 words, explaining how to {topic}. "
@@ -83,6 +103,23 @@ COLLOQUIAL_TOPICS = [
     "a noisy neighbor", "waiting in line for 40 minutes", "a bad haircut",
     "trying to cook dinner after a long day", "a lost umbrella", "the wifi going down mid-meeting",
     "a surprisingly good cheap lunch", "a delayed parcel", "a cold that will not go away",
+    "a power cut during a movie", "forgetting your keys inside", "a great secondhand find",
+    "an annoying group chat", "the bus driver waiting for you", "a vending machine eating your coins",
+    "a surprise thunderstorm", "a printer that never works", "a new cafe opening down the street",
+    "the last bus of the night leaving early", "a friend borrowing a book forever",
+    "stepping in a puddle in new shoes", "a long meeting that could have been an email",
+    "a fridge that hums all night", "a birthday cake that collapsed", "a phone plan that keeps raising prices",
+    "a neighbor's dog barking at midnight", "finding cash in an old jacket", "a supermarket self-checkout glitch",
+    "a colleague reheating fish in the office microwave", "a slow checkout at the pharmacy",
+    "a plant that refuses to grow", "a movie that was better than expected",
+    "a subscription you forgot about", "a crowded elevator", "a text you sent to the wrong person",
+    "a heating bill that jumped", "a seat on a full bus", "a bike tire going flat",
+    "a rude customer at the counter", "an old song on shuffle", "a weekend apartment that is too quiet",
+    "a broken elevator in a tall building", "a package delivered to the wrong door",
+    "a flatmate who leaves dishes", "a canceled flight", "a free sample at the mall",
+    "a crowded parking lot", "a cracked phone screen protector", "a rainy weekend plan",
+    "a weird dream you had", "a shop that only takes cash", "a laptop fan that will not stop",
+    "a hand-me-down jacket", "a queue that did not move",
 ]
 COLLOQUIAL_PROMPT = (
     "Write a casual personal post about 120 words long about {topic}. "
@@ -242,6 +279,7 @@ def main():
     ap.add_argument("--seed", type=int, default=20)
     ap.add_argument("--genres", default="instructional,colloquial")
     ap.add_argument("--device", default="GPU")
+    ap.add_argument("--out", default=OUT, help="报告输出路径（回检#21 起可指定，默认 docs/p2_gap_pilot.json）")
     ap.add_argument("--clean-stage", action="store_true", help="先清掉暂存目录里这两个文体旧试产行")
     args = ap.parse_args()
 
@@ -274,6 +312,11 @@ def main():
     cfg.top_p = 0.92
     cfg.repetition_penalty = 1.12
     cfg.do_sample = True
+    # 回检#21 踩到的坑：openvino_genai 的采样种子属性叫 rng_seed（不是 seed）。
+    # 不设它 → 同一个 prompt 在两次进程里**逐字相同**地输出：第二次跑 seed=32 的 35 条里
+    # 20 条与 seed=31 那批完全一样（暂存文件 63 行只有 43 条唯一）。→ 必须显式设 rng_seed，
+    # 且把暂存文件里已有的行先读进 seen（跨 run 去重），两道都上。
+    cfg.rng_seed = int(args.seed)
 
     pool_norms = load_pool_norms()
     os.makedirs(STAGE_DIR, exist_ok=True)
@@ -292,10 +335,18 @@ def main():
             "dir": MODEL_DIR, "name": MODEL_NAME, "device": args.device,
             "openvino_genai": getattr(ovg, "__version__", "unknown"),
             "load_s": round(load_s, 1),
+            "rng_seed": int(args.seed),
         },
         "gap_source": {"path": "docs/p2_pool_supply_audit.json",
                        "need": needs},
         "rules": RULES,
+        "topic_pool": {
+            "note": "回检#21：原主题池只有 15 个 → 按缺口反推的 raw 量跑会 8.5 次/主题（instructional）、"
+                    "5 次/主题（colloquial），重复主题的词袋会成为模型捷径 → 两个池都扩到 60 个互不重复主题",
+            "n_topics": {"instructional": len(INSTRUCTIONAL_TOPICS), "colloquial": len(COLLOQUIAL_TOPICS)},
+            "unique": {"instructional": len(set(INSTRUCTIONAL_TOPICS)) == len(INSTRUCTIONAL_TOPICS),
+                       "colloquial": len(set(COLLOQUIAL_TOPICS)) == len(COLLOQUIAL_TOPICS)},
+        },
         "pool_length_stats": pool_length_stats(genres),
         "pool_format_artifacts": pool_format_artifacts(genres),
         "format_artifact_note": "池内 AI 行有相当比例带「短标题行+空行」而人类 0%（见 pool_format_artifacts）"
@@ -334,7 +385,14 @@ def main():
         topics = INSTRUCTIONAL_TOPICS if genre == "instructional" else COLLOQUIAL_TOPICS
         ptemplate = INSTRUCTIONAL_PROMPT if genre == "instructional" else COLLOQUIAL_PROMPT
         accepted, filtered, samples = [], {}, []
+        # 跨 run 去重（回检#21）：暂存文件里已收下的行先读进 seen —— 第二次跑 seed=32 时
+        # 有 20 条与 seed=31 逐字相同（rng_seed 没设 + seen 只在本次 run 内）→ 重复入库。
         seen = set()
+        _fp = os.path.join(STAGE_DIR, genre + ".jsonl")
+        if os.path.isfile(_fp) and not args.clean_stage:
+            for _l in open(_fp, encoding="utf-8"):
+                if _l.strip():
+                    seen.add(norm(json.loads(_l)["text"]))
         t_start = time.time()
         for i in range(args.attempts):
             topic = topics[i % len(topics)]
@@ -369,6 +427,8 @@ def main():
         sec_per = dt / args.attempts if args.attempts else None
         report["pilots"][genre] = {
             "attempts": args.attempts,
+            "n_topics_in_pool": len(topics),
+            "topic_reuse_at_raw_needed": (round(raw_needed / len(topics), 2) if raw_needed else None),
             "accepted": n_acc,
             "pass_rate": pass_rate,
             "filtered": filtered,
@@ -387,9 +447,10 @@ def main():
               f"filtered={filtered} sec/attempt={report['pilots'][genre]['sec_per_attempt']} "
               f"raw_needed={raw_needed}", flush=True)
 
-    with open(OUT, "w", encoding="utf-8") as f:
+    out_path = args.out
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
-    print("wrote", os.path.abspath(OUT))
+    print("wrote", os.path.abspath(out_path))
 
 
 if __name__ == "__main__":

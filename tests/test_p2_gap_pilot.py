@@ -166,6 +166,91 @@ class TestGapPilotStaging:
         assert leaked == 0, "试探产候选不应进 genre_v8（合并要等拍板）"
 
 
+class TestTopicPool:
+    """回检#21：主题池只有 15 个 → 按缺口反推的 raw 量跑会 8.5 次/主题（instructional）/ 5 次/主题
+    （colloquial）。同一主题重复多遍（温度采样仍是同一批词汇）= 主题词袋捷径，这正是 skill 里
+    「不能靠话题泄漏得分」那条。两个池必须 ≥60 个互不重复主题、且互不重叠。"""
+
+    @staticmethod
+    def _topics(name):
+        src = open(SCRIPT, encoding="utf-8").read()
+        m = re.search(rf"{name} = \[(.*?)\n\]", src, re.S)
+        assert m, name
+        return re.findall(r'"([^"]+)"', m.group(1))
+
+    def test_topic_pools_are_large_and_unique(self, rep):
+        for name in ("INSTRUCTIONAL_TOPICS", "COLLOQUIAL_TOPICS"):
+            t = self._topics(name)
+            assert len(t) >= 60, (name, len(t))
+            assert len(set(t)) == len(t), f"{name} 有重复主题"
+
+    def test_pools_do_not_share_topics(self):
+        a, b = self._topics("INSTRUCTIONAL_TOPICS"), self._topics("COLLOQUIAL_TOPICS")
+        assert not (set(a) & set(b))
+
+    def test_repeats_per_topic_under_gate(self, rep):
+        for g in ("instructional", "colloquial"):
+            n_top = len(self._topics("INSTRUCTIONAL_TOPICS" if g == "instructional"
+                                     else "COLLOQUIAL_TOPICS"))
+            raw = rep["pilots"][g]["raw_needed_for_gap"]
+            assert raw / n_top <= 3.0, (g, raw, n_top)
+
+    def test_report_carries_topic_pool_accounting(self):
+        src = open(SCRIPT, encoding="utf-8").read()
+        assert '"topic_pool"' in src and "topic_reuse_at_raw_needed" in src
+        assert '"--out"' in src, "允许指定报告路径，回检#21 的补样跑不能覆盖试产报告"
+
+
+class TestStagedCoversColloquialGap:
+    """回检#21：colloquial 缺口 56 条（§1.21 gap_budget）已由扩池后的实跑全部暂存覆盖。
+    只是**暂存**——合并仍等主人拍板（合并→贪心分组重排→genre_v8 冻结切分作废）。"""
+
+    @pytest.mark.skipif(not os.path.isdir(STAGE_DIR), reason="暂存目录不在本地")
+    def test_staged_colloquial_covers_the_gap(self):
+        gb = json.load(open(SUPPLY, encoding="utf-8"))["gap_budget"]
+        need = gb["colloquial_ai_test"]["need"]
+        fp = os.path.join(STAGE_DIR, "colloquial.jsonl")
+        rows = [json.loads(l) for l in open(fp, encoding="utf-8") if l.strip()]
+        assert len(rows) >= need, (len(rows), need)
+        assert all(r["is_ai"] == 1 and r["top"] == "colloquial" for r in rows)
+        # 生成器必须是 VL-30B 之外的第二生成器（门禁 8 的跨生成器前提）
+        assert all("VL-30B" not in r["gkey"] for r in rows)
+
+    @pytest.mark.skipif(not os.path.isfile(os.path.join(V8_DIR, "test.jsonl")),
+                        reason="genre_v8 不在本地")
+    def test_genre_v8_colloquial_not_touched(self):
+        rows = [json.loads(l) for l in open(os.path.join(V8_DIR, "test.jsonl"), encoding="utf-8")
+                if l.strip()]
+        col_ai = [r for r in rows if r["top"] == "colloquial" and int(r["is_ai"]) == 1]
+        assert len(col_ai) == 16, "合并前 genre_v8 test 的 colloquial AI 应仍是冻结的 16 条"
+
+
+class TestSeedAndCrossRunDedupe:
+    """回检#21 第二个坑：openvino_genai 的采样种子字段叫 rng_seed，脚本只把 --seed 用去排主题顺序 →
+    同一个 prompt 跨进程**逐字一致**：seed=32 的 35 条里 20 条与 seed=31 那批完全相同（63 行只有 43
+    条唯一）。修法两道：cfg.rng_seed = seed；暂存文件已有行先读进 seen（跨 run 去重）。"""
+
+    def test_rng_seed_is_set(self, script_src):
+        assert "cfg.rng_seed" in script_src
+        assert "cfg.seed" not in script_src, "openvino_genai 没有 .seed 字段（设了也不生效）"
+        assert '"rng_seed"' in script_src
+
+    def test_cross_run_dedupe_reads_existing_staging(self, script_src):
+        assert "跨 run 去重" in script_src
+        assert 'if os.path.isfile(_fp) and not args.clean_stage' in script_src
+        assert 'seen.add(norm(json.loads(_l)["text"]))' in script_src
+
+    @pytest.mark.skipif(not os.path.isdir(STAGE_DIR), reason="暂存目录不在本地")
+    def test_staged_file_has_no_duplicates_across_runs(self):
+        for g in ("instructional", "colloquial"):
+            fp = os.path.join(STAGE_DIR, g + ".jsonl")
+            if not os.path.isfile(fp):
+                continue
+            rows = [json.loads(l) for l in open(fp, encoding="utf-8") if l.strip()]
+            keys = [re.sub(r"\s+", " ", r["text"].strip().lower()) for r in rows]
+            assert len(keys) == len(set(keys)), f"{g} 暂存里有跨 run 重复行"
+
+
 class TestGapPilotScriptSafety:
     def test_script_only_writes_staging_and_own_json(self, script_src):
         assert 'STAGE_DIR = r"D:/ai_train/data/p2_gap_candidates"' in script_src
