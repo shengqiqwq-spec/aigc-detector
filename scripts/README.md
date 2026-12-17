@@ -51,6 +51,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `p2_descriptive_card.py` | 只读五份机读产物（4 JSON + ckpt report）生成 **descriptive 子项目独立指标卡**；纯函数、`--check` 只校验不写 | `docs/P2_DESCRIPTIVE_SPECIALIST.md`（唯一发布口径的数字+样本量+Wilson 区间+弱点+复现命令；17 条守卫 `tests/test_p2_descriptive_card.py`） |
 | `p2_generator_supply_audit.py` | 回检#19：审计 P2「补 AI 数据」的**生成器供应链**（三套生成器盘上全缺）+ 恢复 1.5B OV int4 + 冒烟测吞吐；不生成样本、不改 genre_v8 | `docs/p2_generator_supply_audit.json`（D:/models/ov_qwen1.5b 893MB 恢复、GPU 加载 8–9s、79+56 条投影 ~6–25 分钟、colloquial 有真第二生成器；9 条守卫） |
 | `p2_gap_pilot.py` | 回检#20：P2 缺口补样**试产** —— 用恢复的 1.5B OV 按两档各自 length/format 判据各生成 N 条，量过滤丢弃率与单条耗时，反推净缺口 79/56 需要的 raw 条数；候选只写暂存 `D:/ai_train/data/p2_gap_candidates/`，不并入 genre_v8 | `docs/p2_gap_pilot.json`（instructional 通过 62.5%→raw 127≈54min；colloquial 75%→raw 75≈11min；refusal/emoji/标题行三类垃圾判据；池内 AI 标题行痕迹 26.7%/42.2% 人类 0%；11 条守卫）。**回检#21 补**：主题池 15→60（否则 8.5 次/主题 = 词袋捷径）、`cfg.rng_seed`（openvino_genai 字段名，不设则跨进程输出逐字相同）、跨 run `seen` 去重、`--out` 指定报告；扩池实跑 `docs/p2_gap_fill_colloquial{,_b,_c}.json`，colloquial 暂存 66 条 ≥ 缺口 56（未合并）；18 条守卫 |
+| `p2_colloquial_merge_preview.py` | 回检#22：只读把 §1.27 暂存的 66 条 colloquial AI（Qwen2.5-1.5B 第二生成器）**并入池 + 重切分**，全量预览 —— 跨生成器迁移（冻结模型→暂存 66 条）/ 路由器 / 四文体 + CV 饱和闸门 + 分数间距 | `docs/p2_colloquial_merge_preview.json`（跨生成器 **80.3%(53/66)** 不是满分；池 2933→2052/294/587 泄漏 0；colloquial test AI **25<30** 且 CV 饱和 → 仍 ⚠️观察；descriptive 仍 ✅ 136 条；eligible 仍 ['descriptive']；11 条守卫 `tests/test_p2_colloquial_merge_preview.py`） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程

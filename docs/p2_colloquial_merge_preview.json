@@ -1,0 +1,428 @@
+{
+  "read_only": true,
+  "purpose": "§1.27 暂存的 66 条 colloquial AI（第二生成器 Qwen2.5-1.5B）并入池 + 重切分后的全量预览：A 冻结模型跨生成器迁移召回 / B 新切分 / C 四文体 + 路由器。供主人拍板「合并 66 条」；本轮不改 genre_v8、不写数据、不落盘 ckpt、不重训路由器。",
+  "warning": "新切分是新考卷 —— 新数字不能与冻结 v8 直接相减当能力提升；可比的只有同一考卷内的 专用-通用差值（ΔF1 / ΔFPR）。冻结切分一旦被替换，descriptive 的发布口径 0.9878/1.69%（docs/p2_clean_eval.json）要在新考卷上重新引用。",
+  "staged": {
+    "path": "D:/ai_train/data/p2_gap_candidates/colloquial.jsonl",
+    "n": 66,
+    "all_colloquial_ai": true,
+    "generators": {
+      "Qwen2.5-1.5B-Instruct-int4-ov": 66
+    },
+    "second_generator": "Qwen2.5-1.5B-Instruct-int4-ov",
+    "pool_colloquial_ai_generator": "Qwen3-VL-30B-A3B",
+    "overlap_with_frozen_pool": 0
+  },
+  "cross_generator_transfer": {
+    "fit_on": "frozen_v8_colloquial_train+val（不重训、不重切）",
+    "fit_rows": 693,
+    "fit_ai": 48,
+    "fit_human": 645,
+    "fit_generators": {
+      "Qwen3-VL-30B-A3B": 48
+    },
+    "threshold": 0.18,
+    "held_out_generator": "Qwen2.5-1.5B-Instruct-int4-ov",
+    "n": 66,
+    "recall": 0.803,
+    "hits": 53,
+    "median_p": 0.248,
+    "min_p": 0.1214,
+    "recall_wilson95": [
+      0.6916,
+      0.8811
+    ],
+    "valid": true,
+    "reference_same_pool_generator": {
+      "frozen_test_ai_vl30b_n": 16,
+      "recall": 1.0,
+      "median_p": 0.9564,
+      "frozen_test_human_n": 155,
+      "fpr": 0.0
+    },
+    "caveat": "迁移测的是「VL-30B 上拟合的模型能不能认出 1.5B 写的口语体」；两只模型共享英文口语 register，所以这个数字高只说明不是纯指纹记忆，不等于「任意未见模型都行」。阈值用的是冻结 v8 fit 行的 oof 阈值，未用暂存样本调过。"
+  },
+  "split": {
+    "pool": 2933,
+    "added": 66,
+    "sizes": {
+      "train": 2052,
+      "val": 294,
+      "test": 587
+    },
+    "by_genre": {
+      "train": {
+        "colloquial": 652,
+        "instructional": 413,
+        "descriptive": 504,
+        "formal": 483
+      },
+      "val": {
+        "colloquial": 95,
+        "descriptive": 69,
+        "formal": 77,
+        "instructional": 53
+      },
+      "test": {
+        "colloquial": 183,
+        "formal": 143,
+        "descriptive": 136,
+        "instructional": 125
+      }
+    },
+    "leak_check": {
+      "test_rows": 587,
+      "exact_dup_in_train_val": 0
+    },
+    "colloquial_test": {
+      "n_ai": 25,
+      "n_human": 158,
+      "generators_in_test_ai": {
+        "Qwen3-VL-30B-A3B": 13,
+        "Qwen2.5-1.5B-Instruct-int4-ov": 12
+      }
+    },
+    "note": "加行改变整组贪心分配 → 四文体 test 构成全部重排；ckpt/pred_en/路由器都不重训"
+  },
+  "router_new_split": {
+    "acc_ai": 0.9586,
+    "acc_human": 0.9737,
+    "gap": 0.0151,
+    "gate3_pass_gap_le_0.15": true,
+    "per_class": {
+      "formal": {
+        "f1": 0.9682,
+        "recall": 0.958
+      },
+      "instructional": {
+        "f1": 0.9683,
+        "recall": 0.976
+      },
+      "descriptive": {
+        "f1": 0.9638,
+        "recall": 0.9779
+      },
+      "colloquial": {
+        "f1": 0.9752,
+        "recall": 0.9672
+      }
+    },
+    "label_confound_genre_guesses_ai": 0.7496
+  },
+  "specialists_new_split": {
+    "formal": {
+      "test_n": 143,
+      "n_ai": 51,
+      "n_human": 92,
+      "generators_in_test_ai": {
+        "qwen2.5-1.5b": 41,
+        "Qwen3-VL-30B-A3B": 5,
+        "qwen15": 5
+      },
+      "n_generators": 3,
+      "specialist_thr": 0.26,
+      "specialist": {
+        "n": 143,
+        "n_ai": 51,
+        "n_human": 92,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "fp_n": 0,
+      "tp_n": 51,
+      "fpr_wilson95": [
+        0.0,
+        0.0401
+      ],
+      "recall_wilson95": [
+        0.93,
+        1.0
+      ],
+      "oof_f1": 1.0,
+      "oof_fpr": 0.0,
+      "oof_saturated": true,
+      "cv_saturated": true,
+      "general_thr": 0.95,
+      "general_calibrated": {
+        "n": 143,
+        "n_ai": 51,
+        "n_human": 92,
+        "recall": 0.902,
+        "fpr": 0.0326,
+        "precision": 0.9388,
+        "f1": 0.92
+      },
+      "delta_f1": 0.08,
+      "delta_fpr": -0.0326,
+      "gate_f1": true,
+      "gate_fpr": true,
+      "n_ai_ok": true,
+      "verdict": "⚠️观察(CV饱和,无选择信号)",
+      "claim_eligible": false,
+      "cross_generator": {
+        "held_out_generator": "qwen2.5-1.5b",
+        "n": 41,
+        "recall": 1.0,
+        "valid": true
+      },
+      "score_spread": {
+        "min_ai_p": 0.7199,
+        "max_human_p": 0.2508,
+        "gap": 0.4691,
+        "perfectly_ranked": true,
+        "note": "min(AI) > max(人类) = 排序完全可分，test 上的满分只是阈值落在区间里；反之则存在重叠，满分靠的是阈值位置。"
+      }
+    },
+    "instructional": {
+      "test_n": 125,
+      "n_ai": 14,
+      "n_human": 111,
+      "generators_in_test_ai": {
+        "qwen2.5-1.5b": 10,
+        "Qwen3-VL-30B-A3B": 2,
+        "qwen15": 2
+      },
+      "n_generators": 3,
+      "specialist_thr": 0.2,
+      "specialist": {
+        "n": 125,
+        "n_ai": 14,
+        "n_human": 111,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "fp_n": 0,
+      "tp_n": 14,
+      "fpr_wilson95": [
+        0.0,
+        0.0335
+      ],
+      "recall_wilson95": [
+        0.7847,
+        1.0
+      ],
+      "oof_f1": 1.0,
+      "oof_fpr": 0.0,
+      "oof_saturated": true,
+      "cv_saturated": true,
+      "general_thr": 0.91,
+      "general_calibrated": {
+        "n": 125,
+        "n_ai": 14,
+        "n_human": 111,
+        "recall": 0.8571,
+        "fpr": 0.027,
+        "precision": 0.8,
+        "f1": 0.8276
+      },
+      "delta_f1": 0.1724,
+      "delta_fpr": -0.027,
+      "gate_f1": true,
+      "gate_fpr": true,
+      "n_ai_ok": false,
+      "verdict": "⚠️观察(n_ai<30,不得立项)",
+      "claim_eligible": false,
+      "cross_generator": {
+        "held_out_generator": "qwen2.5-1.5b",
+        "n": 10,
+        "recall": 1.0,
+        "valid": true
+      },
+      "score_spread": {
+        "min_ai_p": 0.4597,
+        "max_human_p": 0.1521,
+        "gap": 0.3076,
+        "perfectly_ranked": true,
+        "note": "min(AI) > max(人类) = 排序完全可分，test 上的满分只是阈值落在区间里；反之则存在重叠，满分靠的是阈值位置。"
+      }
+    },
+    "descriptive": {
+      "test_n": 136,
+      "n_ai": 79,
+      "n_human": 57,
+      "generators_in_test_ai": {
+        "Qwen2.5-1.5B-OV-GPU": 76,
+        "Qwen3-VL-30B-A3B": 3
+      },
+      "n_generators": 2,
+      "specialist_thr": 0.48,
+      "specialist": {
+        "n": 136,
+        "n_ai": 79,
+        "n_human": 57,
+        "recall": 1.0,
+        "fpr": 0.0175,
+        "precision": 0.9875,
+        "f1": 0.9937
+      },
+      "fp_n": 1,
+      "tp_n": 79,
+      "fpr_wilson95": [
+        0.0031,
+        0.0929
+      ],
+      "recall_wilson95": [
+        0.9536,
+        1.0
+      ],
+      "oof_f1": 0.9958,
+      "oof_fpr": 0.0092,
+      "oof_saturated": false,
+      "cv_saturated": false,
+      "general_thr": 0.9,
+      "general_calibrated": {
+        "n": 136,
+        "n_ai": 79,
+        "n_human": 57,
+        "recall": 0.8734,
+        "fpr": 0.0526,
+        "precision": 0.9583,
+        "f1": 0.9139
+      },
+      "delta_f1": 0.0798,
+      "delta_fpr": -0.0351,
+      "gate_f1": true,
+      "gate_fpr": true,
+      "n_ai_ok": true,
+      "verdict": "✅通过",
+      "claim_eligible": true,
+      "cross_generator": {
+        "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+        "n": 76,
+        "recall": 0.9868,
+        "valid": true
+      },
+      "score_spread": {
+        "min_ai_p": 0.5691,
+        "max_human_p": 0.5394,
+        "gap": 0.0297,
+        "perfectly_ranked": true,
+        "note": "min(AI) > max(人类) = 排序完全可分，test 上的满分只是阈值落在区间里；反之则存在重叠，满分靠的是阈值位置。"
+      }
+    },
+    "colloquial": {
+      "test_n": 183,
+      "n_ai": 25,
+      "n_human": 158,
+      "generators_in_test_ai": {
+        "Qwen3-VL-30B-A3B": 13,
+        "Qwen2.5-1.5B-Instruct-int4-ov": 12
+      },
+      "n_generators": 2,
+      "specialist_thr": 0.31,
+      "specialist": {
+        "n": 183,
+        "n_ai": 25,
+        "n_human": 158,
+        "recall": 1.0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 1.0
+      },
+      "fp_n": 0,
+      "tp_n": 25,
+      "fpr_wilson95": [
+        0.0,
+        0.0237
+      ],
+      "recall_wilson95": [
+        0.8668,
+        1.0
+      ],
+      "oof_f1": 1.0,
+      "oof_fpr": 0.0,
+      "oof_saturated": true,
+      "cv_saturated": true,
+      "general_thr": 0.05,
+      "general_calibrated": {
+        "n": 183,
+        "n_ai": 25,
+        "n_human": 158,
+        "recall": 0.88,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9362
+      },
+      "delta_f1": 0.0638,
+      "delta_fpr": 0.0,
+      "gate_f1": true,
+      "gate_fpr": true,
+      "n_ai_ok": false,
+      "verdict": "⚠️观察(n_ai<30,不得立项)",
+      "claim_eligible": false,
+      "cross_generator": {
+        "held_out_generator": "Qwen3-VL-30B-A3B",
+        "n": 13,
+        "recall": 0.6923,
+        "valid": true
+      },
+      "score_spread": {
+        "min_ai_p": 0.6905,
+        "max_human_p": 0.2077,
+        "gap": 0.4827,
+        "perfectly_ranked": true,
+        "note": "min(AI) > max(人类) = 排序完全可分，test 上的满分只是阈值落在区间里；反之则存在重叠，满分靠的是阈值位置。"
+      }
+    }
+  },
+  "claim_gate": {
+    "min_ai_for_claim": 30,
+    "rule": "verdict=✅通过 必须同时过门禁 1/2 且 AI 测试样本 ≥30 且 5 折 CV 未饱和（§1.14 判例）；跨生成器结论另需门禁 8（生成器是真名、n≥30、留出行≥8）",
+    "eligible_genres": [
+      "descriptive"
+    ],
+    "p3_precondition": "P3 接入需 ≥2 个 eligible 子项目；当前 1 个",
+    "cv_saturated_genres": [
+      "formal",
+      "instructional",
+      "colloquial"
+    ]
+  },
+  "frozen_v8_reference": {
+    "formal": {
+      "test_n": 144,
+      "n_ai": 53,
+      "n_human": 91,
+      "thr": 0.22,
+      "f1": 0.9725,
+      "fpr": 0.033,
+      "verdict": "❌F1不足"
+    },
+    "instructional": {
+      "test_n": 118,
+      "n_ai": 13,
+      "n_human": 105,
+      "thr": 0.24,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "verdict": "⚠️观察(n_ai<30,不得立项)"
+    },
+    "descriptive": {
+      "test_n": 141,
+      "n_ai": 82,
+      "n_human": 59,
+      "thr": 0.49,
+      "f1": 0.9878,
+      "fpr": 0.0169,
+      "verdict": "✅通过"
+    },
+    "colloquial": {
+      "test_n": 171,
+      "n_ai": 16,
+      "n_human": 155,
+      "thr": 0.18,
+      "f1": 1.0,
+      "fpr": 0.0,
+      "verdict": "⚠️观察(n_ai<30,不得立项)"
+    },
+    "_router": {
+      "acc_ai": 0.9878,
+      "acc_human": 0.9683,
+      "gap": 0.0195
+    }
+  }
+}
