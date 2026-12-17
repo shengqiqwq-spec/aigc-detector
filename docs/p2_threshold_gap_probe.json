@@ -1,0 +1,678 @@
+{
+ "generated_from": "scripts/p2_threshold_gap_probe.py",
+ "generated_at": "2026-12-18 06:07",
+ "data": "D:/ai_train/data/genre_v8",
+ "read_only": true,
+ "purpose": "回答两件事：(A) CV 饱和是不是分折泄漏（人类来源整组留出后是否仍饱和）；(B) 预注册阈值准则在 oof 完全可分时的 tie-breaking 落点，以及规则 3（oof 间隙中点）在 test 上的账单。不替主人改规则，不改任何数据。",
+ "rules": {
+  "rule2_current": "train∪val 5-fold oof 上 argmax(F1 - 4*max(0, FPR-0.05))，t 网格 0.05..0.95，`>` 严格大于 → 并列时取**第一个**（最低）阈值（= p2_clean_eval.pick_threshold）",
+  "rule3_candidate": "若 oof 两类完全可分（min_ai > max_human）→ thr = (max_human + min_ai)/2；若 oof 有重叠 → 规则 3 不适用，回退规则 2。只用 oof，不看 test；两档同规则。"
+ },
+ "controls_frozen": {
+  "formal": {
+   "thr": 0.22,
+   "frozen_thr": 0.22,
+   "f1": 0.9725,
+   "frozen_f1": 0.9724770642201834,
+   "fpr": 0.033,
+   "frozen_fpr": 0.03296703296703297,
+   "n_ai": 53,
+   "frozen_n_ai": 53,
+   "reproduced": true
+  },
+  "instructional": {
+   "thr": 0.24,
+   "frozen_thr": 0.24,
+   "f1": 1.0,
+   "frozen_f1": 1.0,
+   "fpr": 0.0,
+   "frozen_fpr": 0.0,
+   "n_ai": 13,
+   "frozen_n_ai": 13,
+   "reproduced": true
+  },
+  "descriptive": {
+   "thr": 0.49,
+   "frozen_thr": 0.49,
+   "f1": 0.9878,
+   "frozen_f1": 0.9878048780487805,
+   "fpr": 0.0169,
+   "frozen_fpr": 0.01694915254237288,
+   "n_ai": 82,
+   "frozen_n_ai": 82,
+   "reproduced": true
+  },
+  "colloquial": {
+   "thr": 0.18,
+   "frozen_thr": 0.18,
+   "f1": 1.0,
+   "frozen_f1": 1.0,
+   "fpr": 0.0,
+   "frozen_fpr": 0.0,
+   "n_ai": 16,
+   "frozen_n_ai": 16,
+   "reproduced": true
+  }
+ },
+ "cv_grouping": {
+  "formal": {
+   "n_fit": 559,
+   "human_sources": {
+    "H|se|workplace": 120,
+    "H|se|politics": 119,
+    "H|se|writing": 120
+   },
+   "n_human_groups": 3,
+   "grouped_folds": 3,
+   "random_cv": {
+    "thr": 0.22,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "saturated": true
+   },
+   "source_grouped_cv": {
+    "thr": 0.38,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "saturated": true
+   },
+   "saturation_survives_grouping": true
+  },
+  "instructional": {
+   "n_fit": 473,
+   "human_sources": {
+    "H|se|cooking": 124,
+    "H|se|unix": 94,
+    "H|se|superuser": 90,
+    "H|se|stackoverflow": 118
+   },
+   "n_human_groups": 4,
+   "grouped_folds": 4,
+   "random_cv": {
+    "thr": 0.24,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "saturated": true
+   },
+   "source_grouped_cv": {
+    "thr": 0.31,
+    "f1": 0.9892,
+    "fpr": 0.0,
+    "saturated": false
+   },
+   "saturation_survives_grouping": false
+  },
+  "descriptive": {
+   "n_fit": 568,
+   "human_sources": {
+    "H|se|photo": 62,
+    "H|se|movies": 75,
+    "H|se|travel": 79
+   },
+   "n_human_groups": 3,
+   "grouped_folds": 3,
+   "random_cv": {
+    "thr": 0.49,
+    "f1": 0.9972,
+    "fpr": 0.0046,
+    "saturated": false
+   },
+   "source_grouped_cv": {
+    "thr": 0.5,
+    "f1": 0.9915,
+    "fpr": 0.0231,
+    "saturated": false
+   },
+   "saturation_survives_grouping": false
+  },
+  "colloquial": {
+   "n_fit": 693,
+   "human_sources": {
+    "H|hc3|80": 10,
+    "H|hc3|3": 8,
+    "H|hc3|27": 4,
+    "H|hc3|43": 5,
+    "H|hc3|36": 10,
+    "H|hc3|24": 7,
+    "H|hc3|57": 6,
+    "H|hc3|21": 6,
+    "H|hc3|62": 3,
+    "H|hc3|29": 7,
+    "H|hc3|4": 4,
+    "H|hc3|10": 8,
+    "H|hc3|47": 9,
+    "H|hc3|18": 7,
+    "H|hc3|71": 4,
+    "H|hc3|70": 7,
+    "H|hc3|81": 10,
+    "H|hc3|86": 6,
+    "H|hc3|12": 8,
+    "H|hc3|17": 11,
+    "H|hc3|92": 9,
+    "H|hc3|61": 5,
+    "H|hc3|98": 7,
+    "H|hc3|35": 3,
+    "H|hc3|79": 11,
+    "H|hc3|39": 5,
+    "H|hc3|34": 6,
+    "H|hc3|64": 9,
+    "H|hc3|56": 9,
+    "H|hc3|51": 5,
+    "H|hc3|8": 11,
+    "H|hc3|78": 9,
+    "H|hc3|91": 2,
+    "H|hc3|5": 6,
+    "H|hc3|53": 7,
+    "H|hc3|60": 6,
+    "H|hc3|22": 12,
+    "H|hc3|67": 9,
+    "H|hc3|65": 5,
+    "H|hc3|0": 8,
+    "H|hc3|76": 5,
+    "H|hc3|45": 8,
+    "H|hc3|9": 5,
+    "H|hc3|63": 9,
+    "H|hc3|94": 5,
+    "H|hc3|48": 5,
+    "H|hc3|66": 7,
+    "H|hc3|30": 8,
+    "H|hc3|11": 7,
+    "H|hc3|14": 5,
+    "H|hc3|42": 9,
+    "H|hc3|44": 6,
+    "H|hc3|85": 8,
+    "H|hc3|7": 10,
+    "H|hc3|99": 6,
+    "H|hc3|19": 4,
+    "H|hc3|32": 8,
+    "H|hc3|75": 7,
+    "H|hc3|55": 7,
+    "H|hc3|90": 9,
+    "H|hc3|58": 4,
+    "H|hc3|41": 4,
+    "H|hc3|20": 10,
+    "H|hc3|93": 7,
+    "H|hc3|38": 7,
+    "H|hc3|52": 5,
+    "H|hc3|28": 6,
+    "H|hc3|23": 7,
+    "H|hc3|2": 6,
+    "H|hc3|73": 7,
+    "H|hc3|46": 9,
+    "H|hc3|95": 8,
+    "H|hc3|16": 7,
+    "H|hc3|13": 9,
+    "H|hc3|50": 5,
+    "H|hc3|37": 6,
+    "H|hc3|49": 6,
+    "H|hc3|25": 3,
+    "H|hc3|69": 3,
+    "H|hc3|6": 5,
+    "H|hc3|68": 5,
+    "H|hc3|31": 5,
+    "H|hc3|72": 7,
+    "H|hc3|40": 6,
+    "H|hc3|87": 6,
+    "H|hc3|1": 4,
+    "H|hc3|84": 7,
+    "H|hc3|97": 6,
+    "H|hc3|74": 7,
+    "H|hc3|96": 7,
+    "H|hc3|83": 6,
+    "H|hc3|59": 4,
+    "H|hc3|26": 5,
+    "H|hc3|54": 4,
+    "H|hc3|77": 3,
+    "H|hc3|88": 6,
+    "H|hc3|15": 1,
+    "H|hc3|82": 4,
+    "H|hc3|89": 4,
+    "H|hc3|33": 2
+   },
+   "n_human_groups": 100,
+   "grouped_folds": 5,
+   "random_cv": {
+    "thr": 0.18,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "saturated": true
+   },
+   "source_grouped_cv": {
+    "thr": 0.16,
+    "f1": 1.0,
+    "fpr": 0.0,
+    "saturated": true
+   },
+   "saturation_survives_grouping": true
+  }
+ },
+ "threshold_gap": {
+  "formal": {
+   "n_fit": 559,
+   "oof_extremes_spec": {
+    "max_human": 0.2166,
+    "min_ai": 0.4003,
+    "gap": 0.1837,
+    "separated": true
+   },
+   "oof_extremes_gen": {
+    "max_human": 0.9967,
+    "min_ai": 0.3729,
+    "gap": -0.6239,
+    "separated": false
+   },
+   "rule2": {
+    "spec_thr": 0.22,
+    "gen_thr": 0.95,
+    "spec_test": {
+     "n": 144,
+     "n_ai": 53,
+     "n_human": 91,
+     "tp": 53,
+     "fp": 3,
+     "fn": 0,
+     "tn": 88,
+     "recall": 1.0,
+     "fpr": 0.033,
+     "precision": 0.9464,
+     "f1": 0.9725
+    },
+    "gen_test": {
+     "n": 144,
+     "n_ai": 53,
+     "n_human": 91,
+     "tp": 51,
+     "fp": 3,
+     "fn": 2,
+     "tn": 88,
+     "recall": 0.9623,
+     "fpr": 0.033,
+     "precision": 0.9444,
+     "f1": 0.9533
+    },
+    "gates": {
+     "delta_f1": 0.0192,
+     "delta_fpr": 0.0,
+     "gate_f1": false,
+     "gate_fpr": true,
+     "n_ai_ok": true
+    },
+    "slack_over_oof_max_human": 0.0034
+   },
+   "rule3": {
+    "spec": {
+     "applicable": true,
+     "thr": 0.308,
+     "fallback": false
+    },
+    "gen": {
+     "applicable": false,
+     "thr": 0.95,
+     "fallback": true
+    },
+    "spec_test": {
+     "n": 144,
+     "n_ai": 53,
+     "n_human": 91,
+     "tp": 53,
+     "fp": 0,
+     "fn": 0,
+     "tn": 91,
+     "recall": 1.0,
+     "fpr": 0.0,
+     "precision": 1.0,
+     "f1": 1.0
+    },
+    "gen_test": {
+     "n": 144,
+     "n_ai": 53,
+     "n_human": 91,
+     "tp": 51,
+     "fp": 3,
+     "fn": 2,
+     "tn": 88,
+     "recall": 0.9623,
+     "fpr": 0.033,
+     "precision": 0.9444,
+     "f1": 0.9533
+    },
+    "gates": {
+     "delta_f1": 0.0467,
+     "delta_fpr": -0.033,
+     "gate_f1": true,
+     "gate_fpr": true,
+     "n_ai_ok": true
+    },
+    "slack_over_oof_max_human": 0.0914
+   },
+   "n_ai_ok": true,
+   "n_human": 91,
+   "cv_saturated": true
+  },
+  "instructional": {
+   "n_fit": 473,
+   "oof_extremes_spec": {
+    "max_human": 0.2327,
+    "min_ai": 0.2735,
+    "gap": 0.0408,
+    "separated": true
+   },
+   "oof_extremes_gen": {
+    "max_human": 0.9746,
+    "min_ai": 0.794,
+    "gap": -0.1806,
+    "separated": false
+   },
+   "rule2": {
+    "spec_thr": 0.24,
+    "gen_thr": 0.91,
+    "spec_test": {
+     "n": 118,
+     "n_ai": 13,
+     "n_human": 105,
+     "tp": 13,
+     "fp": 0,
+     "fn": 0,
+     "tn": 105,
+     "recall": 1.0,
+     "fpr": 0.0,
+     "precision": 1.0,
+     "f1": 1.0
+    },
+    "gen_test": {
+     "n": 118,
+     "n_ai": 13,
+     "n_human": 105,
+     "tp": 11,
+     "fp": 1,
+     "fn": 2,
+     "tn": 104,
+     "recall": 0.8462,
+     "fpr": 0.0095,
+     "precision": 0.9167,
+     "f1": 0.88
+    },
+    "gates": {
+     "delta_f1": 0.12,
+     "delta_fpr": -0.0095,
+     "gate_f1": true,
+     "gate_fpr": true,
+     "n_ai_ok": false
+    },
+    "slack_over_oof_max_human": 0.0073
+   },
+   "rule3": {
+    "spec": {
+     "applicable": true,
+     "thr": 0.253,
+     "fallback": false
+    },
+    "gen": {
+     "applicable": false,
+     "thr": 0.91,
+     "fallback": true
+    },
+    "spec_test": {
+     "n": 118,
+     "n_ai": 13,
+     "n_human": 105,
+     "tp": 13,
+     "fp": 0,
+     "fn": 0,
+     "tn": 105,
+     "recall": 1.0,
+     "fpr": 0.0,
+     "precision": 1.0,
+     "f1": 1.0
+    },
+    "gen_test": {
+     "n": 118,
+     "n_ai": 13,
+     "n_human": 105,
+     "tp": 11,
+     "fp": 1,
+     "fn": 2,
+     "tn": 104,
+     "recall": 0.8462,
+     "fpr": 0.0095,
+     "precision": 0.9167,
+     "f1": 0.88
+    },
+    "gates": {
+     "delta_f1": 0.12,
+     "delta_fpr": -0.0095,
+     "gate_f1": true,
+     "gate_fpr": true,
+     "n_ai_ok": false
+    },
+    "slack_over_oof_max_human": 0.0203
+   },
+   "n_ai_ok": false,
+   "n_human": 105,
+   "cv_saturated": true
+  },
+  "descriptive": {
+   "n_fit": 568,
+   "oof_extremes_spec": {
+    "max_human": 0.5307,
+    "min_ai": 0.4077,
+    "gap": -0.123,
+    "separated": false
+   },
+   "oof_extremes_gen": {
+    "max_human": 0.9979,
+    "min_ai": 0.0247,
+    "gap": -0.9732,
+    "separated": false
+   },
+   "rule2": {
+    "spec_thr": 0.49,
+    "gen_thr": 0.87,
+    "spec_test": {
+     "n": 141,
+     "n_ai": 82,
+     "n_human": 59,
+     "tp": 81,
+     "fp": 1,
+     "fn": 1,
+     "tn": 58,
+     "recall": 0.9878,
+     "fpr": 0.0169,
+     "precision": 0.9878,
+     "f1": 0.9878
+    },
+    "gen_test": {
+     "n": 141,
+     "n_ai": 82,
+     "n_human": 59,
+     "tp": 75,
+     "fp": 3,
+     "fn": 7,
+     "tn": 56,
+     "recall": 0.9146,
+     "fpr": 0.0508,
+     "precision": 0.9615,
+     "f1": 0.9375
+    },
+    "gates": {
+     "delta_f1": 0.0503,
+     "delta_fpr": -0.0339,
+     "gate_f1": true,
+     "gate_fpr": true,
+     "n_ai_ok": true
+    },
+    "slack_over_oof_max_human": -0.0407
+   },
+   "rule3": {
+    "spec": {
+     "applicable": false,
+     "thr": 0.49,
+     "fallback": true
+    },
+    "gen": {
+     "applicable": false,
+     "thr": 0.87,
+     "fallback": true
+    },
+    "spec_test": {
+     "n": 141,
+     "n_ai": 82,
+     "n_human": 59,
+     "tp": 81,
+     "fp": 1,
+     "fn": 1,
+     "tn": 58,
+     "recall": 0.9878,
+     "fpr": 0.0169,
+     "precision": 0.9878,
+     "f1": 0.9878
+    },
+    "gen_test": {
+     "n": 141,
+     "n_ai": 82,
+     "n_human": 59,
+     "tp": 75,
+     "fp": 3,
+     "fn": 7,
+     "tn": 56,
+     "recall": 0.9146,
+     "fpr": 0.0508,
+     "precision": 0.9615,
+     "f1": 0.9375
+    },
+    "gates": {
+     "delta_f1": 0.0503,
+     "delta_fpr": -0.0339,
+     "gate_f1": true,
+     "gate_fpr": true,
+     "n_ai_ok": true
+    },
+    "slack_over_oof_max_human": -0.0407
+   },
+   "n_ai_ok": true,
+   "n_human": 59,
+   "cv_saturated": false
+  },
+  "colloquial": {
+   "n_fit": 693,
+   "oof_extremes_spec": {
+    "max_human": 0.1701,
+    "min_ai": 0.2484,
+    "gap": 0.0782,
+    "separated": true
+   },
+   "oof_extremes_gen": {
+    "max_human": 0.0462,
+    "min_ai": 0.0351,
+    "gap": -0.0111,
+    "separated": false
+   },
+   "rule2": {
+    "spec_thr": 0.18,
+    "gen_thr": 0.05,
+    "spec_test": {
+     "n": 171,
+     "n_ai": 16,
+     "n_human": 155,
+     "tp": 16,
+     "fp": 0,
+     "fn": 0,
+     "tn": 155,
+     "recall": 1.0,
+     "fpr": 0.0,
+     "precision": 1.0,
+     "f1": 1.0
+    },
+    "gen_test": {
+     "n": 171,
+     "n_ai": 16,
+     "n_human": 155,
+     "tp": 16,
+     "fp": 1,
+     "fn": 0,
+     "tn": 154,
+     "recall": 1.0,
+     "fpr": 0.0065,
+     "precision": 0.9412,
+     "f1": 0.9697
+    },
+    "gates": {
+     "delta_f1": 0.0303,
+     "delta_fpr": -0.0065,
+     "gate_f1": true,
+     "gate_fpr": true,
+     "n_ai_ok": false
+    },
+    "slack_over_oof_max_human": 0.0099
+   },
+   "rule3": {
+    "spec": {
+     "applicable": true,
+     "thr": 0.209,
+     "fallback": false
+    },
+    "gen": {
+     "applicable": false,
+     "thr": 0.05,
+     "fallback": true
+    },
+    "spec_test": {
+     "n": 171,
+     "n_ai": 16,
+     "n_human": 155,
+     "tp": 16,
+     "fp": 0,
+     "fn": 0,
+     "tn": 155,
+     "recall": 1.0,
+     "fpr": 0.0,
+     "precision": 1.0,
+     "f1": 1.0
+    },
+    "gen_test": {
+     "n": 171,
+     "n_ai": 16,
+     "n_human": 155,
+     "tp": 16,
+     "fp": 1,
+     "fn": 0,
+     "tn": 154,
+     "recall": 1.0,
+     "fpr": 0.0065,
+     "precision": 0.9412,
+     "f1": 0.9697
+    },
+    "gates": {
+     "delta_f1": 0.0303,
+     "delta_fpr": -0.0065,
+     "gate_f1": true,
+     "gate_fpr": true,
+     "n_ai_ok": false
+    },
+    "slack_over_oof_max_human": 0.0389
+   },
+   "n_ai_ok": false,
+   "n_human": 155,
+   "cv_saturated": true
+  }
+ },
+ "claim_gate": {
+  "min_ai_for_claim": 30,
+  "current_rule_eligible": [
+   "descriptive"
+  ],
+  "rule3_metric_gates_pass": [
+   "formal",
+   "descriptive"
+  ],
+  "rule3_eligible_under_current_rules": [
+   "descriptive"
+  ],
+  "note": "规则 3 只是候选诊断：现行 §1.14 判例「CV 饱和 → 无选择信号 → 只记观察」未改，故 eligible 仍是 current_rule_eligible。是否接受规则 3 属主人拍板。"
+ },
+ "warnings": [
+  "规则 3 是在看到 formal 在规则 2 下差 0.0008 之后才提出的候选——属事后规则选择，有 multiple-testing 风险；引用时必须写明它仍不得 claim（CV 饱和判例未改）。",
+  "本文件所有数字都是冻结 genre_v8 上的只读重算：未重训专用模型、未改阈值用于发布、未改任何数据。"
+ ],
+ "elapsed_s": 42.6
+}
