@@ -50,6 +50,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `p2_option4_resplit_preview.py` | 只读：§1.22 选项④（145 条 descriptive 真人入池+重切分）的全量账单 —— 四文体专用 vs 通用 + 路由器不重训 + CV 饱和闸门 | `docs/p2_option4_resplit_preview.json`（eligible 仍 ['descriptive']；formal 点估计门过但 CV 饱和→⚠️观察；路由器 gap 0.030；测试 292） |
 | `p2_descriptive_card.py` | 只读五份机读产物（4 JSON + ckpt report）生成 **descriptive 子项目独立指标卡**；纯函数、`--check` 只校验不写 | `docs/P2_DESCRIPTIVE_SPECIALIST.md`（唯一发布口径的数字+样本量+Wilson 区间+弱点+复现命令；17 条守卫 `tests/test_p2_descriptive_card.py`） |
 | `p2_generator_supply_audit.py` | 回检#19：审计 P2「补 AI 数据」的**生成器供应链**（三套生成器盘上全缺）+ 恢复 1.5B OV int4 + 冒烟测吞吐；不生成样本、不改 genre_v8 | `docs/p2_generator_supply_audit.json`（D:/models/ov_qwen1.5b 893MB 恢复、GPU 加载 8–9s、79+56 条投影 ~6–25 分钟、colloquial 有真第二生成器；9 条守卫） |
+| `p2_gap_pilot.py` | 回检#20：P2 缺口补样**试产** —— 用恢复的 1.5B OV 按两档各自 length/format 判据各生成 N 条，量过滤丢弃率与单条耗时，反推净缺口 79/56 需要的 raw 条数；候选只写暂存 `D:/ai_train/data/p2_gap_candidates/`，不并入 genre_v8 | `docs/p2_gap_pilot.json`（instructional 通过 62.5%→raw 127≈54min；colloquial 75%→raw 75≈11min；refusal/emoji/标题行三类垃圾判据；池内 AI 标题行痕迹 26.7%/42.2% 人类 0%；11 条守卫） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 
 ## 复现完整流程

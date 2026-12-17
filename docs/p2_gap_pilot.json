@@ -1,0 +1,188 @@
+{
+  "generated_at": "2026-12-17 12:14:02",
+  "read_only_pool": true,
+  "purpose": "P2 缺口（instructional +79 AI / colloquial +56 AI）补样试产：先量过滤丢弃率与单条耗时，把净缺口反推成 raw 条数；候选只落暂存目录，不并入 genre_v8",
+  "model": {
+    "dir": "D:/models/ov_qwen1.5b",
+    "name": "Qwen2.5-1.5B-Instruct-int4-ov",
+    "device": "GPU",
+    "openvino_genai": "2026.4.1.0-3408-ab01d1771e4",
+    "load_s": 7.8
+  },
+  "gap_source": {
+    "path": "docs/p2_pool_supply_audit.json",
+    "need": {
+      "instructional": 79,
+      "colloquial": 56
+    }
+  },
+  "rules": {
+    "instructional": {
+      "min_chars": 500,
+      "max_chars": 1500,
+      "must_have_numbered_steps": true,
+      "ascii_ratio_min": 0.9,
+      "emoji_max": 0,
+      "why": "对齐池内 instructional AI（min 572 / p25 1008 / med 1153 / max 2180）→ 500-1500；需有编号步骤，否则是普通说明文"
+    },
+    "colloquial": {
+      "min_chars": 300,
+      "max_chars": 1200,
+      "must_have_numbered_steps": false,
+      "ascii_ratio_min": 0.9,
+      "emoji_max": 0,
+      "why": "对齐池内 colloquial AI（min 363 / p25 766 / med 949 / max 2271）→ 300-1200；不用 gen_ai_text.bad_en 的 400 字下界（短帖会被整批判坏，§1.25 G1）；禁 emoji/标题行"
+    }
+  },
+  "pool_length_stats": {
+    "instructional": {
+      "human": {
+        "n": 531,
+        "min": 120,
+        "p25": 344,
+        "median": 619,
+        "p75": 1286,
+        "max": 3994
+      },
+      "ai": {
+        "n": 60,
+        "min": 572,
+        "p25": 1008,
+        "median": 1153,
+        "p75": 1244,
+        "max": 2180
+      }
+    },
+    "colloquial": {
+      "human": {
+        "n": 800,
+        "min": 60,
+        "p25": 180,
+        "median": 326,
+        "p75": 539,
+        "max": 1199
+      },
+      "ai": {
+        "n": 64,
+        "min": 363,
+        "p25": 766,
+        "median": 949,
+        "p75": 1341,
+        "max": 2271
+      }
+    }
+  },
+  "pool_format_artifacts": {
+    "instructional": {
+      "human": {
+        "sample": 0,
+        "n": 531,
+        "share": 0.0
+      },
+      "ai": {
+        "sample": 16,
+        "n": 60,
+        "share": 0.2667
+      }
+    },
+    "colloquial": {
+      "human": {
+        "sample": 0,
+        "n": 800,
+        "share": 0.0
+      },
+      "ai": {
+        "sample": 27,
+        "n": 64,
+        "share": 0.4219
+      }
+    }
+  },
+  "format_artifact_note": "池内 AI 行有相当比例带「短标题行+空行」而人类 0%（见 pool_format_artifacts）→ 新候选在 clean 阶段剥掉标题行，避免继续给模型喂格式捷径",
+  "rule_calibration_note": "第一版判据（instructional 150-800 / colloquial 60-350）与 prompt 的「150-250 words」自相矛盾，8/8 instructional 因 >800 被拒 → 改成按池内 AI 行实测分位定区间，且禁 emoji/hashtag/标题行。",
+  "second_generator": {
+    "colloquial": {
+      "pool_generators": [
+        "Qwen3-VL-30B-A3B"
+      ],
+      "this_model": "Qwen2.5-1.5B-Instruct-int4-ov",
+      "is_second_generator": true,
+      "note": "VL-30B 之外的不同模型家族 → 补进池子后 colloquial 才有跨生成器可测"
+    },
+    "instructional": {
+      "pool_has_15b_family": true,
+      "this_model": "Qwen2.5-1.5B-Instruct-int4-ov",
+      "is_second_generator": false,
+      "note": "池内 3 个生成器已含 qwen2.5-1.5b 家族（§1.25 F）→ 只加条数，不是新生成器"
+    }
+  },
+  "pilots": {
+    "instructional": {
+      "attempts": 8,
+      "accepted": 5,
+      "pass_rate": 0.625,
+      "filtered": {
+        "no_numbered_steps": 3
+      },
+      "sec_total": 202.3,
+      "sec_per_attempt": 25.29,
+      "chars_mean": 1151.8,
+      "chars_min": 1039,
+      "chars_max": 1283,
+      "samples": [
+        {
+          "chars": 1205,
+          "text": "1. Turn Off and Turn Down: Before you begin, make sure your kettle is completely turned off. This ensures safety, as hot water may accidentally splash while working.\n\n2. Remove Water: Once it's completely turned off, remove any remaining water from the kettle using a small spoon or other utensil. Be careful not to spill this process should go smoothly.\n\n3. Empty Inside: Carefully open the lid of t"
+        },
+        {
+          "chars": 1132,
+          "text": "1. Choose Your Router: \n - Select a compatible model from your preferred retailer or manufacturer's website.\n2. Download Firmware:\n - Download and install the latest firmware for your specific model on your computer via an FTP client or directly through the web interface if available.\n\n3. Connect to Power Supply:\n - Connect one of the router’s USB power adapter inputs to the power outlet (if appli"
+        }
+      ],
+      "raw_needed_for_gap": 127,
+      "projected_minutes_for_gap": 53.5,
+      "staged_file": "D:/ai_train/data/p2_gap_candidates\\instructional.jsonl"
+    },
+    "colloquial": {
+      "attempts": 8,
+      "accepted": 6,
+      "pass_rate": 0.75,
+      "filtered": {
+        "meta_echo": 1,
+        "too_short(<300)": 1
+      },
+      "sec_total": 69.6,
+      "sec_per_attempt": 8.7,
+      "chars_mean": 394.8,
+      "chars_min": 348,
+      "chars_max": 437,
+      "samples": [
+        {
+          "chars": 428,
+          "text": "Oh no! Coffee lovers of our community were in for quite the surprise today when the beloved local café decided to close early this morning after its usual hours. It's been so comforting and cozy just sitting back with some brew while catching up on news or working on something. Not much more than a regular day until it starts again at the usual time tomorrow - fingers crossed that they'll find the"
+        },
+        {
+          "chars": 381,
+          "text": "Alright folks! Got to the office in a drizzly rain this morning - another boring Monday with no sign of sun or change in the weather forecast. Just hope it clears up for my afternoon meeting or maybe there's a shortcut through that flooded street. But seriously, what happened to good old reliable showers? I've got work to do and need to get home too. Stay safe and dry out there!"
+        }
+      ],
+      "raw_needed_for_gap": 75,
+      "projected_minutes_for_gap": 10.9,
+      "staged_file": "D:/ai_train/data/p2_gap_candidates\\colloquial.jsonl"
+    }
+  },
+  "staging": {
+    "dir": "D:/ai_train/data/p2_gap_candidates",
+    "merged_into_pool": false,
+    "genre_v8_untouched": true,
+    "frozen_split_invalidated_if_merged": true,
+    "why_wait": "往池子加行会改变贪心分组 → genre_v8 冻结切分作废，descriptive 0.9878/1.7% 要在新切分重测（ckpt 不重训）；等主人拍板再合并"
+  },
+  "not_done": [
+    "未合并进 genre_v8",
+    "未重切分",
+    "未重训任何模型",
+    "未动中文语料",
+    "未恢复 GGUF/llama.cpp（14B / VL-30B）"
+  ]
+}
