@@ -1,0 +1,252 @@
+{
+ "generated_at": "2026-12-18 18:03:58",
+ "read_only": true,
+ "collected_corpus": false,
+ "gaps": {
+  "colloquial_short_social_comments": 150,
+  "formal_second_source": 150
+ },
+ "disk_supply": {
+  "genre_human_zh": {
+   "n": 765,
+   "by_top": {
+    "instructional": 184,
+    "colloquial": 212,
+    "descriptive": 218,
+    "formal": 151
+   },
+   "formal_by_source": {
+    "v2ex:jobs": 151
+   },
+   "formal_non_jobs": 0,
+   "formal_len": {
+    "n": 151,
+    "min": 185,
+    "median": 886,
+    "max": 3673,
+    "le_200": 2
+   },
+   "colloquial_len": {
+    "n": 212,
+    "min": 150,
+    "median": 319.0,
+    "max": 3748,
+    "le_200": 50
+   },
+   "formal_sources_distinct": 1
+  },
+  "genre_bal_zh_human": {
+   "n": 116,
+   "colloquial_n": 116,
+   "colloquial_len": {
+    "n": 116,
+    "min": 40,
+    "median": 108.0,
+    "max": 279,
+    "le_200": 107
+   },
+   "colloquial_sources": {
+    "H": 116
+   }
+  },
+  "genre_v9_zh": {
+   "n": 1551
+  },
+  "short_social_comment_on_disk": 0,
+  "note": "口语轴正样本『短社交评论』（微博/小红书/豆瓣短评量级）盘上 0 条：v2ex colloquial 是中位 319 字的长叙事，HC3 中文真人是问答式说明，两类都不是短社交评论；formal 151 条全部来自唯一节点 v2ex:jobs。"
+ },
+ "source_probe": {
+  "douban_short_comments": {
+   "endpoint": "m.douban.com/rexxar/api/v2/movie/<id>/interests?order_by=hot",
+   "need_referer_header": true,
+   "movie_ids": [
+    "1292052",
+    "1307902",
+    "26794435"
+   ],
+   "per_request": [
+    {
+     "movie": "1292052",
+     "status": 200,
+     "total_reported": 673812,
+     "returned": 20,
+     "pass": 18,
+     "seconds": 0.24
+    },
+    {
+     "movie": "1307902",
+     "status": 200,
+     "total_reported": 284,
+     "returned": 20,
+     "pass": 15,
+     "seconds": 0.46
+    },
+    {
+     "movie": "26794435",
+     "status": 200,
+     "total_reported": 687361,
+     "returned": 20,
+     "pass": 11,
+     "seconds": 0.37
+    }
+   ],
+   "errors": [],
+   "returned_total": 60,
+   "pass_total": 44,
+   "pass_rate": 0.7333,
+   "yield_per_request": 14.67,
+   "latency_s": 0.35,
+   "comment_len": {
+    "min": 2,
+    "median": 48.0,
+    "max": 356
+   },
+   "filters": {
+    "min_len": 8,
+    "max_len": 200,
+    "drop": "url/hashtag/dedupe(norm)"
+   },
+   "samples": [
+    "恐惧让你沦为囚犯，希望让你重获自由。——《肖申克的救赎》",
+    "深受日本剑戟片影响，丁梦豪成长经历，包括剑鞘双用（双刀流），明显就是照搬宫本武藏。北剑大概就是佐佐木小次郎",
+    "讽刺的是，尽管角色口口声声说着“做自己”、“我命由己不由天”、“最害人的是成见”，电影却依然一直在用对肥胖、结巴、娘娘腔"
+   ],
+   "projection": {
+    "requests_needed": 11,
+    "minutes_needed": 0.07,
+    "movies_needed_at_1page_each": 11,
+    "note": "每部影片可翻页(start=0,20,...)，但**分组键必须是影片 id**（§1.11 F）→ 150 条不能来自 1-2 部片子，需要 ≥ requests_needed 个不同影片 id；影片 id 可从豆瓣榜单/top250 列表页取。"
+   }
+  },
+  "formal_notices": {
+   "candidates": [
+    {
+     "key": "jwc_jnu",
+     "name": "暨南大学教务处通知",
+     "url": "https://jwc.jnu.edu.cn/",
+     "status": 200,
+     "seconds": 0.44,
+     "html_chars": 36001,
+     "notice_links": 17,
+     "notice_samples": [
+      "10 12月 转发广东省教育厅关于公布2026年广东省大学生数学建模竞赛暨全国大",
+      "关于开展2026-2027学年第一学期本科课程评估的通知2026-12-04",
+      "2026年本科学生核对及填写英文名的通知2026-11-30"
+     ],
+     "detail": [
+      {
+       "url": "https://jwc.jnu.edu.cn/2026/1209/c6765a868734/page.htm",
+       "status": 200,
+       "seconds": 1.46,
+       "text_chars": 289,
+       "looks_full_text": false
+      },
+      {
+       "url": "https://jwc.jnu.edu.cn/2026/1204/c6765a868511/page.htm",
+       "status": 200,
+       "seconds": 0.1,
+       "text_chars": 1168,
+       "looks_full_text": true
+      }
+     ]
+    },
+    {
+     "key": "chinatax",
+     "name": "国家税务总局",
+     "url": "http://www.chinatax.gov.cn/",
+     "status": 200,
+     "seconds": 0.3,
+     "html_chars": 133429,
+     "notice_links": 27,
+     "notice_samples": [
+      "国务院办公厅关于印发《“高效办成一件事”2026年度第二批重点事项清单》的通知",
+      "中共中央办公厅 国务院办公厅关于推动科技创新和产业创新深度融合的意见",
+      "《国家税务总局关于规范互联网财税软件企业涉税服务有关事项的公告（征求意见稿）》向"
+     ],
+     "detail": [
+      {
+       "url": "https://www.gov.cn/zhengce/content/202609/content_7081880.htm",
+       "status": 200,
+       "seconds": 0.07,
+       "text_chars": 1549,
+       "looks_full_text": true
+      },
+      {
+       "url": "https://www.gov.cn/yaowen/liebiao/202610/content_7083929.htm",
+       "status": 200,
+       "seconds": 0.09,
+       "text_chars": 4476,
+       "looks_full_text": true
+      }
+     ]
+    },
+    {
+     "key": "moe",
+     "name": "教育部",
+     "url": "http://www.moe.gov.cn/",
+     "status": 200,
+     "seconds": 0.05,
+     "html_chars": 86729,
+     "notice_links": 5,
+     "notice_samples": [
+      "教育经费执行公告",
+      "关于2025年全国教育经费执行情况统计公告",
+      "关于做好2027届全国普通高校毕业生就业工作的通知"
+     ],
+     "detail": [
+      {
+       "url": "http://www.moe.gov.cn/./jyb_sjzl/sjzl_jfzxgg/",
+       "status": 200,
+       "seconds": 0.15,
+       "text_chars": 951,
+       "looks_full_text": true
+      },
+      {
+       "url": "http://www.moe.gov.cn/srcsite/A05/s3040/202612/t20261210_1461869.html",
+       "status": 200,
+       "seconds": 0.18,
+       "text_chars": 1465,
+       "looks_full_text": true
+      }
+     ]
+    },
+    {
+     "key": "szgov",
+     "name": "深圳市政府 通知公告",
+     "url": "http://www.sz.gov.cn/cn/xxgk/zfxxgj/tzgg/",
+     "status": 200,
+     "seconds": 0.09,
+     "html_chars": 30332,
+     "notice_links": 10,
+     "notice_samples": [
+      "深圳市交通运输局关于开展2026年老旧营运货车报废更新补贴补充申报的通告",
+      "深圳市市场监督管理局关于公示2026年度知识产权领域专项资金（保护类）评审制项目",
+      "深圳市商务局关于开展深圳市消费品以旧换新补贴活动执行机构遴选工作的通知"
+     ],
+     "detail": [
+      {
+       "url": "https://www.sz.gov.cn/cn/xxgk/zfxxgj/tzgg/content/post_13118259.html",
+       "error": "URLError: <urlopen error [SSL: BAD_ECPOINT] bad ecpoint (_ssl.c:1016)>"
+      },
+      {
+       "url": "https://www.sz.gov.cn/cn/xxgk/zfxxgj/tzgg/content/post_13118044.html",
+       "error": "URLError: <urlopen error [SSL: BAD_ECPOINT] bad ecpoint (_ssl.c:1016)>"
+      }
+     ]
+    }
+   ],
+   "usable_sites": [
+    "jwc_jnu",
+    "chinatax",
+    "moe"
+   ],
+   "need": 150,
+   "note": "formal 第二源只要「HTML 正文全文 ≥400 字、通知/公告/公示类」的页面；落到切分时 gkey 用 <site>:<doc_id>，按 hash 分片后再进贪心分组。"
+  }
+ },
+ "decision_context": {
+  "zh_router_architecture": "仍等主人拍板 A/B/C（§1.11 E）",
+  "formal_second_source": "不再等决策：可直接采（只是要不要作废 v9_zh 切分的问题）",
+  "colloquial_short_source": "豆瓣短评是本轮实测唯一可用的短社交评论源"
+ }
+}
