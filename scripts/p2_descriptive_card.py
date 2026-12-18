@@ -26,6 +26,7 @@ CLEAN = os.path.join(DOCS, "p2_clean_eval.json")
 UQ = os.path.join(DOCS, "p2_claim_uncertainty.json")
 SIM = os.path.join(DOCS, "p2_descriptive_human_sim.json")
 OPT4 = os.path.join(DOCS, "p2_option4_resplit_preview.json")
+HSH = os.path.join(DOCS, "p2_human_source_holdout.json")
 OUT = os.path.join(DOCS, "P2_DESCRIPTIVE_SPECIALIST.md")
 
 # 卡里允许出现的「标记」——测试用它确认这一版卡是脚本生成的，不是手写补丁
@@ -56,7 +57,8 @@ def ci(pair):
 
 
 def read_all():
-    return dict(report=load(REPORT), clean=load(CLEAN), uq=load(UQ), sim=load(SIM), opt4=load(OPT4))
+    return dict(report=load(REPORT), clean=load(CLEAN), uq=load(UQ), sim=load(SIM), opt4=load(OPT4),
+                hsh=load(HSH))
 
 
 def build(f):
@@ -66,6 +68,7 @@ def build(f):
     uq = f["uq"]
     sim = f["sim"]
     opt4 = f["opt4"]
+    hsh = f["hsh"]
 
     d = clean["sections"]["specialist"]["descriptive"]
     sp = d["specialist"]
@@ -206,6 +209,29 @@ def build(f):
     A("**这一行是预览，不是当前发布数字**：考卷换了不能与冻结值相减当能力提升；"
       "且走④也换不到第二个达标子项目（eligible 仍只有 `descriptive`）。")
     A("")
+    hd = hsh["genres"]["descriptive"]
+    hlp = hd["loso_pooled"]
+    worst = max(hd["loso"], key=lambda x: x["fpr_at_frozen_thr"])
+    A("**未见真人来源的误报（留出来源 LOSO，回检#27 → `docs/p2_human_source_holdout.json`）：** "
+      "把 descriptive 的真人按 SE 站点**整组留出**（%d 个来源 / %d 条未见真人）重拟合，"
+      "在**冻结阈值 %s**下的误报是 **%s（%d/%d）**、最坏来源 `%s` **%s**；"
+      "按同一准则在剩余行上重定阈（oof %s–%s）为 %s；"
+      "同口径「见过的来源里随机留 1/3 真人」的对照只有 %s。"
+      "AI 侧不受影响（留出来源后冻结 test AI @ 冻结阈值召回仍 %s）。"
+      % (hd["n_sources"], hlp["frozen"]["n_human"], d["specialist_thr"],
+         pct(hlp["frozen"]["fpr"]), hlp["frozen"]["n_fp"], hlp["frozen"]["n_human"],
+         worst["held_out"][0], pct(worst["fpr_at_frozen_thr"]),
+         hlp["thr_oof_range"][0], hlp["thr_oof_range"][1], pct(hlp["oof"]["fpr"]),
+         pct(hd["seen_source_control"]["mean_fpr"]["frozen"]),
+         pct(hd["loso"][0]["ai_recall_test_at_frozen_thr"])))
+    A("→ **1.69%% 是「见过的来源」（travel/movies/photo 都在 train∪val 里）的数字；换一个没见过的真人站点是 %s，"
+      "最坏 %s，已越过门禁 2 的 ≤5%% 目标线。** 这不是模型退化，是「人类侧多样性」缺口"
+      "（formal 3.30%% → %s、instructional 0.0%% → %s 同向，colloquial 只跨 HC3 题目 id 故 0%%）。"
+      "引用「误报 1.7%%」必须同时写明它是见过来源的口径。"
+      % (pct(hlp["frozen"]["fpr"]), pct(worst["fpr_at_frozen_thr"]),
+         pct(hsh["genres"]["formal"]["loso_pooled"]["frozen"]["fpr"]),
+         pct(hsh["genres"]["instructional"]["loso_pooled"]["frozen"]["fpr"])))
+    A("")
     A("## 四、它不是万能的（弱点写死）")
     A("")
     A("- **它是模型指纹检测器，不是抽象「AI 味」检测器。** 换一个没训过的模型，请重新生成+重训；"
@@ -215,6 +241,10 @@ def build(f):
       "`genre_v8` 里 SE 真人（movies/photo/travel 等）+ 当代生成器 descriptive 样本那一个分布。")
     A("- **短文本**是信息量上限：40 字级文本哪怕人来判也有歧义，建议 150 字以上再信分数。")
     A("- **机器翻译文本**在通用模型上测过 score 0.000，本项没有针对它做过任何验证。")
+    A("- **换一个没见过的真人来源，误报会上升**：见过来源 %s → 留出来源 **%s**（最坏 %s）。"
+      "人类侧只有 3 个 SE 站点撑着，跨来源的误报还没压回 ≤5%% 线内（`docs/p2_human_source_holdout.json`）。"
+      % (pct(sp["fpr"]), pct(hd["loso_pooled"]["frozen"]["fpr"]),
+         pct(max(hd["loso"], key=lambda x: x["fpr_at_frozen_thr"])["fpr_at_frozen_thr"])))
     A("- **不是 Turnitin，不能单独作为学术不诚信的判定依据**，只是统计自检的一层证据。")
     A("")
     A("## 五、状态与门禁（来自 `docs/p2_clean_eval.json`）")
