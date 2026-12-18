@@ -1,0 +1,208 @@
+{
+ "generated_at": "2026-12-19 00:07:32",
+ "generated_from": "scripts/zh_gap_collector_report.py",
+ "purpose": "§1.31 留的『点头即可跑』落地：--source douban / --source notice 写进采集器 + 小样本冒烟（12+6 条暂存），并修掉冒烟撞出的 4 个缺陷",
+ "read_only": true,
+ "collected_corpus": true,
+ "staged_only": true,
+ "merged_into_training": false,
+ "v9_frozen_split_touched": false,
+ "collector_contract": {
+  "cli_sources": [
+   "api",
+   "html",
+   "douban",
+   "notice"
+  ],
+  "default_out": "D:\\ai_train\\data\\zh_gap_candidates",
+  "protected_dirs": [
+   "genre_human_zh",
+   "genre_v9_zh",
+   "genre_v8",
+   "genre_bal"
+  ],
+  "douban": {
+   "endpoint": "https://m.douban.com/rexxar/api/v2/movie/<movie_id>/interests?order_by=hot&start=0&count=20",
+   "requires_referer": "https://movie.douban.com/",
+   "top250": "https://movie.douban.com/top250?start=0&filter=",
+   "len_range": [
+    8,
+    200
+   ],
+   "min_cjk": 4,
+   "gkey": "douban:<movie_id>（分组键=影片 id，防同片话题词泄漏）",
+   "top": "colloquial",
+   "fine": "short_comment"
+  },
+  "notice": {
+   "sites": [
+    {
+     "key": "jwc_jnu",
+     "name": "暨南大学教务处",
+     "url": "https://jwc.jnu.edu.cn/"
+    },
+    {
+     "key": "moe",
+     "name": "教育部",
+     "url": "http://www.moe.gov.cn/"
+    },
+    {
+     "key": "chinatax",
+     "name": "国家税务总局",
+     "url": "http://www.chinatax.gov.cn/"
+    }
+   ],
+   "keyword": "(通知|公告|公示|通告)",
+   "len_range": [
+    400,
+    8000
+   ],
+   "fallback_below": 200,
+   "article_url_required": true,
+   "gkey": "<site>:<doc_id>",
+   "top": "formal",
+   "fine": "notice"
+  }
+ },
+ "smoke_runs": {
+  "douban": {
+   "cmd": "collect_human_genres_zh.py --source douban --limit 12",
+   "requests": 1,
+   "returned": 20,
+   "added": 12,
+   "movies_listed": 25,
+   "movie_id_used": "1292052",
+   "pages_per_movie": 1,
+   "pass_rate": 0.6,
+   "rows_on_disk_match": true
+  },
+  "notice": {
+   "cmd": "collect_human_genres_zh.py --source notice --limit 2",
+   "per_site": {
+    "jwc_jnu": {
+     "links": 16,
+     "tried": 8,
+     "added": 2
+    },
+    "moe": {
+     "links": 3,
+     "tried": 2,
+     "added": 2
+    },
+    "chinatax": {
+     "links": 14,
+     "tried": 2,
+     "added": 2
+    }
+   },
+   "added": 6,
+   "rows_on_disk_match": true,
+   "tried_total": 12
+  }
+ },
+ "staged": {
+  "dir": "D:\\ai_train\\data\\zh_gap_candidates",
+  "files": [
+   {
+    "file": "douban_short.jsonl",
+    "n": 12,
+    "by_top": {
+     "colloquial": 12
+    },
+    "by_source": {
+     "douban:1292052": 12
+    },
+    "distinct_gkeys": 1,
+    "gkey_sample": [
+     "douban:1292052"
+    ],
+    "len": {
+     "min": 9,
+     "median": 18.5,
+     "max": 173
+    },
+    "all_is_ai_0": true,
+    "max_len": 173,
+    "samples": [
+     "恐惧让你沦为囚犯，希望让你重获自由。——《肖申克的救赎》",
+     "当年的奥斯卡颁奖礼上，被如日中天的《阿甘正传》掩盖了它的光彩，而随着时间的推移，",
+     "策划了19年的私奔……"
+    ]
+   },
+   {
+    "file": "notice_formal.jsonl",
+    "n": 6,
+    "by_top": {
+     "formal": 6
+    },
+    "by_site": {
+     "jwc_jnu": 2,
+     "moe": 2,
+     "chinatax": 2
+    },
+    "distinct_gkeys": 6,
+    "gkey_sample": [
+     "chinatax:5254366",
+     "chinatax:7081880",
+     "jwc_jnu:866816",
+     "jwc_jnu:867977",
+     "moe:1461218"
+    ],
+    "len": {
+     "min": 423,
+     "median": 694.0,
+     "max": 4378
+    },
+    "all_is_ai_0": true,
+    "samples": [
+     "为确保本科学生学位数据正常报送，并印制正确的在学证明和英文成绩单，特通知在校本科",
+     "由广东省教育厅主办，广东省本科高校大学英语课程教学指导委员会、广东省本科高校外语",
+     "2025年，全国教育经费总投入为71888.34亿元，比上年增长4.34%。其中"
+    ]
+   }
+  ]
+ },
+ "gaps": {
+  "colloquial_short_social_comments": {
+   "need": 150,
+   "staged": 12,
+   "remaining": 138,
+   "group_keys_now": 1,
+   "note": "分组键=影片 id：按 §1.31 实测 73%/60% 通过率，每片 1 请求≈12-15 条 → 剩余 138 条需 ≥12 部不同影片（Top250 一页就 50 个 id）"
+  },
+  "formal_second_source": {
+   "need": 150,
+   "staged": 6,
+   "remaining": 144,
+   "sites_contributing": 3,
+   "note": "formal 第二源要的是「跨来源」不是条数：现有 151 条全 v2ex:jobs，暂存这 6 条来自 3 站 → 第一次有了非 jobs 的 formal 真人文本"
+  }
+ },
+ "defects_found_in_smoke": [
+  {
+   "id": "limit_overshoot",
+   "symptom": "--limit 12 写进 18 条（整页 20 条一次写）",
+   "fix": "页内循环也检查 added>=limit"
+  },
+  {
+   "id": "english_comment",
+   "symptom": "豆瓣热评里混了纯英文 'Fear Can Hold You Prisoner…'",
+   "fix": "is_chinese_comment：汉字 <4 个不收"
+  },
+  {
+   "id": "column_page",
+   "symptom": "moe 栏目页 ./jyb_sjzl/sjzl_jfzxgg/ 带「公告」字样 → 抓回来是 951 字导航",
+   "fix": "looks_like_article：只收 .html/.htm/.shtml 结尾的文章页（moe links 4→3）"
+  },
+  {
+   "id": "footer_and_nav",
+   "symptom": "jwc/moe 正文带 Copyright/版权所有 页脚；<p> 不足 400 时退回全页文本混进 200 字导航",
+   "fix": "drop_footer（页脚/更新时间/阅读行）+ 回落阈值降到 FALLBACK_BELOW=200（393 字的稿子不再退回去吸导航）"
+  }
+ ],
+ "how_to_finish": {
+  "douban_150": "python scripts/collect_human_genres_zh.py --source douban --limit 138",
+  "notice_150": "python scripts/collect_human_genres_zh.py --source notice --limit 50",
+  "note": "两条命令都默认写暂存目录、按 norm(text) 续采去重（_load_seen）；**采集完后仍要主人拍板才并入**：并入 = genre_v9_zh 重切 + 重测。中文路由器架构 A/B/C（§1.11 E）未拍板，数据到手也进不了训练。"
+ }
+}

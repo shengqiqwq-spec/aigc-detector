@@ -1,5 +1,19 @@
 # -*- coding: utf-8 -*-
-"""P0 中文补采: V2EX 真人多文体语料 (2026-12-13)
+"""P0 中文补采 + 中文缺口两源(§1.31): V2EX 真人多文体语料 (2026-12-13)
+
+2026-12-19 回检#26 追加两个源（§1.31 实测的「点头即可跑」）：
+  --source douban  豆瓣短评（口语轴正样本：8-200 字短社交评论）
+                   端点 m.douban.com/rexxar/api/v2/movie/<id>/interests?order_by=hot
+                   **必须带 Referer: https://movie.douban.com/**（不带返回 400）
+                   影片 id 取自 https://movie.douban.com/top250?start=N（每页 50 个）
+                   **分组键 = 影片 id**（gkey=douban:<movie_id>，防同片话题词泄漏）
+  --source notice  正式文体第二来源（现 151 条 formal 全来自 v2ex:jobs 单源）
+                   3 站：暨南大学教务处 / 教育部 / 国家税务总局
+                   列表页找「通知|公告|公示|通告」链接 → 详情页抽正文（<p> 块拼接，
+                   <p> 不足时退回全页文本），正文 ≥400 字才收
+                   gkey=<site>:<doc_id>
+两源的产出**只写暂存目录** D:/ai_train/data/zh_gap_candidates/（默认 --out），
+**不写 genre_human_zh / genre_v9_zh**（并入 = 作废 v9_zh 冻结切分，属主人决策点）。
 
 背景: §1.7 记录知乎 401 / v2ex 超时, 中文真人多文体语料缺口(4 个文体各需 >=150 条真人)
 一直卡住中文路由器。2026-12-13 06:00 回检复测: v2ex API 与站点均恢复 200,
@@ -22,8 +36,11 @@
 用法:
     python scripts/collect_human_genres_zh.py --source html --limit 40
     python scripts/collect_human_genres_zh.py --source html --limit 60 jobs career
+    python scripts/collect_human_genres_zh.py --source douban --limit 150 --pages 3
+    python scripts/collect_human_genres_zh.py --source notice --limit 50
 """
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -52,6 +69,296 @@ GENRE_NODES = {
     "colloquial": ["life", "ideas", "share", "qna", "career", "edu", "car", "programmer"],
 }
 NODE2GENRE = {n: g for g, ns in GENRE_NODES.items() for n in ns}
+
+# ---------------------------------------------------------------- 中文缺口两源 (回检#26)
+# 产出只写这个暂存目录。**不得指向 genre_human_zh / genre_v9_zh**：
+# 并入 = 重切 genre_v9_zh(1551 行冻结切分) + 全量重测，属主人决策点(§1.31)。
+GAP_OUT = r"D:\ai_train\data\zh_gap_candidates"
+PROTECTED_DIRS = ("genre_human_zh", "genre_v9_zh", "genre_v8", "genre_bal")
+
+# 豆瓣：Referer 必带（不带 400，§1.31 实测）。UA 用 Chrome 串（audit 的实测口径）。
+DOUBAN_HEADERS = {
+    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                   "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"),
+    "Accept-Language": "zh-CN,zh;q=0.9",
+    "Referer": "https://movie.douban.com/",
+}
+DOUBAN_TOP250 = "https://movie.douban.com/top250?start=%d&filter="
+DOUBAN_INTERESTS = ("https://m.douban.com/rexxar/api/v2/movie/%s/interests"
+                    "?order_by=hot&start=%d&count=20")
+COMMENT_MIN_LEN, COMMENT_MAX_LEN = 8, 200     # §1.31 实测口径：3 片 60 条过 44 = 73.3%
+DOUBAN_SLEEP = 0.35
+
+# 正式文体第二源（§1.31 实测：3 站 HTML 全文 ≥400 字；szgov 详情页 TLS 不通，未收）
+NOTICE_SITES = [
+    ("jwc_jnu", "暨南大学教务处", "https://jwc.jnu.edu.cn/"),
+    ("moe", "教育部", "http://www.moe.gov.cn/"),
+    ("chinatax", "国家税务总局", "http://www.chinatax.gov.cn/"),
+]
+NOTICE_KW = re.compile(r"(通知|公告|公示|通告)")
+NOTICE_MIN_LEN = 400
+NOTICE_MAX_LEN = 8000
+# 低于这个长度说明页面没有可用 <p> 段落（div 排版）才退回全页文本；
+# 全页文本含导航（smoke 实测 jwc 某篇 p-joined 393 字、退回后混进 200 字导航）。
+FALLBACK_BELOW = 200
+NOTICE_SLEEP = 0.4
+
+
+BROWSER_UA = DOUBAN_HEADERS["User-Agent"]   # 新两源走浏览器串（gov/豆瓣 站会拦研究 UA）
+
+
+def _headers(user_agent=None, referer=None):
+    h = {"User-Agent": user_agent or BROWSER_UA, "Accept-Language": "zh-CN,zh;q=0.9"}
+    if referer:
+        h["Referer"] = referer
+    return h
+
+
+def http_get(url, headers=None, timeout=20, tries=2):
+    """返回 (status, text)。4xx 直接返回 (code, '')，不重试（§1.9 的 v2ex 教训）。
+    网络层异常重试一次后抛。"""
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=headers or UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                raw = r.read()
+            enc = "gbk" if b"charset=gb" in raw[:2000].lower() else "utf-8"
+            return getattr(r, "status", 200), raw.decode(enc, "replace")
+        except urllib.error.HTTPError as e:
+            if 400 <= e.code < 500:
+                return e.code, ""
+            last = e
+        except Exception as e:  # noqa: BLE001
+            last = e
+            if i == tries - 1:
+                raise
+            time.sleep(1.5)
+    raise RuntimeError(last)  # pragma: no cover
+
+
+# ---------------------------------------------------------------- 豆瓣短评
+def clean_comment(c):
+    """去 HTML 标签 / URL / #话题#，折叠空白（与 §1.31 audit 同口径）。"""
+    c = re.sub(r"<[^>]+>", " ", c or "")
+    c = re.sub(r"https?://\S+", " ", c)
+    c = re.sub(r"#\S+", " ", c)
+    return re.sub(r"\s+", " ", c).strip()
+
+
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def is_chinese_comment(c, min_cjk=4):
+    """口语文体必须真的是中文（smoke 实测：20 条热评里混了一条纯英文
+    'Fear Can Hold You Prisoner, Hope Can Set You Free' → 不能进中文语料）。"""
+    return len(CJK_RE.findall(c or "")) >= min_cjk
+
+
+def looks_like_article(url):
+    """只收「文章页」。smoke 实测 moe 列表页里 `./jyb_sjzl/sjzl_jfzxgg/` 这种
+    栏目页也带「公告」字样 → 抓回来是整页导航(951 字)，不是通知正文。"""
+    path = (url or "").split("?")[0].split("#")[0].rstrip("/")
+    last = path.rsplit("/", 1)[-1].lower()
+    return any(last.endswith(ext) for ext in (".html", ".htm", ".shtml"))
+
+
+FOOTER_RE = re.compile(r"(Copyright|版权所有|\bICP|ICP备|公网安备|网站标识码|网站声明|"
+                       r"网站地图|联系我们|运行维护单位|All rights reserved|中文域名|邮编：\d+)")
+META_LINE_RE = re.compile(r"^(更新时间|发布时间|阅读[：:]|访问量[：:]|来源[：:]|【字体|打印\s|分享到[：:])")
+
+
+def drop_footer(text):
+    """<p> 块里也带页脚（jwc 的 'Copyright © 暨南大学本科生院'、moe 的
+    '版权所有：中华人民共和国教育部…'）→ 按行丢掉。
+    整页回落文本是**一整行**，直接丢行会把正文一起丢 → 长行从页脚处截断。"""
+    out = []
+    for l in (text or "").split("\n"):
+        l = l.strip()
+        if not l:
+            continue
+        m = FOOTER_RE.search(l)
+        if m:
+            if len(l) > 200:
+                l = l[:m.start()].strip()
+                if l:
+                    out.append(l)
+            continue
+        if META_LINE_RE.match(l):
+            continue
+        out.append(l)
+    return "\n".join(out).strip()
+
+
+def movie_ids_from_top250(pages=1):
+    """从豆瓣 Top250 列表页取影片 id（每页 50 个，按出现顺序去重）。"""
+    ids = []
+    for p in range(pages):
+        st, h = http_get(DOUBAN_TOP250 % (p * 25), headers=_headers())
+        if st != 200 or not h:
+            continue
+        for i in re.findall(r"/subject/(\d+)/", h):
+            if i not in ids:
+                ids.append(i)
+        time.sleep(0.3)
+    return ids
+
+
+def _douban_write(f, seen, mid, comment):
+    c = clean_comment(comment)
+    if not (COMMENT_MIN_LEN <= len(c) <= COMMENT_MAX_LEN):
+        return 0
+    if not is_chinese_comment(c):
+        return 0
+    k = norm(c)
+    if not k or k in seen:
+        return 0
+    seen.add(k)
+    rec = dict(text=c, top="colloquial", fine="short_comment", lang="zh",
+               source="douban:%s" % mid, model="human", is_ai=0,
+               gkey="douban:%s" % mid, movie_id=mid)   # 分组键 = 影片 id
+    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return 1
+
+
+def collect_douban(limit, movie_ids, seen, f, pages_per_movie=1):
+    """豆瓣短评 → colloquial 暂存。返回 (added, stats)。"""
+    added, reqs, returned, stats = 0, 0, 0, []
+    for mid in movie_ids:
+        if added >= limit:
+            break
+        for page in range(pages_per_movie):
+            st, body = http_get(DOUBAN_INTERESTS % (mid, page * 20), headers=DOUBAN_HEADERS)
+            reqs += 1
+            if st != 200 or not body:
+                stats.append({"movie": mid, "page": page, "status": st, "returned": 0, "pass": 0})
+                break
+            try:
+                items = json.loads(body).get("interests", [])
+            except Exception:  # noqa: BLE001
+                items = []
+            returned += len(items)
+            got = 0
+            for it in items:
+                if added >= limit:      # 页内也要停在 limit 上（smoke 实测超发 18/12）
+                    break
+                n = _douban_write(f, seen, mid, it.get("comment", ""))
+                got += n
+                added += n
+            stats.append({"movie": mid, "page": page, "status": st,
+                          "returned": len(items), "pass": got})
+            time.sleep(DOUBAN_SLEEP)
+            if added >= limit or not items:
+                break
+    return added, {"requests": reqs, "returned": returned, "per_request": stats}
+
+
+# ---------------------------------------------------------------- 正式通知
+def abs_url(base, href):
+    href = (href or "").strip()
+    if href.startswith("http"):
+        return href
+    if href.startswith("//"):
+        return "http:" + href
+    if href.startswith("/"):
+        return base.rstrip("/") + href
+    return base.rstrip("/") + "/" + href.lstrip("./")
+
+
+def notice_doc_id(url):
+    """<site>:<doc_id> 的 doc_id：URL 里**最后一段** ≥5 位的数字
+    （moe t20261210_1461869 → 1461869，不能取最长：20261210 有 8 位会把日期当 id）；
+    拿不到数字就退 hash，保证同一条通知的 id 稳定。"""
+    nums = re.findall(r"\d{5,}", url or "")
+    if nums:
+        return nums[-1]
+    return hashlib.sha1((url or "").encode("utf-8")).hexdigest()[:10]
+
+
+def notice_links(list_html, base):
+    """从列表页抽「通知/公告/公示/通告」链接 → [(绝对URL, 标题)]，按 URL 去重。"""
+    out, seen = [], set()
+    for href, t in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', list_html or "", flags=re.S):
+        title = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", t)).strip()
+        if len(title) < 8 or not NOTICE_KW.search(title):
+            continue
+        u = abs_url(base, href)
+        if u in seen or u.rstrip("/") == base.rstrip("/"):
+            continue
+        if not looks_like_article(u):
+            continue
+        seen.add(u)
+        out.append((u, title))
+    return out
+
+
+def notice_text(detail_html):
+    """正文：<p> 块拼接（≥15 字的段落）+ 去页脚；<p> 太少就退回去标签全页文本。
+    全页文本含导航（实测 moe 1465 字里约 600 是导航），所以优先用 <p>。"""
+    ps = re.findall(r"<p[^>]*>(.*?)</p>", detail_html or "", flags=re.S | re.I)
+    pts = [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", p))).strip() for p in ps]
+    pts = [p for p in pts if len(p) >= 15]
+    joined = drop_footer("\n".join(pts))
+    if len(joined) >= FALLBACK_BELOW:
+        return joined          # 有可用 <p> 段落就用它；不够 400 的由 _notice_write 判掉
+    h = re.sub(r"(?is)<(script|style|noscript).*?</\1>", " ", detail_html or "")
+    h = re.sub(r"(?s)<[^>]+>", " ", h)
+    h = re.sub(r"&nbsp;|&#160;", " ", h)
+    return drop_footer(re.sub(r"\s+", " ", html.unescape(h)).strip())
+
+
+def _notice_write(f, seen, site, doc_id, title, text):
+    if not (NOTICE_MIN_LEN <= len(text) <= NOTICE_MAX_LEN):
+        return 0
+    k = norm(text)
+    if not k or k in seen:
+        return 0
+    seen.add(k)
+    rec = dict(text=text, top="formal", fine="notice", lang="zh",
+               source="%s:notice" % site, model="human", is_ai=0,
+               gkey="%s:%s" % (site, doc_id), site=site, doc_id=doc_id, title=title[:120])
+    f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return 1
+
+
+def collect_notice(limit_per_site, seen, f, sites=None):
+    """3 站通知稿 → formal 暂存。返回 (added, stats)。"""
+    added, stats = 0, []
+    for key, name, url in (sites or NOTICE_SITES):
+        got_site, tried = 0, 0
+        try:
+            st, body = http_get(url, headers=_headers())
+        except Exception as e:  # noqa: BLE001
+            stats.append({"site": key, "list_status": None, "error": "%s" % str(e)[:80]})
+            continue
+        cands = notice_links(body, url) if st == 200 else []
+        for u, title in cands:
+            if got_site >= limit_per_site:
+                break
+            tried += 1
+            try:
+                dst, dhtml = http_get(u, headers=_headers())
+            except Exception:  # noqa: BLE001 - 单篇失败不影响整站
+                continue
+            if dst != 200 or not dhtml:
+                continue
+            txt = notice_text(dhtml)
+            got_site += _notice_write(f, seen, key, notice_doc_id(u), title, txt)
+            time.sleep(NOTICE_SLEEP)
+        added += got_site
+        stats.append({"site": key, "name": name, "list_status": st,
+                      "notice_links": len(cands), "tried": tried, "added": got_site})
+    return added, {"sites": stats}
+
+
+# ---------------------------------------------------------------- 暂存目录保护
+def assert_not_protected(out_dir):
+    """把 --out 指向已冻结的数据目录（genre_human_zh / genre_v9_zh / genre_v8 / genre_bal）
+    等于静默作废冻结切分 —— 直接拒绝。"""
+    normp = os.path.normpath(os.path.abspath(out_dir)).replace("\\", "/").lower()
+    for p in PROTECTED_DIRS:
+        if ("/" + p + "/") in (normp + "/") or normp.endswith("/" + p):
+            raise SystemExit("拒绝写入受保护目录 %s（并入冻结数据集=作废切分，属主人决策点）" % out_dir)
 
 
 class Skipped(Exception):
@@ -221,12 +528,63 @@ def collect_node(node, max_n, source):
     return got
 
 
+def _gap_file(out_dir, name):
+    os.makedirs(out_dir, exist_ok=True)
+    fp = os.path.join(out_dir, name)
+    return fp, _load_seen(fp)
+
+
+def run_douban(a):
+    out_dir = a.out or GAP_OUT
+    assert_not_protected(out_dir)
+    ids = [x.strip() for x in (a.movie_ids or "").split(",") if x.strip()]
+    if not ids:
+        ids = movie_ids_from_top250(a.pages)
+    print("豆瓣短评: 每片 %d 页, 影片数 %d (top250 pages=%d), 目标 %d 条 -> %s"
+          % (a.pages_per_movie, len(ids), a.pages, a.limit, out_dir))
+    fp, seen = _gap_file(out_dir, "douban_short.jsonl")
+    with open(fp, "a", encoding="utf-8") as f:
+        added, st = collect_douban(a.limit, ids, seen, f, pages_per_movie=a.pages_per_movie)
+    print("  +%d 条 (请求 %d, 返回 %d 条)" % (added, st["requests"], st["returned"]))
+    return {"source": "douban", "added": added, "out": fp, "movies": len(ids),
+            "ids_used": ids[:50], **st}
+
+
+def run_notice(a):
+    out_dir = a.out or GAP_OUT
+    assert_not_protected(out_dir)
+    print("正式通知: 每站上限 %d 条, %d 站 -> %s" % (a.limit, len(NOTICE_SITES), out_dir))
+    fp, seen = _gap_file(out_dir, "notice_formal.jsonl")
+    with open(fp, "a", encoding="utf-8") as f:
+        added, st = collect_notice(a.limit, seen, f)
+    print("  +%d 条" % added)
+    for s in st["sites"]:
+        print("   %-9s list=%s links=%s tried=%s added=%s"
+              % (s.get("site"), s.get("list_status"), s.get("notice_links"),
+                 s.get("tried"), s.get("added")))
+    return {"source": "notice", "added": added, "out": fp, **st}
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--limit", type=int, default=30, help="每个节点最多新增条数")
-    ap.add_argument("--source", choices=["api", "html"], default="html")
+    ap = argparse.ArgumentParser(description="中文真人多文体语料采集（v2ex / 豆瓣短评 / 正式通知）")
+    ap.add_argument("--limit", type=int, default=30,
+                    help="每节点(v2ex) / 每站(notice) / 总量(douban) 最多新增条数")
+    ap.add_argument("--source", choices=["api", "html", "douban", "notice"], default="html")
+    ap.add_argument("--out", default=None,
+                    help="暂存目录（douban/notice 默认 %s；不得指向 genre_human_zh/genre_v9_zh）" % GAP_OUT)
+    ap.add_argument("--pages", type=int, default=1, help="douban: 豆瓣 Top250 列表页数（每页 50 个影片 id）")
+    ap.add_argument("--pages-per-movie", type=int, default=1, help="douban: 每部影片翻几页（每页 20 条热评）")
+    ap.add_argument("--movie-ids", default="", help="douban: 逗号分隔影片 id（留空则从 Top250 取）")
+    ap.add_argument("--json", action="store_true", help="douban/notice: 把本次统计打印成一行 JSON（供回检报告用）")
     ap.add_argument("nodes", nargs="*", default=None)
     a = ap.parse_args()
+
+    if a.source in ("douban", "notice"):
+        res = run_douban(a) if a.source == "douban" else run_notice(a)
+        if a.json:
+            print("STATS " + json.dumps(res, ensure_ascii=False))
+        return
+
     nodes = a.nodes or list(NODE2GENRE)
     bad = [n for n in nodes if n not in NODE2GENRE]
     if bad:
