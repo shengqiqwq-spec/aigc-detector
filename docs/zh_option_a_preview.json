@@ -1,0 +1,365 @@
+{
+  "generated_from": "scripts/zh_option_a_preview.py",
+  "generated_at": "2026-12-19 18:08",
+  "read_only": true,
+  "data": {
+    "genre_v9_zh": "D:/ai_train/data/genre_v9_zh",
+    "staging": "D:/ai_train/data/zh_gap_candidates",
+    "ckpt": "ckpt/genre_zh_3class/genre.npz"
+  },
+  "purpose": "§1.11 E 的中文架构 A/B/C 还等主人拍板；§1.34 暂存的两批数据（豆瓣 150 / 通知 163）已满但未并入。本报告拿冻结的 3 类域路由器给它们打分、并试训一个「口语/书面」二分类头（分组 OOF），量出两批数据到底能买到什么。只读：不改 genre_v9_zh、不改暂存、不落盘 ckpt、不改规则与任何发布数字。",
+  "frozen_control": {
+    "ckpt": "ckpt/genre_zh_3class/genre.npz",
+    "report_accuracy": 0.9157,
+    "report_macro_f1": 0.9157,
+    "recomputed_accuracy": 0.9157,
+    "recomputed_macro_f1": 0.9157,
+    "n_test_3class": 261,
+    "reproduced": true,
+    "note": "复现 report.json 才说明打分口径没漂；不达标时下面数字不可比"
+  },
+  "A_domain_router_scores_on_staged": {
+    "notice": {
+      "n": 163,
+      "label": "formal",
+      "pred_dist": {
+        "descriptive": {
+          "n": 6,
+          "share": 0.0368
+        },
+        "formal": {
+          "n": 146,
+          "share": 0.8957
+        },
+        "instructional": {
+          "n": 11,
+          "share": 0.0675
+        }
+      },
+      "median_confidence": 0.7827,
+      "share_conf_ge_045": 0.8957,
+      "median_prob_of_label": 0.7793,
+      "source_file": "notice_formal.jsonl",
+      "len": {
+        "min": 402,
+        "median": 1588,
+        "max": 7535
+      },
+      "per_site": {
+        "chinatax": {
+          "n": 4,
+          "pred_dist": {
+            "formal": 4
+          }
+        },
+        "jwc_jnu": {
+          "n": 93,
+          "pred_dist": {
+            "instructional": 10,
+            "descriptive": 5,
+            "formal": 78
+          }
+        },
+        "moe": {
+          "n": 66,
+          "pred_dist": {
+            "descriptive": 1,
+            "formal": 64,
+            "instructional": 1
+          }
+        }
+      },
+      "non_label_examples": [
+        {
+          "site": "jwc_jnu",
+          "len": 423,
+          "pred": "instructional",
+          "conf": 0.4218,
+          "snippet": "为确保本科学生学位数据正常报送，并印制正确的在学证明和英文成绩单，特通知在校本科生在“新教务系统”中核对及填写英文名，内"
+        },
+        {
+          "site": "jwc_jnu",
+          "len": 617,
+          "pred": "descriptive",
+          "conf": 0.4962,
+          "snippet": "由广东省教育厅主办，广东省本科高校大学英语课程教学指导委员会、广东省本科高校外语类专业教学指导委员会以及外语教学与研究出"
+        },
+        {
+          "site": "moe",
+          "len": 771,
+          "pred": "descriptive",
+          "conf": 0.4879,
+          "snippet": "2025年，全国教育经费总投入为71888.34亿元，比上年增长4.34%。其中，国家财政性教育经费（主要包括一般公共预"
+        }
+      ]
+    },
+    "douban": {
+      "n": 150,
+      "label": "colloquial",
+      "pred_dist": {
+        "descriptive": {
+          "n": 150,
+          "share": 1.0
+        },
+        "formal": {
+          "n": 0,
+          "share": 0.0
+        },
+        "instructional": {
+          "n": 0,
+          "share": 0.0
+        }
+      },
+      "median_confidence": 0.8556,
+      "share_conf_ge_045": 1.0,
+      "median_prob_of_label": null,
+      "source_file": "douban_short.jsonl",
+      "len": {
+        "min": 8,
+        "median": 29,
+        "max": 196
+      },
+      "n_groups": 19,
+      "per_movie_top": {
+        "douban:1292052": 8,
+        "douban:1291546": 8,
+        "douban:1292722": 8,
+        "douban:1292720": 8,
+        "douban:1291561": 8,
+        "douban:1889243": 8,
+        "douban:1292063": 8,
+        "douban:1295644": 8,
+        "douban:3541415": 8,
+        "douban:1292064": 8,
+        "douban:1295124": 8,
+        "douban:3011091": 8,
+        "douban:1292001": 8,
+        "douban:25662329": 8,
+        "douban:3793023": 8,
+        "douban:2131459": 8,
+        "douban:1291549": 8,
+        "douban:1296141": 8,
+        "douban:1307914": 6
+      }
+    }
+  },
+  "B_colloquial_axis_head": {
+    "task": "口语（豆瓣短评 150）vs 书面（v2ex 真人 formal/instructional/descriptive 553）",
+    "pos_n": 150,
+    "pos_groups": 19,
+    "neg_n": 553,
+    "neg_groups": 11,
+    "neg_group_detail": {
+      "v2ex:android": 46,
+      "v2ex:create": 48,
+      "v2ex:games": 42,
+      "v2ex:jobs": 151,
+      "v2ex:linux": 40,
+      "v2ex:movie": 63,
+      "v2ex:music": 29,
+      "v2ex:nas": 25,
+      "v2ex:python": 25,
+      "v2ex:travel": 42,
+      "v2ex:tv": 42
+    },
+    "features": {
+      "analyzer": "char",
+      "ngram": [
+        2,
+        5
+      ],
+      "max_features": 120000,
+      "min_df": 2,
+      "C": 10,
+      "class_weight": "balanced"
+    },
+    "grouping": "整组进同一折：正类=影片 id（19 组），负类=v2ex 节点（11 组），5 折",
+    "runs": [
+      {
+        "seed": 0,
+        "fold_sizes": [
+          151,
+          140,
+          137,
+          136,
+          139
+        ],
+        "oof_auc": 0.9921,
+        "at_0_5": {
+          "recall": 0.8667,
+          "fpr": 0.0108,
+          "precision": 0.9559,
+          "f1": 0.9091,
+          "tp": 130,
+          "fp": 6,
+          "fn": 20
+        },
+        "length_only_auc": 0.9986
+      },
+      {
+        "seed": 1,
+        "fold_sizes": [
+          151,
+          140,
+          137,
+          136,
+          139
+        ],
+        "oof_auc": 0.9913,
+        "at_0_5": {
+          "recall": 0.8533,
+          "fpr": 0.0181,
+          "precision": 0.9275,
+          "f1": 0.8889,
+          "tp": 128,
+          "fp": 10,
+          "fn": 22
+        },
+        "length_only_auc": 0.9986
+      },
+      {
+        "seed": 2,
+        "fold_sizes": [
+          151,
+          140,
+          137,
+          136,
+          139
+        ],
+        "oof_auc": 0.9913,
+        "at_0_5": {
+          "recall": 0.8667,
+          "fpr": 0.0163,
+          "precision": 0.9353,
+          "f1": 0.8997,
+          "tp": 130,
+          "fp": 9,
+          "fn": 20
+        },
+        "length_only_auc": 0.9986
+      }
+    ],
+    "mean_oof_auc": 0.9916,
+    "median_oof_auc": 0.9913,
+    "best_thr_on_oof_seed0": {
+      "thr": 0.48,
+      "recall": 0.8867,
+      "fpr": 0.0127,
+      "precision": 0.95,
+      "f1": 0.9172,
+      "tp": 133,
+      "fp": 7,
+      "fn": 17
+    },
+    "length_only_auc_seed0": 0.9986,
+    "length_matched_eval": {
+      "neg_max_len": 250,
+      "n_pos": 150,
+      "n_neg": 127,
+      "model_auc": 0.976,
+      "length_only_auc": 0.9938,
+      "neg_median_len": 192
+    },
+    "length_rule_best": {
+      "cutoff_len": 143,
+      "recall": 0.98,
+      "fpr": 0.0,
+      "precision": 1.0,
+      "f1": 0.9899,
+      "tp": 147,
+      "fp": 0,
+      "fn": 3
+    },
+    "len_matched_trained_head": {
+      "fit_on": "pos 150 + 负类仅 ≤250 字（127 条）",
+      "same_grouped_folds_seed0": true,
+      "oof_auc": 0.987,
+      "length_only_auc_same_subset": 0.9938,
+      "note": "只在短负类上试训的头，若 AUC 仍不高于长度基线 → 连「看过短书面文」也学不到超出长度的内容信号"
+    },
+    "overlap_band_150_250": {
+      "n_pos": 3,
+      "n_neg": 127,
+      "note": "长度完全重叠的窄带（正类 150–196 字 / 负类 150–250 字）；样本少，只看方向",
+      "model_auc_seed0": null,
+      "length_only_auc": null
+    },
+    "len_stats": {
+      "pos_min": 8,
+      "pos_median": 29,
+      "pos_max": 196,
+      "neg_min": 150,
+      "neg_median": 452,
+      "neg_max": 3886,
+      "neg_share_le_250": 0.2297
+    }
+  },
+  "readout": {
+    "notice_as_formal": {
+      "n": 163,
+      "pred_formal_share": 0.8957,
+      "median_confidence": 0.7827,
+      "share_conf_ge_045": 0.8957,
+      "median_prob_of_formal": 0.7793,
+      "per_site": {
+        "chinatax": {
+          "n": 4,
+          "pred_dist": {
+            "formal": 4
+          }
+        },
+        "jwc_jnu": {
+          "n": 93,
+          "pred_dist": {
+            "instructional": 10,
+            "descriptive": 5,
+            "formal": 78
+          }
+        },
+        "moe": {
+          "n": 66,
+          "pred_dist": {
+            "descriptive": 1,
+            "formal": 64,
+            "instructional": 1
+          }
+        }
+      }
+    },
+    "douban_as_descriptive": {
+      "n": 150,
+      "pred_descriptive_share": 1.0,
+      "pred_instructional_share": 0.0,
+      "desc_plus_instr_share": 1.0,
+      "pred_formal_share": 0.0,
+      "median_confidence": 0.8556,
+      "share_conf_ge_045": 1.0
+    },
+    "colloquial_head": {
+      "mean_oof_auc": 0.9916,
+      "length_only_auc": 0.9986,
+      "length_matched_model_auc": 0.976,
+      "length_matched_length_only_auc": 0.9938,
+      "len_matched_trained_auc": 0.987,
+      "length_rule_best_f1": 0.9899,
+      "length_rule_cutoff": 143,
+      "head_beats_length_baseline": false
+    },
+    "what_this_buys_for_the_decision": [
+      "「通知 = formal 第二来源」这一条：看 notice_as_formal —— 域路由器把多少比例的通知判成 formal、置信度多高。比例高=新来源与 v9 的 formal 语域一致，并入能撑「留出来源」；比例低=公文通知与 v2ex:jobs 不是同一语域，并入前要按站点分组重标/重算。",
+      "「口语是属性不是类别」（选项 A/B 的前提）：看 douban_as_descriptive —— 150 条豆瓣短评被域路由器分到 descriptive/instructional 的比例。若与 §1.11 C 的 24 条旧证据一致，则确认「口语」只能另起一个二分类头，不能塞进同一个 softmax 当第 4 类。",
+      "「二分类头能不能训出来」（选项 A 的缺件）：看 colloquial_head —— 分组 OOF AUC 与**只用长度**的基线 AUC 必须一起读。模型 AUC 明显高于长度基线才算学到内容信号；若两者接近，说明这个头主要在学「短=口语」，不得当能力宣称。"
+    ]
+  },
+  "does_not_change": "不改 §1.11 E 的 A/B/C 决策状态、不改 §7 门禁、不改 claim_gate、不动 genre_v9_zh 与暂存、不落盘 ckpt、不接入 detect()；本报告只是把「数据会买到什么」量出来",
+  "caveats": [
+    "暂存两批**未并入** genre_v9_zh：并入会作废其 1551 行冻结切分（§1.34），本报告不替主人做这个决定",
+    "3 类域路由器（ckpt/genre_zh_3class）本身是**未过门禁的实验产物**（§1.10：文类外输入无法拒识 → 不接 detect），这里只是拿它当「题材/域判读器」，不代表它可发布",
+    "豆瓣 150 中位 30 字、负类（v2ex 人写书面）中位 452 字 → 长度本身就是强特征；length_matched_eval 只是把负类截到 ≤250 字，**不等于完全配平**，读数只能当方向性证据",
+    "正类只有 19 个影片组、负类只有 11 个 v2ex 节点组 → 分组 OOF 的组数很少，AUC 的波动会比一般 5 折大",
+    "length_rule_best 的截断是**在同一批 703 行上挑的**（in-sample 上限，不是 OOF）——它的用途只是「一眼看出长度这个捷径有多强」，不能当模型成绩",
+    "正类（豆瓣）的采集判据本来就限 8–200 字 → 「口语=短」是这个数据集的构造属性，不是发现的规律；所以 §1.11 A 若要做二分类头，**正样本必须补入长口语**才可能证明学的是语域而不是长度",
+    "本报告没有训任何新模型、没有用通知的正式数据做任何训练；B 只用了豆瓣作正类"
+  ],
+  "elapsed_s": 78.1
+}
