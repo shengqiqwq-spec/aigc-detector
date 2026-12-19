@@ -30,8 +30,8 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | 脚本 | 作用 | 产出 / 说明 |
 |---|---|---|
 | `collect_human_genres.py` | 采 StackExchange 真人多文体回答（英文） | `data/genre_human/`（1971 条） |
-| `collect_human_genres_zh.py` | 采中文真人（v2ex 帖子 + 回检#26 加的 `--source douban` 豆瓣短评 / `--source notice` 3 站正式通知） | v2ex → `data/genre_human_zh/`（765 条；第 1 页走 API、深页解析 `/t/<id>`，4xx 不重试）；**douban/notice → 暂存 `data/zh_gap_candidates/`（默认 --out；`assert_not_protected` 拒写 genre_v9_zh 等冻结目录）**，gkey 分别是 `douban:<movie_id>` / `<site>:<doc_id>` |
-| `zh_gap_collector_report.py` | 回检#26：读暂存目录计数 → 冒烟回执（只读，只写自己 JSON） | `docs/zh_gap_collector.json`（冒烟 12+6 条、缺口 12/150 与 6/150、4 个已修缺陷、`staged_only=true` 未并入；27 条守卫 `tests/test_zh_gap_collector.py`） |
+| `collect_human_genres_zh.py` | 采中文真人（v2ex 帖子 + 回检#26 加的 `--source douban` 豆瓣短评 / `--source notice` 3 站正式通知） | v2ex → `data/genre_human_zh/`（765 条；第 1 页走 API、深页解析 `/t/<id>`，4xx 不重试）；**douban/notice → 暂存 `data/zh_gap_candidates/`（默认 --out；`assert_not_protected` 拒写 genre_v9_zh 等冻结目录）**，gkey 分别是 `douban:<movie_id>` / `<site>:<doc_id>`；回检#28：`--pages` 对 notice 也生效（jwc 114 页/moe 12 页栏目分页）+ 新 `--per-movie-cap`（豆瓣分组摊开）+ `abs_url` 改 urljoin |
+| `zh_gap_collector_report.py` | 回检#26 建 / #28 改：读暂存目录计数 → 补齐回执（只读，只写自己 JSON） | `docs/zh_gap_collector.json`（`runs` 7 轮账目、缺口 **150/150 与 163/150 已填满**（filled=true, remaining=0）、7 个已修缺陷、`staged_only=true` 未并入；32 条守卫 `tests/test_zh_gap_collector.py`） |
 | `balance_genre_dataset.py` | 按类配平人类/AI，解"文体猜 AI"混淆 | `data/genre_bal/{zh,en}/` |
 | `build_genre_v7.py` | 旧切分（**有泄漏**，留作反面教材） | `data/genre_v7/` |
 | `build_genre_v8_split.py` | 修泄漏：内容寻址分组键、按 `(top,is_ai,norm)` 去重 | `data/genre_v8/`（英文，0 泄漏） |

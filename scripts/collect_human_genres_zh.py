@@ -48,6 +48,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 OUT = r"D:\ai_train\data\genre_human_zh"
@@ -221,12 +222,15 @@ def _douban_write(f, seen, mid, comment):
     return 1
 
 
-def collect_douban(limit, movie_ids, seen, f, pages_per_movie=1):
-    """豆瓣短评 → colloquial 暂存。返回 (added, stats)。"""
+def collect_douban(limit, movie_ids, seen, f, pages_per_movie=1, per_movie_cap=0):
+    """豆瓣短评 → colloquial 暂存。返回 (added, stats)。
+    per_movie_cap>0 时单部影片本轮最多收 N 条（回检#28：分组键=影片 id，
+    不封顶时 limit 140 会挤在 9 部片上 → 分组太少，后续留出评估没法按组切）。"""
     added, reqs, returned, stats = 0, 0, 0, []
     for mid in movie_ids:
         if added >= limit:
             break
+        got_movie = 0
         for page in range(pages_per_movie):
             st, body = http_get(DOUBAN_INTERESTS % (mid, page * 20), headers=DOUBAN_HEADERS)
             reqs += 1
@@ -242,27 +246,54 @@ def collect_douban(limit, movie_ids, seen, f, pages_per_movie=1):
             for it in items:
                 if added >= limit:      # 页内也要停在 limit 上（smoke 实测超发 18/12）
                     break
+                if per_movie_cap and got_movie >= per_movie_cap:
+                    break
                 n = _douban_write(f, seen, mid, it.get("comment", ""))
                 got += n
+                got_movie += n
                 added += n
             stats.append({"movie": mid, "page": page, "status": st,
                           "returned": len(items), "pass": got})
             time.sleep(DOUBAN_SLEEP)
             if added >= limit or not items:
                 break
+            if per_movie_cap and got_movie >= per_movie_cap:
+                break
     return added, {"requests": reqs, "returned": returned, "per_request": stats}
 
 
 # ---------------------------------------------------------------- 正式通知
 def abs_url(base, href):
+    """按 RFC 3986 解析相对链接（回检#28 修：旧实现把根绝对路径 `href="/2026/..."`
+    拼成 `<base>/2026/...`，只在 base 是站点首页时碰巧正确 —— 一旦 base 是栏目列表页
+    `jwc.jnu.edu.cn/6765/list.htm`，所有链接都变成 `.../list.htm/2026/...` 404）。"""
     href = (href or "").strip()
-    if href.startswith("http"):
-        return href
-    if href.startswith("//"):
-        return "http:" + href
-    if href.startswith("/"):
-        return base.rstrip("/") + href
-    return base.rstrip("/") + "/" + href.lstrip("./")
+    if not href:
+        return ""
+    return urllib.parse.urljoin(base, href)
+
+
+# 栏目列表页（回检#28：pages=1 仍只用站点首页，保持旧行为；pages≥2 才追加栏目页）
+#   jwc_jnu : 通知公告栏目 114 页（每页 12 条，实测 200）
+#   moe     : 信息公开-政策文件栏目 index_1..24（每页约 6 条）
+NOTICE_COLUMN_PAGES = {
+    "jwc_jnu": lambda n: ["https://jwc.jnu.edu.cn/6765/list.htm"]
+                          + ["https://jwc.jnu.edu.cn/6765/list%d.htm" % i for i in range(2, n + 1)],
+    "moe": lambda n: ["http://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/index_%d.html" % i
+                      for i in range(1, n + 1)],
+}
+
+
+def notice_list_pages(key, home, pages):
+    """该站这一轮要抓的列表页：首页 + (pages-1) 页栏目分页。"""
+    urls = [home]
+    if pages is None or pages < 2:
+        return urls
+    fn = NOTICE_COLUMN_PAGES.get(key)
+    if not fn:
+        return urls
+    extra = fn(pages - 1)
+    return urls + [u for u in extra if u != home]
 
 
 def notice_doc_id(url):
@@ -321,17 +352,26 @@ def _notice_write(f, seen, site, doc_id, title, text):
     return 1
 
 
-def collect_notice(limit_per_site, seen, f, sites=None):
-    """3 站通知稿 → formal 暂存。返回 (added, stats)。"""
+def collect_notice(limit_per_site, seen, f, sites=None, pages=1):
+    """3 站通知稿 → formal 暂存。返回 (added, stats)。
+    pages≥2 时追加栏目分页（回检#28 实测：只抓首页 → 3 站 33 个链接试完仅 +4 条）。"""
     added, stats = 0, []
     for key, name, url in (sites or NOTICE_SITES):
-        got_site, tried = 0, 0
-        try:
-            st, body = http_get(url, headers=_headers())
-        except Exception as e:  # noqa: BLE001
-            stats.append({"site": key, "list_status": None, "error": "%s" % str(e)[:80]})
-            continue
-        cands = notice_links(body, url) if st == 200 else []
+        got_site, tried, list_ok, url_seen = 0, 0, 0, set()
+        cands = []
+        for lu in notice_list_pages(key, url, pages):
+            try:
+                st, body = http_get(lu, headers=_headers())
+            except Exception:  # noqa: BLE001 - 单页失败不影响整站
+                continue
+            if st != 200 or not body:
+                continue
+            list_ok += 1
+            for u, title in notice_links(body, lu):
+                if u in url_seen:
+                    continue
+                url_seen.add(u)
+                cands.append((u, title))
         for u, title in cands:
             if got_site >= limit_per_site:
                 break
@@ -346,8 +386,9 @@ def collect_notice(limit_per_site, seen, f, sites=None):
             got_site += _notice_write(f, seen, key, notice_doc_id(u), title, txt)
             time.sleep(NOTICE_SLEEP)
         added += got_site
-        stats.append({"site": key, "name": name, "list_status": st,
-                      "notice_links": len(cands), "tried": tried, "added": got_site})
+        stats.append({"site": key, "name": name, "list_status": 200 if list_ok else None,
+                      "list_pages": list_ok, "notice_links": len(cands),
+                      "tried": tried, "added": got_site})
     return added, {"sites": stats}
 
 
@@ -540,11 +581,13 @@ def run_douban(a):
     ids = [x.strip() for x in (a.movie_ids or "").split(",") if x.strip()]
     if not ids:
         ids = movie_ids_from_top250(a.pages)
-    print("豆瓣短评: 每片 %d 页, 影片数 %d (top250 pages=%d), 目标 %d 条 -> %s"
-          % (a.pages_per_movie, len(ids), a.pages, a.limit, out_dir))
+    print("豆瓣短评: 每片 %d 页, 影片数 %d (top250 pages=%d), 目标 %d 条 (单片上限 %s) -> %s"
+          % (a.pages_per_movie, len(ids), a.pages, a.limit, a.per_movie_cap or "∞", out_dir))
     fp, seen = _gap_file(out_dir, "douban_short.jsonl")
     with open(fp, "a", encoding="utf-8") as f:
-        added, st = collect_douban(a.limit, ids, seen, f, pages_per_movie=a.pages_per_movie)
+        added, st = collect_douban(a.limit, ids, seen, f,
+                                   pages_per_movie=a.pages_per_movie,
+                                   per_movie_cap=a.per_movie_cap)
     print("  +%d 条 (请求 %d, 返回 %d 条)" % (added, st["requests"], st["returned"]))
     return {"source": "douban", "added": added, "out": fp, "movies": len(ids),
             "ids_used": ids[:50], **st}
@@ -553,15 +596,16 @@ def run_douban(a):
 def run_notice(a):
     out_dir = a.out or GAP_OUT
     assert_not_protected(out_dir)
-    print("正式通知: 每站上限 %d 条, %d 站 -> %s" % (a.limit, len(NOTICE_SITES), out_dir))
+    print("正式通知: 每站上限 %d 条, %d 站, 每站列表页 %d -> %s"
+          % (a.limit, len(NOTICE_SITES), a.pages, out_dir))
     fp, seen = _gap_file(out_dir, "notice_formal.jsonl")
     with open(fp, "a", encoding="utf-8") as f:
-        added, st = collect_notice(a.limit, seen, f)
+        added, st = collect_notice(a.limit, seen, f, pages=a.pages)
     print("  +%d 条" % added)
     for s in st["sites"]:
-        print("   %-9s list=%s links=%s tried=%s added=%s"
-              % (s.get("site"), s.get("list_status"), s.get("notice_links"),
-                 s.get("tried"), s.get("added")))
+        print("   %-9s list=%s pages=%s links=%s tried=%s added=%s"
+              % (s.get("site"), s.get("list_status"), s.get("list_pages"),
+                 s.get("notice_links"), s.get("tried"), s.get("added")))
     return {"source": "notice", "added": added, "out": fp, **st}
 
 
@@ -572,9 +616,12 @@ def main():
     ap.add_argument("--source", choices=["api", "html", "douban", "notice"], default="html")
     ap.add_argument("--out", default=None,
                     help="暂存目录（douban/notice 默认 %s；不得指向 genre_human_zh/genre_v9_zh）" % GAP_OUT)
-    ap.add_argument("--pages", type=int, default=1, help="douban: 豆瓣 Top250 列表页数（每页 50 个影片 id）")
+    ap.add_argument("--pages", type=int, default=1,
+                    help="douban: 豆瓣 Top250 列表页数（每页 50 个影片 id）; notice: 每站列表页数（≥2 时追加栏目分页）")
     ap.add_argument("--pages-per-movie", type=int, default=1, help="douban: 每部影片翻几页（每页 20 条热评）")
     ap.add_argument("--movie-ids", default="", help="douban: 逗号分隔影片 id（留空则从 Top250 取）")
+    ap.add_argument("--per-movie-cap", type=int, default=0,
+                    help="douban: 单部影片本轮最多收几条（0=不封顶；分组键=影片 id，封顶才能摊到更多组）")
     ap.add_argument("--json", action="store_true", help="douban/notice: 把本次统计打印成一行 JSON（供回检报告用）")
     ap.add_argument("nodes", nargs="*", default=None)
     a = ap.parse_args()

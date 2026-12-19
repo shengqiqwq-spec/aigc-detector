@@ -41,7 +41,7 @@ class TestCollectorContract:
     def test_cli_offers_both_new_sources(self):
         src = open(os.path.join(SCRIPTS, "collect_human_genres_zh.py"), encoding="utf-8").read()
         assert '"douban"' in src and '"notice"' in src
-        for flag in ("--out", "--pages-per-movie", "--movie-ids"):
+        for flag in ("--out", "--pages-per-movie", "--movie-ids", "--pages", "--per-movie-cap"):
             assert flag in src, f"缺参数 {flag}"
 
     def test_default_out_is_staging_not_frozen(self):
@@ -140,12 +140,51 @@ class TestNoticeFilters:
         assert col.FALLBACK_BELOW < len(t2) < col.NOTICE_MIN_LEN
 
 
+class TestPaginationAndCaps:
+    """回检#28 的三个新行为（离线，不联网）。"""
+
+    def test_abs_url_root_absolute_on_deep_base(self):
+        base = "https://jwc.jnu.edu.cn/6765/list.htm"
+        assert col.abs_url(base, "/2026/1209/c6765a868734/page.htm") == \
+            "https://jwc.jnu.edu.cn/2026/1209/c6765a868734/page.htm"
+        assert col.abs_url(base, "https://x.cn/a.html") == "https://x.cn/a.html"
+        # 旧实现在这里会拼成 list.htm/2026/... → 404
+        assert "list.htm/" not in col.abs_url(base, "/2026/1209/c6765a868734/page.htm")
+
+    def test_notice_list_pages_expand_only_when_pages_gt_1(self):
+        home = "https://jwc.jnu.edu.cn/"
+        assert col.notice_list_pages("jwc_jnu", home, 1) == [home]
+        p = col.notice_list_pages("jwc_jnu", home, 5)
+        assert len(p) == 5 and p[0] == home and any(u.endswith("list2.htm") for u in p)
+        m = col.notice_list_pages("moe", "http://www.moe.gov.cn/", 4)
+        assert len(m) == 4 and any("index_1.html" in u for u in m)
+        assert col.notice_list_pages("chinatax", "http://www.chinatax.gov.cn/", 4) == \
+            ["http://www.chinatax.gov.cn/"]
+
+    def test_douban_per_movie_cap_enforced(self, tmp_path, monkeypatch):
+        def fake_get(url, headers=None, timeout=20, tries=2):
+            mid = url.split("/movie/")[1].split("/")[0]
+            items = [{"comment": "第%s部影片的第%d条中文短评内容凑字数" % (mid, i)} for i in range(12)]
+            return 200, json.dumps({"interests": items})
+
+        monkeypatch.setattr(col, "http_get", fake_get)
+        monkeypatch.setattr(col.time, "sleep", lambda *_: None)
+        fp = tmp_path / "d.jsonl"
+        seen = set()
+        with open(fp, "a", encoding="utf-8") as f:
+            added, st = col.collect_douban(20, ["1", "2", "3"], seen, f, per_movie_cap=4)
+        rows = [json.loads(l) for l in open(fp, encoding="utf-8") if l.strip()]
+        assert added == len(rows) == 12, "3 部片 × 上限 4 = 12（limit 20 不该被单片吃满）"
+        assert len({r["gkey"] for r in rows}) == 3
+        assert max(__import__("collections").Counter(r["gkey"] for r in rows).values()) == 4
+        assert st["requests"] == 3
+
+
 @pytest.fixture(scope="module")
 def rep():
     if not os.path.exists(SUP):
         pytest.skip("zh_gap_collector.json 未生成")
     return json.load(open(SUP, encoding="utf-8"))
-
 
 @pytest.mark.skipif(not os.path.exists(SUP), reason="zh_gap_collector.json 未生成")
 class TestReport:
@@ -154,21 +193,31 @@ class TestReport:
         assert rep["merged_into_training"] is False
         assert rep["v9_frozen_split_touched"] is False
 
-    def test_staged_counts_match_smoke(self, rep):
+    def test_staged_counts_match_runs(self, rep):
         f = {x["file"]: x for x in rep["staged"]["files"]}
-        assert f["douban_short.jsonl"]["n"] == rep["smoke_runs"]["douban"]["added"] == 12
-        assert f["notice_formal.jsonl"]["n"] == rep["smoke_runs"]["notice"]["added"] == 6
-        assert rep["smoke_runs"]["douban"]["rows_on_disk_match"] is True
-        assert rep["smoke_runs"]["notice"]["rows_on_disk_match"] is True
+        runs = rep["runs"]
+        d_runs = [r for r in runs if r["source"] == "douban"]
+        d_final = [r for r in d_runs if not r.get("superseded")][-1]
+        assert f["douban_short.jsonl"]["n"] == d_final["added"] == 150
+        assert sum(r["added"] for r in runs if r["source"] == "notice") == \
+            f["notice_formal.jsonl"]["n"] == 163
+        acc = rep["run_accounting"]
+        assert acc["notice_sums_match_disk"] is True
+        assert acc["douban_final_match_disk"] is True
 
     def test_pass_rate_and_gap_arithmetic(self, rep):
-        d = rep["smoke_runs"]["douban"]
-        assert abs(d["pass_rate"] - d["added"] / d["returned"]) < 1e-6
+        runs = rep["runs"]
+        n_runs = [r for r in runs if r["source"] == "notice"]
+        tried = sum(r["tried"] for r in n_runs)
+        added = sum(r["added"] for r in n_runs)
+        assert rep["run_accounting"]["notice_tried_total"] == tried
+        assert rep["run_accounting"]["notice_pass_rate_pooled"] == round(added / tried, 4)
         for key in ("colloquial_short_social_comments", "formal_second_source"):
             g = rep["gaps"][key]
             assert g["need"] == 150
-            assert g["remaining"] == g["need"] - g["staged"]
-            assert g["staged"] < g["need"], "冒烟不得写成缺口已填满"
+            assert g["remaining"] == max(0, g["need"] - g["staged"])
+            assert g["staged"] >= g["need"] and g["filled"] is True
+            assert g["remaining"] == 0
 
     def test_contract_matches_module(self, rep):
         c = rep["collector_contract"]
@@ -177,16 +226,35 @@ class TestReport:
         assert c["notice"]["len_range"] == [col.NOTICE_MIN_LEN, col.NOTICE_MAX_LEN]
         assert c["douban"]["len_range"] == [col.COMMENT_MIN_LEN, col.COMMENT_MAX_LEN]
         assert c["douban"]["requires_referer"] == "https://movie.douban.com/"
+        assert c["notice"]["column_pages"] == sorted(col.NOTICE_COLUMN_PAGES.keys())
 
     def test_defects_recorded(self, rep):
-        ids = {d["id"] for d in rep["defects_found_in_smoke"]}
+        ids = {d["id"] for d in rep["defects_found"]}
         assert {"limit_overshoot", "english_comment", "column_page", "footer_and_nav"} <= ids
+        assert {"deep_list_url", "notice_no_pagination", "douban_group_concentration"} <= ids
 
     def test_how_to_finish_mentions_need_for_decision(self, rep):
-        note = rep["how_to_finish"]["note"]
-        assert "拍板" in note and "重切" in note
-        assert "--source douban" in rep["how_to_finish"]["douban_150"]
-        assert "--source notice" in rep["how_to_finish"]["notice_150"]
+        h = rep["how_to_finish"]
+        assert "拍板" in h["note"] and "重切" in h["note"]
+        assert "--source douban" in h["douban_150"]
+        assert "--source notice" in h["notice_150"]
+        assert "已跑完" in h["douban_150"]
+        assert rep["merged_into_training"] is False
+
+    def test_douban_groups_are_not_concentrated(self, rep):
+        """§1.31 要求 ≥11 部不同影片；D3 加 --per-movie-cap 后必须达标。"""
+        f = rep["staged"]["files"][0]
+        assert f["distinct_gkeys"] >= 11
+        assert f["max_per_gkey"] <= 8
+        assert rep["gaps"]["colloquial_short_social_comments"]["group_keys_now"] == f["distinct_gkeys"]
+        assert f["norm_dupes"] == 0
+
+    def test_notice_spans_three_sites(self, rep):
+        f = rep["staged"]["files"][1]
+        assert set(f["by_site"]) == {"jwc_jnu", "moe", "chinatax"}
+        assert f["distinct_gkeys"] == f["n"], "doc_id 应彼此不同"
+        assert f["norm_dupes"] == 0
+
 
     def test_report_script_is_read_only(self):
         src = open(os.path.join(SCRIPTS, "zh_gap_collector_report.py"), encoding="utf-8").read()
@@ -207,6 +275,7 @@ class TestStagedRowsOnDisk:
             assert r["gkey"].startswith("douban:") and r["gkey"] == "douban:%s" % r["movie_id"]
             assert 8 <= len(r["text"]) <= 200
             assert len(col.CJK_RE.findall(r["text"])) >= 4
+        assert len({r["movie_id"] for r in rows}) >= 11, "分组键=影片 id，必须 ≥11 部片"
 
     def test_notice_rows_conform(self):
         fp = os.path.join(STAGE, "notice_formal.jsonl")
