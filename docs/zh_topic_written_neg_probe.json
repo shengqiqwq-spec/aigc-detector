@@ -1,0 +1,1519 @@
+{
+  "generated_from": "scripts/zh_topic_written_neg_probe.py",
+  "generated_at": "2026-12-20 06:43",
+  "read_only": true,
+  "collected_corpus": false,
+  "data": {
+    "genre_v9_zh": "D:/ai_train/data/genre_v9_zh",
+    "staging": "D:/ai_train/data/zh_gap_candidates"
+  },
+  "purpose": "§1.36 记的新缺口：题材匹配的**长书面负类**（同题材、书面体、长文）。本报告量：① 盘上/网上供给；② 同题材长书面负类进来后，口语/书面头能否在「题材 + 长度」都匹配时仍分开两类。只读，不落盘语料。",
+  "control_vs_1_35": {
+    "expected_from_1_35": {
+      "mean_oof_auc": 0.9916,
+      "length_only_auc": 0.9986,
+      "length_rule_f1": 0.9899,
+      "length_rule_cutoff": 143
+    },
+    "measured_H1": {
+      "mean_oof_auc": 0.9916,
+      "length_only_auc": 0.9986,
+      "length_rule_f1": 0.9899,
+      "length_rule_cutoff": 143
+    }
+  },
+  "control_vs_1_36": {
+    "expected_from_1_36": {
+      "H4_mean_oof_auc": 0.8962,
+      "H4_length_only_auc": 0.073,
+      "long_n": 114,
+      "H4_neg_n": 105
+    },
+    "measured": {
+      "long_n": 113,
+      "H4_mean_oof_auc": 0.8906,
+      "H4_length_only_auc": 0.0743,
+      "H4_neg_n": 105
+    }
+  },
+  "A_supply": {
+    "disk": {
+      "source": "genre_v9_zh 人类行 gkey in (v2ex:movie, v2ex:tv)",
+      "n": 105,
+      "median": 258,
+      "min": 150,
+      "max": 3886,
+      "ge_500": 15,
+      "ge_800": 8,
+      "ge_1000": 8,
+      "enough_for_arm": false,
+      "note": "盘上同题材人类行只有 8 条 ≥800 字（§1.36 的 neg 105 条中位 258）→ 造不出 ≥30 条的「同题材长书面」负类，必须走网上供给"
+    },
+    "douban_long_refetch": {
+      "accepted": 113,
+      "detail_requests": 130,
+      "detail_err": 0,
+      "pass_rate": 0.8692
+    },
+    "gmw": {
+      "source": "光明网 文艺评论/文化/新闻 频道首页 → 文章 <p> 正文",
+      "channels": [
+        {
+          "name": "wenyi",
+          "url": "https://wenyi.gmw.cn/",
+          "status": 200,
+          "new_links": 53
+        },
+        {
+          "name": "culture",
+          "url": "https://culture.gmw.cn/",
+          "status": 200,
+          "new_links": 72
+        },
+        {
+          "name": "news",
+          "url": "https://news.gmw.cn/",
+          "status": 200,
+          "new_links": 85
+        }
+      ],
+      "links": 210,
+      "fetched": 210,
+      "fetch_err": 0,
+      "film_topic_articles": 10,
+      "criteria": {
+        "film_core_min": 3,
+        "len_min": 500,
+        "len_max": 8000,
+        "min_cjk": 200,
+        "group_key": "gmw:film:<doc_id % 10>"
+      },
+      "rejected": {
+        "not_film_topic": 200,
+        "too_short": 1
+      },
+      "accepted": 9,
+      "len": {
+        "n": 9,
+        "min": 741,
+        "median": 2132,
+        "max": 3833
+      },
+      "channels_kept": {
+        "wenyi": 8,
+        "news": 1
+      }
+    },
+    "wiki": {
+      "source": "中文维基百科（与豆瓣长评同片的条目，explaintext 纯文本）",
+      "subjects": 43,
+      "tried": 43,
+      "no_page": 11,
+      "rejected": {
+        "not_film_topic": 6,
+        "too_short": 9
+      },
+      "criteria": {
+        "len_min": 500,
+        "len_max": 20000,
+        "min_cjk": 200,
+        "disambig_skipped": true,
+        "group_key": "wiki:<subject_id>"
+      },
+      "accepted": 17,
+      "len": {
+        "n": 17,
+        "min": 810,
+        "median": 5214,
+        "max": 18182
+      },
+      "matched_films": 17,
+      "matched_film_titles": [
+        "卡桑德拉大桥",
+        "突如其来",
+        "復仇者聯盟：末日崛起",
+        "銀翼殺手2049",
+        "安华：不为人知的故事",
+        "豪門夜宴 (1991年電影)",
+        "悲惨世界",
+        "復仇者聯盟3：無限之戰",
+        "罗小黑战记",
+        "她和他的戀愛花期",
+        "给阿嬷的情书",
+        "珀尔 (2022年电影)",
+        "魔法秘境",
+        "肖申克的救赎",
+        "美麗人生 (意大利電影)",
+        "阿甘正传",
+        "千与千寻"
+      ]
+    }
+  },
+  "B_markers": {
+    "douban_short_150": {
+      "particle_per_100": 0.0,
+      "first_person_per_100": 0.0,
+      "colloq_word_per_100": 0.0,
+      "excl_per_100": 0.0,
+      "mean_sentence_cjk": 19.0,
+      "n": 150,
+      "particle_ge_1_per_100_share": 0.0867,
+      "first_person_ge_2_per_100_share": 0.3
+    },
+    "douban_long": {
+      "particle_per_100": 0.08,
+      "first_person_per_100": 0.7,
+      "colloq_word_per_100": 0.34,
+      "excl_per_100": 0.0,
+      "mean_sentence_cjk": 35.9,
+      "n": 113,
+      "particle_ge_1_per_100_share": 0.0177,
+      "first_person_ge_2_per_100_share": 0.1416
+    },
+    "v2ex_written_553": {
+      "particle_per_100": 0.0,
+      "first_person_per_100": 0.25,
+      "colloq_word_per_100": 0.0,
+      "excl_per_100": 0.0,
+      "mean_sentence_cjk": 41.2,
+      "n": 553,
+      "particle_ge_1_per_100_share": 0.0289,
+      "first_person_ge_2_per_100_share": 0.0633
+    },
+    "gmw_film_criticism": {
+      "particle_per_100": 0.0,
+      "first_person_per_100": 0.0,
+      "colloq_word_per_100": 0.08,
+      "excl_per_100": 0.0,
+      "mean_sentence_cjk": 36.6,
+      "n": 9,
+      "particle_ge_1_per_100_share": 0.0,
+      "first_person_ge_2_per_100_share": 0.0
+    },
+    "wiki_film_entries": {
+      "particle_per_100": 0.02,
+      "first_person_per_100": 0.05,
+      "colloq_word_per_100": 0.08,
+      "excl_per_100": 0.0,
+      "mean_sentence_cjk": 40.0,
+      "n": 17,
+      "particle_ge_1_per_100_share": 0.0,
+      "first_person_ge_2_per_100_share": 0.0
+    }
+  },
+  "C_head_arms": {
+    "H1_short_only": {
+      "arm": "H1_short_only",
+      "pos_n": 150,
+      "pos_groups": 19,
+      "neg_n": 553,
+      "neg_groups": 11,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9921,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8667,
+            "fpr": 0.0108,
+            "precision": 0.9559,
+            "f1": 0.9091,
+            "tp": 130,
+            "fp": 6,
+            "fn": 20
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9913,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8533,
+            "fpr": 0.0181,
+            "precision": 0.9275,
+            "f1": 0.8889,
+            "tp": 128,
+            "fp": 10,
+            "fn": 22
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9913,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8667,
+            "fpr": 0.0163,
+            "precision": 0.9353,
+            "f1": 0.8997,
+            "tp": 130,
+            "fp": 9,
+            "fn": 20
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9916,
+      "length_only_auc_seed0": 0.9986,
+      "head_beats_length_baseline": false,
+      "auc_gap_vs_length": -0.007,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 150,
+        "n_neg": 127,
+        "model_auc": 0.976,
+        "length_only_auc": 0.9938
+      },
+      "length_rule_best": {
+        "cutoff_len": 143,
+        "recall": 0.98,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9899,
+        "tp": 147,
+        "fp": 0,
+        "fn": 3
+      },
+      "len_stats": {
+        "pos_min": 8,
+        "pos_median": 29,
+        "pos_max": 196,
+        "neg_min": 150,
+        "neg_median": 452,
+        "neg_max": 3886
+      }
+    },
+    "H4_long_vs_topic_matched_neg": {
+      "arm": "H4_long_vs_topic_matched_neg",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 105,
+      "neg_groups": 2,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.8903,
+          "length_only_auc": 0.0743,
+          "at_0_5": {
+            "recall": 0.885,
+            "fpr": 0.3524,
+            "precision": 0.7299,
+            "f1": 0.8,
+            "tp": 100,
+            "fp": 37,
+            "fn": 13
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.8925,
+          "length_only_auc": 0.0743,
+          "at_0_5": {
+            "recall": 0.8938,
+            "fpr": 0.3524,
+            "precision": 0.7319,
+            "f1": 0.8048,
+            "tp": 101,
+            "fp": 37,
+            "fn": 12
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.8891,
+          "length_only_auc": 0.0743,
+          "at_0_5": {
+            "recall": 0.885,
+            "fpr": 0.3524,
+            "precision": 0.7299,
+            "f1": 0.8,
+            "tp": 100,
+            "fp": 37,
+            "fn": 13
+          }
+        }
+      ],
+      "mean_oof_auc": 0.8906,
+      "length_only_auc_seed0": 0.0743,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.8163,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 50,
+        "model_auc": 0.9331,
+        "length_only_auc": 0.0011
+      },
+      "length_rule_best": {
+        "cutoff_len": 4830,
+        "recall": 1.0,
+        "fpr": 1.0,
+        "precision": 0.5183,
+        "f1": 0.6828,
+        "tp": 113,
+        "fp": 105,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1283,
+        "pos_max": 4830,
+        "neg_min": 150,
+        "neg_median": 258,
+        "neg_max": 3886
+      }
+    },
+    "H4c_long_vs_topic_neg_cleaned": {
+      "arm": "H4c_long_vs_topic_neg_cleaned",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 105,
+      "neg_groups": 2,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.8843,
+          "length_only_auc": 0.0759,
+          "at_0_5": {
+            "recall": 0.8938,
+            "fpr": 0.4,
+            "precision": 0.7063,
+            "f1": 0.7891,
+            "tp": 101,
+            "fp": 42,
+            "fn": 12
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.8861,
+          "length_only_auc": 0.0759,
+          "at_0_5": {
+            "recall": 0.9115,
+            "fpr": 0.4,
+            "precision": 0.7103,
+            "f1": 0.7984,
+            "tp": 103,
+            "fp": 42,
+            "fn": 10
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.8823,
+          "length_only_auc": 0.0759,
+          "at_0_5": {
+            "recall": 0.8761,
+            "fpr": 0.4,
+            "precision": 0.7021,
+            "f1": 0.7795,
+            "tp": 99,
+            "fp": 42,
+            "fn": 14
+          }
+        }
+      ],
+      "mean_oof_auc": 0.8842,
+      "length_only_auc_seed0": 0.0759,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.8083,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 50,
+        "model_auc": 0.932,
+        "length_only_auc": 0.0011
+      },
+      "length_rule_best": {
+        "cutoff_len": 4820,
+        "recall": 1.0,
+        "fpr": 1.0,
+        "precision": 0.5183,
+        "f1": 0.6828,
+        "tp": 113,
+        "fp": 105,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1221,
+        "pos_max": 4820,
+        "neg_min": 150,
+        "neg_median": 258,
+        "neg_max": 3886
+      }
+    },
+    "H6_long_vs_gmw_film_criticism": {
+      "arm": "H6_long_vs_gmw_film_criticism",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 9,
+      "neg_groups": 5,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 1.0,
+          "length_only_auc": 0.6794,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.1111,
+            "precision": 0.9912,
+            "f1": 0.9956,
+            "tp": 113,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 1.0,
+          "length_only_auc": 0.6794,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.1111,
+            "precision": 0.9912,
+            "f1": 0.9956,
+            "tp": 113,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.6794,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.1111,
+            "precision": 0.9912,
+            "f1": 0.9956,
+            "tp": 113,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9997,
+      "length_only_auc_seed0": 0.6794,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.3203,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4830,
+        "recall": 1.0,
+        "fpr": 1.0,
+        "precision": 0.9262,
+        "f1": 0.9617,
+        "tp": 113,
+        "fp": 9,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1283,
+        "pos_max": 4830,
+        "neg_min": 741,
+        "neg_median": 2132,
+        "neg_max": 3833
+      }
+    },
+    "H6c_long_vs_gmw_cleaned": {
+      "arm": "H6c_long_vs_gmw_cleaned",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 9,
+      "neg_groups": 5,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 1.0,
+          "length_only_auc": 0.6903,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.1111,
+            "precision": 0.9912,
+            "f1": 0.9956,
+            "tp": 113,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 1.0,
+          "length_only_auc": 0.6903,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.1111,
+            "precision": 0.9912,
+            "f1": 0.9956,
+            "tp": 113,
+            "fp": 1,
+            "fn": 0
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.6903,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.1111,
+            "precision": 0.9912,
+            "f1": 0.9956,
+            "tp": 113,
+            "fp": 1,
+            "fn": 0
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9997,
+      "length_only_auc_seed0": 0.6903,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.3094,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4820,
+        "recall": 1.0,
+        "fpr": 1.0,
+        "precision": 0.9262,
+        "f1": 0.9617,
+        "tp": 113,
+        "fp": 9,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1221,
+        "pos_max": 4820,
+        "neg_min": 741,
+        "neg_median": 2132,
+        "neg_max": 3833
+      }
+    },
+    "H7_long_vs_wiki_same_film": {
+      "arm": "H7_long_vs_wiki_same_film",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 17,
+      "neg_groups": 17,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9984,
+          "length_only_auc": 0.8303,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9984,
+          "length_only_auc": 0.8303,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9984,
+          "length_only_auc": 0.8303,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1765,
+            "precision": 0.9739,
+            "f1": 0.9825,
+            "tp": 112,
+            "fp": 3,
+            "fn": 1
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9984,
+      "length_only_auc_seed0": 0.8303,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.1681,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4830,
+        "recall": 1.0,
+        "fpr": 0.4706,
+        "precision": 0.9339,
+        "f1": 0.9658,
+        "tp": 113,
+        "fp": 8,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1283,
+        "pos_max": 4830,
+        "neg_min": 810,
+        "neg_median": 5214,
+        "neg_max": 18182
+      }
+    },
+    "H8_long_vs_wiki_film_aligned_groups": {
+      "arm": "H8_long_vs_wiki_film_aligned_groups",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 17,
+      "neg_groups": 17,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.8303,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.8303,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.0588,
+            "precision": 0.9912,
+            "f1": 0.9912,
+            "tp": 112,
+            "fp": 1,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.8303,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        }
+      ],
+      "mean_oof_auc": 0.999,
+      "length_only_auc_seed0": 0.8303,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.1687,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4830,
+        "recall": 1.0,
+        "fpr": 0.4706,
+        "precision": 0.9339,
+        "f1": 0.9658,
+        "tp": 113,
+        "fp": 8,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1283,
+        "pos_max": 4830,
+        "neg_min": 810,
+        "neg_median": 5214,
+        "neg_max": 18182
+      }
+    },
+    "H7c_long_vs_wiki_cleaned": {
+      "arm": "H7c_long_vs_wiki_cleaned",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 17,
+      "neg_groups": 17,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9984,
+          "length_only_auc": 0.836,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1765,
+            "precision": 0.9739,
+            "f1": 0.9825,
+            "tp": 112,
+            "fp": 3,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9979,
+          "length_only_auc": 0.836,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9984,
+          "length_only_auc": 0.836,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1765,
+            "precision": 0.9739,
+            "f1": 0.9825,
+            "tp": 112,
+            "fp": 3,
+            "fn": 1
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9982,
+      "length_only_auc_seed0": 0.836,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.1622,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4820,
+        "recall": 1.0,
+        "fpr": 0.4706,
+        "precision": 0.9339,
+        "f1": 0.9658,
+        "tp": 113,
+        "fp": 8,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1221,
+        "pos_max": 4820,
+        "neg_min": 810,
+        "neg_median": 5214,
+        "neg_max": 18182
+      }
+    },
+    "H8c_long_vs_wiki_aligned_cleaned": {
+      "arm": "H8c_long_vs_wiki_aligned_cleaned",
+      "pos_n": 113,
+      "pos_groups": 43,
+      "neg_n": 17,
+      "neg_groups": 17,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9984,
+          "length_only_auc": 0.836,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.836,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.836,
+          "at_0_5": {
+            "recall": 0.9912,
+            "fpr": 0.1176,
+            "precision": 0.9825,
+            "f1": 0.9868,
+            "tp": 112,
+            "fp": 2,
+            "fn": 1
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9988,
+      "length_only_auc_seed0": 0.836,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.1628,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 113,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4820,
+        "recall": 1.0,
+        "fpr": 0.4706,
+        "precision": 0.9339,
+        "f1": 0.9658,
+        "tp": 113,
+        "fp": 8,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 230,
+        "pos_median": 1221,
+        "pos_max": 4820,
+        "neg_min": 810,
+        "neg_median": 5214,
+        "neg_max": 18182
+      }
+    }
+  },
+  "D_feature_diagnostic": {
+    "H6_long_vs_gmw_film_criticism": {
+      "pos_top": [
+        {
+          "g": "。 ",
+          "w": 0.346
+        },
+        {
+          "g": "，我",
+          "w": 0.266
+        },
+        {
+          "g": ";&nb",
+          "w": 0.18
+        },
+        {
+          "g": "p;&",
+          "w": 0.18
+        },
+        {
+          "g": "sp;&",
+          "w": 0.18
+        },
+        {
+          "g": "sp;&n",
+          "w": 0.18
+        },
+        {
+          "g": "bsp;&",
+          "w": 0.18
+        },
+        {
+          "g": "p;&n",
+          "w": 0.18
+        },
+        {
+          "g": "p;&nb",
+          "w": 0.18
+        },
+        {
+          "g": ";&n",
+          "w": 0.18
+        },
+        {
+          "g": ";&nbs",
+          "w": 0.18
+        },
+        {
+          "g": ";&",
+          "w": 0.178
+        },
+        {
+          "g": "时候",
+          "w": 0.177
+        },
+        {
+          "g": "阿甘",
+          "w": 0.175
+        },
+        {
+          "g": "因为",
+          "w": 0.173
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "。\n",
+          "w": -1.249
+        },
+        {
+          "g": "中国",
+          "w": -0.777
+        },
+        {
+          "g": "响中国",
+          "w": -0.734
+        },
+        {
+          "g": "响中",
+          "w": -0.734
+        },
+        {
+          "g": "理响中",
+          "w": -0.734
+        },
+        {
+          "g": "理响",
+          "w": -0.734
+        },
+        {
+          "g": "理响中国",
+          "w": -0.734
+        },
+        {
+          "g": "\n“",
+          "w": -0.708
+        },
+        {
+          "g": "中国·",
+          "w": -0.646
+        },
+        {
+          "g": "“理响中",
+          "w": -0.646
+        },
+        {
+          "g": "理响中国·",
+          "w": -0.646
+        },
+        {
+          "g": "\n“理",
+          "w": -0.646
+        },
+        {
+          "g": "国·",
+          "w": -0.646
+        },
+        {
+          "g": "响中国·",
+          "w": -0.646
+        },
+        {
+          "g": "\n“理响",
+          "w": -0.646
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    },
+    "H6c_long_vs_gmw_cleaned": {
+      "pos_top": [
+        {
+          "g": "，我",
+          "w": 0.272
+        },
+        {
+          "g": "阿甘",
+          "w": 0.186
+        },
+        {
+          "g": "时候",
+          "w": 0.184
+        },
+        {
+          "g": "因为",
+          "w": 0.177
+        },
+        {
+          "g": "所以",
+          "w": 0.176
+        },
+        {
+          "g": "这部",
+          "w": 0.175
+        },
+        {
+          "g": "知道",
+          "w": 0.175
+        },
+        {
+          "g": "就是",
+          "w": 0.173
+        },
+        {
+          "g": "但是",
+          "w": 0.169
+        },
+        {
+          "g": "不是",
+          "w": 0.168
+        },
+        {
+          "g": "了。",
+          "w": 0.165
+        },
+        {
+          "g": "是一",
+          "w": 0.164
+        },
+        {
+          "g": "，他",
+          "w": 0.162
+        },
+        {
+          "g": "的。",
+          "w": 0.161
+        },
+        {
+          "g": "了，",
+          "w": 0.16
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "中国",
+          "w": -0.79
+        },
+        {
+          "g": "响中",
+          "w": -0.748
+        },
+        {
+          "g": "理响中国",
+          "w": -0.748
+        },
+        {
+          "g": "理响",
+          "w": -0.748
+        },
+        {
+          "g": "理响中",
+          "w": -0.748
+        },
+        {
+          "g": "响中国",
+          "w": -0.748
+        },
+        {
+          "g": "响中国·",
+          "w": -0.658
+        },
+        {
+          "g": "国·",
+          "w": -0.658
+        },
+        {
+          "g": "“理响",
+          "w": -0.658
+        },
+        {
+          "g": "“理响中",
+          "w": -0.658
+        },
+        {
+          "g": "“理响中国",
+          "w": -0.658
+        },
+        {
+          "g": " “理",
+          "w": -0.658
+        },
+        {
+          "g": " “理响中",
+          "w": -0.658
+        },
+        {
+          "g": " “理响",
+          "w": -0.658
+        },
+        {
+          "g": "中国·",
+          "w": -0.658
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    },
+    "H7_long_vs_wiki_same_film": {
+      "pos_top": [
+        {
+          "g": "。 ",
+          "w": 0.517
+        },
+        {
+          "g": "，我",
+          "w": 0.391
+        },
+        {
+          "g": "就是",
+          "w": 0.354
+        },
+        {
+          "g": "了。",
+          "w": 0.338
+        },
+        {
+          "g": "不是",
+          "w": 0.338
+        },
+        {
+          "g": "什么",
+          "w": 0.325
+        },
+        {
+          "g": "一个",
+          "w": 0.32
+        },
+        {
+          "g": "p;",
+          "w": 0.316
+        },
+        {
+          "g": "nb",
+          "w": 0.315
+        },
+        {
+          "g": "&nb",
+          "w": 0.315
+        },
+        {
+          "g": "&n",
+          "w": 0.315
+        },
+        {
+          "g": "nbsp",
+          "w": 0.315
+        },
+        {
+          "g": "nbs",
+          "w": 0.315
+        },
+        {
+          "g": "sp;",
+          "w": 0.315
+        },
+        {
+          "g": "&nbs",
+          "w": 0.315
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "。\n",
+          "w": -1.422
+        },
+        {
+          "g": "）\n",
+          "w": -0.844
+        },
+        {
+          "g": " 饰",
+          "w": -0.725
+        },
+        {
+          "g": "（英",
+          "w": -0.715
+        },
+        {
+          "g": "上映",
+          "w": -0.704
+        },
+        {
+          "g": "的资料",
+          "w": -0.698
+        },
+        {
+          "g": "文）",
+          "w": -0.677
+        },
+        {
+          "g": "资料",
+          "w": -0.67
+        },
+        {
+          "g": "上《",
+          "w": -0.665
+        },
+        {
+          "g": "》的资料",
+          "w": -0.662
+        },
+        {
+          "g": "》的资",
+          "w": -0.662
+        },
+        {
+          "g": "的资",
+          "w": -0.638
+        },
+        {
+          "g": "20",
+          "w": -0.608
+        },
+        {
+          "g": "文）\n",
+          "w": -0.592
+        },
+        {
+          "g": "料（",
+          "w": -0.583
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    },
+    "H7c_long_vs_wiki_cleaned": {
+      "pos_top": [
+        {
+          "g": "，我",
+          "w": 0.394
+        },
+        {
+          "g": "就是",
+          "w": 0.361
+        },
+        {
+          "g": "了。",
+          "w": 0.34
+        },
+        {
+          "g": "不是",
+          "w": 0.336
+        },
+        {
+          "g": "一个",
+          "w": 0.325
+        },
+        {
+          "g": "什么",
+          "w": 0.324
+        },
+        {
+          "g": "时候",
+          "w": 0.313
+        },
+        {
+          "g": "的，",
+          "w": 0.303
+        },
+        {
+          "g": "的时候",
+          "w": 0.303
+        },
+        {
+          "g": "，那",
+          "w": 0.279
+        },
+        {
+          "g": "了，",
+          "w": 0.277
+        },
+        {
+          "g": "没有",
+          "w": 0.275
+        },
+        {
+          "g": "我们",
+          "w": 0.273
+        },
+        {
+          "g": "这样",
+          "w": 0.269
+        },
+        {
+          "g": "。我",
+          "w": 0.268
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "） ",
+          "w": -0.746
+        },
+        {
+          "g": " 饰",
+          "w": -0.741
+        },
+        {
+          "g": "（英",
+          "w": -0.731
+        },
+        {
+          "g": "上映",
+          "w": -0.722
+        },
+        {
+          "g": "的资料",
+          "w": -0.712
+        },
+        {
+          "g": "文）",
+          "w": -0.691
+        },
+        {
+          "g": "资料",
+          "w": -0.684
+        },
+        {
+          "g": "上《",
+          "w": -0.679
+        },
+        {
+          "g": "》的资料",
+          "w": -0.676
+        },
+        {
+          "g": "》的资",
+          "w": -0.676
+        },
+        {
+          "g": "的资",
+          "w": -0.651
+        },
+        {
+          "g": "20",
+          "w": -0.624
+        },
+        {
+          "g": "文） ",
+          "w": -0.604
+        },
+        {
+          "g": "料（",
+          "w": -0.596
+        },
+        {
+          "g": "资料（",
+          "w": -0.596
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    }
+  },
+  "E_cleanup_defect": {
+    "finding": "豆瓣长评 content 里的 `&nbsp;` 实体没被还原（L.strip_html 只剥标签）→ raw 臂的特征表正面 top15 直接是实体残留 → 高 AUC 里有【排版】成分，不能读成语域",
+    "entity_share": {
+      "douban_long_raw": 0.2478,
+      "gmw_raw": 0.1111,
+      "wiki_raw": 0.0
+    },
+    "raw_pos_top_entity_grams": {
+      "H6": [
+        ";&nb",
+        "p;&",
+        "sp;&",
+        "sp;&n",
+        "bsp;&",
+        "p;&n",
+        "p;&nb",
+        ";&n",
+        ";&nbs",
+        ";&"
+      ],
+      "H7": [
+        "&nb",
+        "&n",
+        "nbsp",
+        "sp;",
+        "&nbs"
+      ]
+    },
+    "cleaned_pos_top_entity_grams": {
+      "H6": [],
+      "H7": []
+    },
+    "fix": "clean_text = html.unescape + \\u00a0→空格 + 空白折叠成单空格，三批文本同一个函数",
+    "note": "§1.36 的 H2–H5 也没还原实体（同一采集路径）→ 其数字同样带这层污染；本轮只对 §1.36 的 H4 控制做了 raw vs cleaned 双跑来量化"
+  },
+  "readout": {
+    "disk_topic_long_written_n": 8,
+    "disk_enough_for_arm": false,
+    "gmw_film_n": 9,
+    "gmw_median_len": 2132,
+    "wiki_film_n": 17,
+    "wiki_median_len": 5214,
+    "H1_reproduced": true,
+    "H4_reproduced": false,
+    "H4_mean_auc": 0.8906,
+    "H4c_cleaned_auc": 0.8842,
+    "H6_auc": 0.9997,
+    "H6_length_auc": 0.6794,
+    "H6_neg_n": 9,
+    "H6c_cleaned_auc": 0.9997,
+    "H7_auc": 0.9984,
+    "H7_length_auc": 0.8303,
+    "H7_neg_n": 17,
+    "H7c_cleaned_auc": 0.9982,
+    "H8_aligned_auc": 0.999,
+    "H8_length_auc": 0.8303,
+    "H8c_aligned_cleaned_auc": 0.9988,
+    "raw_pos_top_entity_gram_counts": {
+      "H6": 10,
+      "H7": 5
+    },
+    "cleaned_pos_top_entity_gram_counts": {
+      "H6": 0,
+      "H7": 0
+    }
+  },
+  "does_not_change": "不改 §1.11 E 的 A/B/C 决策状态、不改 §7 门禁、不改 claim_gate、不动 genre_v9_zh 与暂存、不落盘语料、不落盘 ckpt、不接入 detect()",
+  "caveats": [
+    "**本报告不落盘任何语料**：三批文本只在内存里用于统计与 OOF；报告只留计数/分位/特征密度/标题",
+    "评分口径同 §1.35/§1.36（char(2,5) TF-IDF + LR(C=10, balanced)、分组 5 折 OOF、种子 0/1/2）；H1 逐位复现 0.9916 / 0.9986 / 143；H4 不是逐位复现——豆瓣长评源会滚动（见下）",
+    "**H4 控制复现只有容差**：豆瓣长评是每次现取的，同一 130 个详情请求三次复取得到 114/114/112 条→ H4 0.8962 → 0.8954–0.8986（±0.003 漂移）→ 要正式并入必须落盘冻结 id 列表",
+    "**raw 臂有排版污染**：豆瓣长评 content 里的 `&nbsp;` 没还原 → raw 特征表正面 top15 是 `p;&nb` 等实体残留；必须读 *c 臂（clean_text 后），raw 臂只用来显示缺陷规模",
+    "光明网影评是**报刊体影评**（书面、第三人称、评论体），维基条目是**百科体**（书面、说明文）—— 两者都是「书面」，但都不是豆瓣长评那种「个人影评」写法；语域轴的负类只能是「书面」，不能当成「另一种影评」",
+    "维基条目里可能有译者/机器翻译成分（无法逐条鉴别）→ wiki 负类要按「来源单一 + 无人工复核」读",
+    "光明网负类只有**一个站点**（3 个频道）、分组键是 doc_id 的 10 分片（不是自然分组）→ 分组 OOF 只防同文档泄漏，不测跨来源泛化",
+    "负类条数 n=9（光明网）/ 17（维基）都 <30 → 只能记 ⚠️观察，不得据此说「头学会了语域」",
+    "长度规则 best_cutoff_length_rule 的截断是在同一批样本上挑的 → in-sample 上限，不是模型成绩"
+  ],
+  "elapsed_s": 697.4
+}
