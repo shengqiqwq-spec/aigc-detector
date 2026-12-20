@@ -1,0 +1,1271 @@
+{
+  "generated_from": "scripts/zh_multi_written_neg_probe.py",
+  "generated_at": "2026-12-21 00:24",
+  "read_only": true,
+  "collected_corpus": false,
+  "data": {
+    "genre_v9_zh": "D:/ai_train/data/genre_v9_zh",
+    "staging": "D:/ai_train/data/zh_gap_candidates",
+    "supply_report": "docs/zh_topic_written_neg_supply.json",
+    "prev_report": "docs/zh_wiki_layout_norm_probe.json"
+  },
+  "purpose": "§1.39 E 的下一步：多来源「同题材长书面负类」——找非维基的书面来源（本轮：光明网「光明观影团」362 篇影评清单 / 抽 240 篇；盘上 163 条公文通知作第三来源类型），再跑口语/书面轴的多来源对照（H14/H14b/H15/H16/H17），看 AUC 掉不掉、换来源后头是否还分得开。只读，不落盘语料。",
+  "A_supply": {
+    "review_ids_frozen": 81,
+    "douban_long": {
+      "ids": 81,
+      "detail_requests": 81,
+      "detail_ok": 81,
+      "detail_err": 0,
+      "rejected": {},
+      "accepted": 81
+    },
+    "wiki": {
+      "subjects": 47,
+      "tried": 47,
+      "no_page": 0,
+      "rejected": {
+        "too_short": 3,
+        "not_film_topic": 4,
+        "too_long": 1
+      },
+      "accepted": 39,
+      "cut_triggered": 39,
+      "cut_heads": {
+        "==参考资料==": 11,
+        "==注释==": 6,
+        "==参考文献==": 7,
+        "==参见==": 7,
+        "==外部链接==": 1,
+        "==相关条目==": 4,
+        "==脚注==": 1,
+        "==参考==": 2
+      }
+    },
+    "gmw_listing": {
+      "pages": [
+        {
+          "page": 1,
+          "status": 200,
+          "ids": 80,
+          "new": 80
+        },
+        {
+          "page": 2,
+          "status": 200,
+          "ids": 80,
+          "new": 80
+        },
+        {
+          "page": 3,
+          "status": 200,
+          "ids": 80,
+          "new": 80
+        },
+        {
+          "page": 4,
+          "status": 200,
+          "ids": 80,
+          "new": 80
+        },
+        {
+          "page": 5,
+          "status": 200,
+          "ids": 42,
+          "new": 42
+        },
+        {
+          "page": 6,
+          "status": 200,
+          "ids": 38,
+          "new": 0
+        }
+      ],
+      "requests": 6,
+      "unique_ids": 362
+    },
+    "gmw_fetch": {
+      "urls": 362,
+      "requests": 240,
+      "http_ok": 240,
+      "http_err": 0,
+      "rejected": {
+        "not_film_topic": 116,
+        "dup": 1
+      },
+      "accepted": 123,
+      "pass_rate": 0.5125
+    },
+    "notice": {
+      "available": 163,
+      "kept_len_ge_800": 122,
+      "len": {
+        "n": 122,
+        "min": 808,
+        "median": 1968,
+        "max": 7535
+      }
+    },
+    "shared_films": 39
+  },
+  "B_len": {
+    "long": {
+      "n": 81,
+      "min": 279,
+      "median": 2046,
+      "max": 4503
+    },
+    "wiki": {
+      "n": 39,
+      "min": 516,
+      "median": 3469,
+      "max": 18182
+    },
+    "gmw": {
+      "n": 123,
+      "min": 1018,
+      "median": 1965,
+      "max": 2978
+    },
+    "notice": {
+      "n": 122,
+      "min": 808,
+      "median": 1968,
+      "max": 7535
+    }
+  },
+  "C_arms": {
+    "H1_control_short_vs_written": {
+      "arm": "H1_control_short_vs_written",
+      "pos_n": 150,
+      "pos_groups": 19,
+      "neg_n": 553,
+      "neg_groups": 11,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9921,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8667,
+            "fpr": 0.0108,
+            "precision": 0.9559,
+            "f1": 0.9091,
+            "tp": 130,
+            "fp": 6,
+            "fn": 20
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9913,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8533,
+            "fpr": 0.0181,
+            "precision": 0.9275,
+            "f1": 0.8889,
+            "tp": 128,
+            "fp": 10,
+            "fn": 22
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9913,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8667,
+            "fpr": 0.0163,
+            "precision": 0.9353,
+            "f1": 0.8997,
+            "tp": 130,
+            "fp": 9,
+            "fn": 20
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9916,
+      "length_only_auc_seed0": 0.9986,
+      "head_beats_length_baseline": false,
+      "auc_gap_vs_length": -0.007,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 150,
+        "n_neg": 127,
+        "model_auc": 0.976,
+        "length_only_auc": 0.9938
+      },
+      "length_rule_best": {
+        "cutoff_len": 143,
+        "recall": 0.98,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9899,
+        "tp": 147,
+        "fp": 0,
+        "fn": 3
+      },
+      "len_stats": {
+        "pos_min": 8,
+        "pos_median": 29,
+        "pos_max": 196,
+        "neg_min": 150,
+        "neg_median": 452,
+        "neg_max": 3886
+      }
+    },
+    "H9c_control_long_vs_wiki_cleaned": {
+      "arm": "H9c_control_long_vs_wiki_cleaned",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 39,
+      "neg_groups": 39,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9959,
+          "length_only_auc": 0.7325,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0769,
+            "precision": 0.9639,
+            "f1": 0.9756,
+            "tp": 80,
+            "fp": 3,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9972,
+          "length_only_auc": 0.7325,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0769,
+            "precision": 0.9639,
+            "f1": 0.9756,
+            "tp": 80,
+            "fp": 3,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9965,
+          "length_only_auc": 0.7325,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0769,
+            "precision": 0.9639,
+            "f1": 0.9756,
+            "tp": 80,
+            "fp": 3,
+            "fn": 1
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9965,
+      "length_only_auc_seed0": 0.7325,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.264,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4503,
+        "recall": 1.0,
+        "fpr": 0.641,
+        "precision": 0.7642,
+        "f1": 0.8663,
+        "tp": 81,
+        "fp": 25,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1850,
+        "pos_max": 4503,
+        "neg_min": 516,
+        "neg_median": 3469,
+        "neg_max": 18182
+      }
+    },
+    "H12b_control_long_vs_wiki_layout": {
+      "arm": "H12b_control_long_vs_wiki_layout",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 39,
+      "neg_groups": 39,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9883,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0513,
+            "precision": 0.9756,
+            "f1": 0.9816,
+            "tp": 80,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9861,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.963,
+            "fpr": 0.0769,
+            "precision": 0.963,
+            "f1": 0.963,
+            "tp": 78,
+            "fp": 3,
+            "fn": 3
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9889,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.9753,
+            "fpr": 0.0513,
+            "precision": 0.9753,
+            "f1": 0.9753,
+            "tp": 79,
+            "fp": 2,
+            "fn": 2
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9878,
+      "length_only_auc_seed0": 0.6893,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.2985,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 0.641,
+        "precision": 0.7642,
+        "f1": 0.8663,
+        "tp": 81,
+        "fp": 25,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 256,
+        "neg_median": 3123,
+        "neg_max": 17287
+      }
+    },
+    "H14_long_vs_gmw_cleaned": {
+      "arm": "H14_long_vs_gmw_cleaned",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 123,
+      "neg_groups": 123,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9988,
+          "length_only_auc": 0.5058,
+          "at_0_5": {
+            "recall": 0.963,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "f1": 0.9811,
+            "tp": 78,
+            "fp": 0,
+            "fn": 3
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.999,
+          "length_only_auc": 0.5058,
+          "at_0_5": {
+            "recall": 0.9506,
+            "fpr": 0.0081,
+            "precision": 0.9872,
+            "f1": 0.9686,
+            "tp": 77,
+            "fp": 1,
+            "fn": 4
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9986,
+          "length_only_auc": 0.5058,
+          "at_0_5": {
+            "recall": 0.9506,
+            "fpr": 0.0081,
+            "precision": 0.9872,
+            "f1": 0.9686,
+            "tp": 77,
+            "fp": 1,
+            "fn": 4
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9988,
+      "length_only_auc_seed0": 0.5058,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.493,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4503,
+        "recall": 1.0,
+        "fpr": 1.0,
+        "precision": 0.3971,
+        "f1": 0.5684,
+        "tp": 81,
+        "fp": 123,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1850,
+        "pos_max": 4503,
+        "neg_min": 1018,
+        "neg_median": 1965,
+        "neg_max": 2978
+      }
+    },
+    "H14b_long_vs_gmw_layout": {
+      "arm": "H14b_long_vs_gmw_layout",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 123,
+      "neg_groups": 123,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9988,
+          "length_only_auc": 0.5095,
+          "at_0_5": {
+            "recall": 0.9506,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "f1": 0.9747,
+            "tp": 77,
+            "fp": 0,
+            "fn": 4
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9992,
+          "length_only_auc": 0.5095,
+          "at_0_5": {
+            "recall": 0.9506,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "f1": 0.9747,
+            "tp": 77,
+            "fp": 0,
+            "fn": 4
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9991,
+          "length_only_auc": 0.5095,
+          "at_0_5": {
+            "recall": 0.9506,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "f1": 0.9747,
+            "tp": 77,
+            "fp": 0,
+            "fn": 4
+          }
+        }
+      ],
+      "mean_oof_auc": 0.999,
+      "length_only_auc_seed0": 0.5095,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.4895,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 1.0,
+        "precision": 0.3971,
+        "f1": 0.5684,
+        "tp": 81,
+        "fp": 123,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 1014,
+        "neg_median": 1941,
+        "neg_max": 2946
+      }
+    },
+    "H15_long_vs_wiki_plus_gmw": {
+      "arm": "H15_long_vs_wiki_plus_gmw",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 162,
+      "neg_groups": 162,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9843,
+          "length_only_auc": 0.5528,
+          "at_0_5": {
+            "recall": 0.8642,
+            "fpr": 0.0062,
+            "precision": 0.9859,
+            "f1": 0.9211,
+            "tp": 70,
+            "fp": 1,
+            "fn": 11
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9862,
+          "length_only_auc": 0.5528,
+          "at_0_5": {
+            "recall": 0.8519,
+            "fpr": 0.0123,
+            "precision": 0.9718,
+            "f1": 0.9079,
+            "tp": 69,
+            "fp": 2,
+            "fn": 12
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.985,
+          "length_only_auc": 0.5528,
+          "at_0_5": {
+            "recall": 0.8642,
+            "fpr": 0.0123,
+            "precision": 0.9722,
+            "f1": 0.915,
+            "tp": 70,
+            "fp": 2,
+            "fn": 11
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9852,
+      "length_only_auc_seed0": 0.5528,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.4324,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 0.9136,
+        "precision": 0.3537,
+        "f1": 0.5226,
+        "tp": 81,
+        "fp": 148,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 256,
+        "neg_median": 2020,
+        "neg_max": 17287
+      }
+    },
+    "H16_long_vs_notice": {
+      "arm": "H16_long_vs_notice",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 122,
+      "neg_groups": 122,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 1.0,
+          "length_only_auc": 0.5263,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "f1": 1.0,
+            "tp": 81,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 1.0,
+          "length_only_auc": 0.5263,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "f1": 1.0,
+            "tp": 81,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 1.0,
+          "length_only_auc": 0.5263,
+          "at_0_5": {
+            "recall": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "f1": 1.0,
+            "tp": 81,
+            "fp": 0,
+            "fn": 0
+          }
+        }
+      ],
+      "mean_oof_auc": 1.0,
+      "length_only_auc_seed0": 0.5263,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.4737,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 0.8197,
+        "precision": 0.4475,
+        "f1": 0.6183,
+        "tp": 81,
+        "fp": 100,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 676,
+        "neg_median": 1832,
+        "neg_max": 7410
+      }
+    },
+    "H17_long_vs_three_sources": {
+      "arm": "H17_long_vs_three_sources",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 284,
+      "neg_groups": 284,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.991,
+          "length_only_auc": 0.5414,
+          "at_0_5": {
+            "recall": 0.9012,
+            "fpr": 0.0141,
+            "precision": 0.9481,
+            "f1": 0.9241,
+            "tp": 73,
+            "fp": 4,
+            "fn": 8
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9918,
+          "length_only_auc": 0.5414,
+          "at_0_5": {
+            "recall": 0.9012,
+            "fpr": 0.0141,
+            "precision": 0.9481,
+            "f1": 0.9241,
+            "tp": 73,
+            "fp": 4,
+            "fn": 8
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9907,
+          "length_only_auc": 0.5414,
+          "at_0_5": {
+            "recall": 0.8889,
+            "fpr": 0.0106,
+            "precision": 0.96,
+            "f1": 0.9231,
+            "tp": 72,
+            "fp": 3,
+            "fn": 9
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9912,
+      "length_only_auc_seed0": 0.5414,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.4498,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 0.8732,
+        "precision": 0.2462,
+        "f1": 0.3951,
+        "tp": 81,
+        "fp": 248,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 256,
+        "neg_median": 1964,
+        "neg_max": 17287
+      }
+    }
+  },
+  "arms_error": null,
+  "D_feature_diagnostic": {
+    "H14b_long_vs_gmw_layout": {
+      "pos_top": [
+        {
+          "g": "时候",
+          "w": 1.048
+        },
+        {
+          "g": "什么",
+          "w": 0.981
+        },
+        {
+          "g": "了，",
+          "w": 0.856
+        },
+        {
+          "g": "的时候",
+          "w": 0.834
+        },
+        {
+          "g": "。我",
+          "w": 0.81
+        },
+        {
+          "g": "，我",
+          "w": 0.806
+        },
+        {
+          "g": "知道",
+          "w": 0.784
+        },
+        {
+          "g": "了。",
+          "w": 0.772
+        },
+        {
+          "g": "候，",
+          "w": 0.719
+        },
+        {
+          "g": "喜欢",
+          "w": 0.71
+        },
+        {
+          "g": "时候，",
+          "w": 0.689
+        },
+        {
+          "g": "他的",
+          "w": 0.685
+        },
+        {
+          "g": "这个",
+          "w": 0.682
+        },
+        {
+          "g": "那个",
+          "w": 0.679
+        },
+        {
+          "g": "，你",
+          "w": 0.673
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "叙事",
+          "w": -0.946
+        },
+        {
+          "g": "影片",
+          "w": -0.908
+        },
+        {
+          "g": "观众",
+          "w": -0.901
+        },
+        {
+          "g": "，影",
+          "w": -0.723
+        },
+        {
+          "g": "，影片",
+          "w": -0.701
+        },
+        {
+          "g": "情感",
+          "w": -0.682
+        },
+        {
+          "g": "。 ",
+          "w": -0.678
+        },
+        {
+          "g": "呈现",
+          "w": -0.668
+        },
+        {
+          "g": "。影片",
+          "w": -0.657
+        },
+        {
+          "g": "。影",
+          "w": -0.634
+        },
+        {
+          "g": "创作",
+          "w": -0.614
+        },
+        {
+          "g": "片中",
+          "w": -0.607
+        },
+        {
+          "g": "中，",
+          "w": -0.605
+        },
+        {
+          "g": "化的",
+          "w": -0.599
+        },
+        {
+          "g": "影像",
+          "w": -0.588
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    },
+    "H15_long_vs_wiki_plus_gmw": {
+      "pos_top": [
+        {
+          "g": "什么",
+          "w": 1.261
+        },
+        {
+          "g": "时候",
+          "w": 1.229
+        },
+        {
+          "g": "，我",
+          "w": 1.031
+        },
+        {
+          "g": "。我",
+          "w": 0.998
+        },
+        {
+          "g": "的时候",
+          "w": 0.981
+        },
+        {
+          "g": "了。",
+          "w": 0.921
+        },
+        {
+          "g": "这个",
+          "w": 0.884
+        },
+        {
+          "g": "了，",
+          "w": 0.883
+        },
+        {
+          "g": "候，",
+          "w": 0.835
+        },
+        {
+          "g": "知道",
+          "w": 0.823
+        },
+        {
+          "g": "那个",
+          "w": 0.819
+        },
+        {
+          "g": "时候，",
+          "w": 0.808
+        },
+        {
+          "g": "让我",
+          "w": 0.784
+        },
+        {
+          "g": "的人，",
+          "w": 0.76
+        },
+        {
+          "g": "我们",
+          "w": 0.758
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "叙事",
+          "w": -0.85
+        },
+        {
+          "g": "。 ",
+          "w": -0.838
+        },
+        {
+          "g": "观众",
+          "w": -0.826
+        },
+        {
+          "g": "影片",
+          "w": -0.813
+        },
+        {
+          "g": "呈现",
+          "w": -0.678
+        },
+        {
+          "g": "，影",
+          "w": -0.664
+        },
+        {
+          "g": "，影片",
+          "w": -0.641
+        },
+        {
+          "g": "情感",
+          "w": -0.636
+        },
+        {
+          "g": "。影片",
+          "w": -0.62
+        },
+        {
+          "g": "片中",
+          "w": -0.612
+        },
+        {
+          "g": "。影",
+          "w": -0.593
+        },
+        {
+          "g": "创作",
+          "w": -0.587
+        },
+        {
+          "g": "作品",
+          "w": -0.571
+        },
+        {
+          "g": " 影",
+          "w": -0.56
+        },
+        {
+          "g": "。 影",
+          "w": -0.549
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    },
+    "H17_long_vs_three_sources": {
+      "pos_top": [
+        {
+          "g": "什么",
+          "w": 1.746
+        },
+        {
+          "g": "时候",
+          "w": 1.647
+        },
+        {
+          "g": "，我",
+          "w": 1.448
+        },
+        {
+          "g": "。我",
+          "w": 1.35
+        },
+        {
+          "g": "这个",
+          "w": 1.329
+        },
+        {
+          "g": "了。",
+          "w": 1.315
+        },
+        {
+          "g": "的时候",
+          "w": 1.289
+        },
+        {
+          "g": "了，",
+          "w": 1.237
+        },
+        {
+          "g": "我们",
+          "w": 1.195
+        },
+        {
+          "g": "候，",
+          "w": 1.092
+        },
+        {
+          "g": "知道",
+          "w": 1.091
+        },
+        {
+          "g": "因为",
+          "w": 1.073
+        },
+        {
+          "g": "时候，",
+          "w": 1.045
+        },
+        {
+          "g": "自己",
+          "w": 1.043
+        },
+        {
+          "g": "一个",
+          "w": 1.039
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "。 ",
+          "w": -0.843
+        },
+        {
+          "g": "叙事",
+          "w": -0.834
+        },
+        {
+          "g": "观众",
+          "w": -0.797
+        },
+        {
+          "g": "影片",
+          "w": -0.715
+        },
+        {
+          "g": "02",
+          "w": -0.677
+        },
+        {
+          "g": "呈现",
+          "w": -0.673
+        },
+        {
+          "g": "，影",
+          "w": -0.652
+        },
+        {
+          "g": "202",
+          "w": -0.63
+        },
+        {
+          "g": "，影片",
+          "w": -0.628
+        },
+        {
+          "g": "。影片",
+          "w": -0.609
+        },
+        {
+          "g": "情感",
+          "w": -0.606
+        },
+        {
+          "g": "片中",
+          "w": -0.594
+        },
+        {
+          "g": "。影",
+          "w": -0.577
+        },
+        {
+          "g": "作品",
+          "w": -0.572
+        },
+        {
+          "g": " 影",
+          "w": -0.551
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    }
+  },
+  "E_clean": {
+    "rows": 123,
+    "share_ui_share_after": 0.0,
+    "artifact_share_after": 0.0,
+    "artifact_share_after_layout": 0.0,
+    "notice_artifact_share": 0.0,
+    "head_paras_dropped_median": 6,
+    "body_paras_median": 9,
+    "dates": {
+      "min": "2019-12/06",
+      "max": "2024-08/21"
+    }
+  },
+  "F_source_breakdown": {
+    "H15_wiki_plus_gmw": {
+      "pos_long": {
+        "n": 81,
+        "mean": 0.6758,
+        "p90": 0.8404,
+        "max": 0.9043,
+        "share_ge_0.5": 0.8642
+      },
+      "gmw_film": {
+        "n": 123,
+        "mean": 0.1719,
+        "p90": 0.2879,
+        "max": 0.457,
+        "share_ge_0.5": 0.0
+      },
+      "wiki_film": {
+        "n": 39,
+        "mean": 0.2522,
+        "p90": 0.4508,
+        "max": 0.5858,
+        "share_ge_0.5": 0.0256
+      }
+    },
+    "H17_three_sources": {
+      "pos_long": {
+        "n": 81,
+        "mean": 0.7327,
+        "p90": 0.9072,
+        "max": 0.9469,
+        "share_ge_0.5": 0.9012
+      },
+      "gmw_film": {
+        "n": 123,
+        "mean": 0.1643,
+        "p90": 0.2995,
+        "max": 0.5174,
+        "share_ge_0.5": 0.0081
+      },
+      "notice_gov": {
+        "n": 122,
+        "mean": 0.0417,
+        "p90": 0.0593,
+        "max": 0.0918,
+        "share_ge_0.5": 0.0
+      },
+      "wiki_film": {
+        "n": 39,
+        "mean": 0.2525,
+        "p90": 0.4206,
+        "max": 0.6958,
+        "share_ge_0.5": 0.0769
+      }
+    }
+  },
+  "readout": {
+    "long_pos_n": 81,
+    "long_films": 47,
+    "wiki_neg_n": 39,
+    "gmw_neg_n": 123,
+    "notice_neg_n": 122,
+    "gmw_listing_unique_ids": 362,
+    "gmw_fetched": 240,
+    "neg_n_ge_30_gmw": true,
+    "n_source_types": 3,
+    "H1_reproduced": true,
+    "H9c_reproduced": true,
+    "H12b_reproduced": true,
+    "H12b_prev_auc": 0.9878,
+    "H14_auc": 0.9988,
+    "H14_length_auc": 0.5058,
+    "H14b_auc": 0.999,
+    "H14b_length_auc": 0.5095,
+    "H15_auc": 0.9852,
+    "H15_length_auc": 0.5528,
+    "H16_auc": 1.0,
+    "H16_length_auc": 0.5263,
+    "H17_auc": 0.9912,
+    "H17_length_auc": 0.5414,
+    "H15_gmw_only_auc": 0.999
+  },
+  "does_not_change": "不改中文 A/B/C 决策、不改 §7 门禁、不改 claim_gate、不动 genre_v9_zh 与暂存、不落盘语料、不落盘 ckpt、不接入 detect()",
+  "caveats": [
+    "**本报告不落盘任何语料**：四批文本（长评/维基/光明网/通知）只在内存里用于统计与 OOF；报告只留计数/分位/特征表",
+    "**正类仍是同一批 81 条豆瓣长评（46 部片，按 §1.38 冻结 review_ids 复取）** → 与 §1.36–§1.39 可比；负类换/加了来源，AUC 只能与**同口径控制组**（H9c 0.9965 / H12b 0.9878）比",
+    "**光明网「光明观影团」是同一题材（电影）的报刊评论体**：与维基（百科条目体）互为不同来源类型，长度中位与长评同量级 → 这才是 §1.39 E 要的第 2 个来源类型；但它**仍是书面**，「报刊评论 vs 文献条目」的差别是**体裁**差别，不等于证明了「语域」",
+    "**即使多来源 AUC 仍高也不能宣称学到语域**：负类三个来源全是「书面」的某一类体裁（百科 / 报刊评论 / 公文），AUC 高只说明这些体裁都和长评不同；真正的语域证明需要**同体裁内的口语 vs 书面对照**（同一来源里两种语域），当前语料做不到",
+    "公文通知（163 条暂存，跨题材 教育/税务）只是第三来源类型，题材不同 → H16/H17 里的任何提升/下降都混着题材因子，不能当「语域」证据",
+    "负类样本量：光明网走 §7 同一把尺子（≥30）；维基 39；通知按 ≥800 字截取 122 条",
+    "长度规则 best_cutoff_length_rule 的截断在同一批样本上挑 → in-sample 上限，不是模型成绩"
+  ],
+  "elapsed_s": 1069.5
+}
