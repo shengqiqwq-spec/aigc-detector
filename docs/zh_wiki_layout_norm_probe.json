@@ -1,0 +1,991 @@
+{
+  "generated_from": "scripts/zh_wiki_layout_norm_probe.py",
+  "generated_at": "2026-12-20 18:28",
+  "read_only": true,
+  "collected_corpus": false,
+  "data": {
+    "genre_v9_zh": "D:/ai_train/data/genre_v9_zh",
+    "staging": "D:/ai_train/data/zh_gap_candidates",
+    "supply_report": "docs/zh_topic_written_neg_supply.json"
+  },
+  "purpose": "§1.38 D 的下一步：维基排版归一后重测（H12a 截参考资料/外部链接尾段 → H12b 去括注+书名号 → H12c 去引注/演员表行），看 AUC 掉不掉、剩下的 top 特征还是不是维基排版。正类按 §1.38 冻结的 review_ids 复取，负类同 §1.38 判据复取。只读，不落盘语料。",
+  "A_supply": {
+    "review_ids_frozen": 81,
+    "douban_long": {
+      "ids": 81,
+      "detail_requests": 81,
+      "detail_ok": 81,
+      "detail_err": 0,
+      "rejected": {},
+      "accepted": 81
+    },
+    "wiki": {
+      "subjects": 47,
+      "tried": 47,
+      "no_page": 0,
+      "rejected": {
+        "too_short": 3,
+        "not_film_topic": 4,
+        "too_long": 1
+      },
+      "accepted": 39,
+      "cut_triggered": 39,
+      "cut_heads": {
+        "==参考资料==": 11,
+        "==注释==": 6,
+        "==参考文献==": 7,
+        "==参见==": 7,
+        "==外部链接==": 1,
+        "==相关条目==": 4,
+        "==脚注==": 1,
+        "==参考==": 2
+      }
+    },
+    "shared_films": 39
+  },
+  "B_len": {
+    "long": {
+      "n": 81,
+      "min": 279,
+      "median": 2046,
+      "max": 4503
+    },
+    "wiki_old": {
+      "n": 39,
+      "min": 516,
+      "median": 3469,
+      "max": 18182
+    },
+    "wiki_cut": {
+      "n": 39,
+      "min": 304,
+      "median": 3309,
+      "max": 18063
+    }
+  },
+  "C_arms": {
+    "H1_control_short_vs_written": {
+      "arm": "H1_control_short_vs_written",
+      "pos_n": 150,
+      "pos_groups": 19,
+      "neg_n": 553,
+      "neg_groups": 11,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9921,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8667,
+            "fpr": 0.0108,
+            "precision": 0.9559,
+            "f1": 0.9091,
+            "tp": 130,
+            "fp": 6,
+            "fn": 20
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9913,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8533,
+            "fpr": 0.0181,
+            "precision": 0.9275,
+            "f1": 0.8889,
+            "tp": 128,
+            "fp": 10,
+            "fn": 22
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9913,
+          "length_only_auc": 0.9986,
+          "at_0_5": {
+            "recall": 0.8667,
+            "fpr": 0.0163,
+            "precision": 0.9353,
+            "f1": 0.8997,
+            "tp": 130,
+            "fp": 9,
+            "fn": 20
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9916,
+      "length_only_auc_seed0": 0.9986,
+      "head_beats_length_baseline": false,
+      "auc_gap_vs_length": -0.007,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 150,
+        "n_neg": 127,
+        "model_auc": 0.976,
+        "length_only_auc": 0.9938
+      },
+      "length_rule_best": {
+        "cutoff_len": 143,
+        "recall": 0.98,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "f1": 0.9899,
+        "tp": 147,
+        "fp": 0,
+        "fn": 3
+      },
+      "len_stats": {
+        "pos_min": 8,
+        "pos_median": 29,
+        "pos_max": 196,
+        "neg_min": 150,
+        "neg_median": 452,
+        "neg_max": 3886
+      }
+    },
+    "H9c_control_long_vs_wiki_cleaned": {
+      "arm": "H9c_control_long_vs_wiki_cleaned",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 39,
+      "neg_groups": 39,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9959,
+          "length_only_auc": 0.7325,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0769,
+            "precision": 0.9639,
+            "f1": 0.9756,
+            "tp": 80,
+            "fp": 3,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9972,
+          "length_only_auc": 0.7325,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0769,
+            "precision": 0.9639,
+            "f1": 0.9756,
+            "tp": 80,
+            "fp": 3,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9965,
+          "length_only_auc": 0.7325,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0769,
+            "precision": 0.9639,
+            "f1": 0.9756,
+            "tp": 80,
+            "fp": 3,
+            "fn": 1
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9965,
+      "length_only_auc_seed0": 0.7325,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.264,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4503,
+        "recall": 1.0,
+        "fpr": 0.641,
+        "precision": 0.7642,
+        "f1": 0.8663,
+        "tp": 81,
+        "fp": 25,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1850,
+        "pos_max": 4503,
+        "neg_min": 516,
+        "neg_median": 3469,
+        "neg_max": 18182
+      }
+    },
+    "H12a_after_tail_cut": {
+      "arm": "H12a_after_tail_cut",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 39,
+      "neg_groups": 39,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9899,
+          "length_only_auc": 0.7094,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0513,
+            "precision": 0.9756,
+            "f1": 0.9816,
+            "tp": 80,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9902,
+          "length_only_auc": 0.7094,
+          "at_0_5": {
+            "recall": 0.9753,
+            "fpr": 0.0256,
+            "precision": 0.9875,
+            "f1": 0.9814,
+            "tp": 79,
+            "fp": 1,
+            "fn": 2
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9899,
+          "length_only_auc": 0.7094,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0513,
+            "precision": 0.9756,
+            "f1": 0.9816,
+            "tp": 80,
+            "fp": 2,
+            "fn": 1
+          }
+        }
+      ],
+      "mean_oof_auc": 0.99,
+      "length_only_auc_seed0": 0.7094,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.2806,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4503,
+        "recall": 1.0,
+        "fpr": 0.641,
+        "precision": 0.7642,
+        "f1": 0.8663,
+        "tp": 81,
+        "fp": 25,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1850,
+        "pos_max": 4503,
+        "neg_min": 304,
+        "neg_median": 3309,
+        "neg_max": 18063
+      }
+    },
+    "H12b_after_layout_norm": {
+      "arm": "H12b_after_layout_norm",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 39,
+      "neg_groups": 39,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9883,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0513,
+            "precision": 0.9756,
+            "f1": 0.9816,
+            "tp": 80,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9861,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.963,
+            "fpr": 0.0769,
+            "precision": 0.963,
+            "f1": 0.963,
+            "tp": 78,
+            "fp": 3,
+            "fn": 3
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9889,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.9753,
+            "fpr": 0.0513,
+            "precision": 0.9753,
+            "f1": 0.9753,
+            "tp": 79,
+            "fp": 2,
+            "fn": 2
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9878,
+      "length_only_auc_seed0": 0.6893,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.2985,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 0.641,
+        "precision": 0.7642,
+        "f1": 0.8663,
+        "tp": 81,
+        "fp": 25,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 256,
+        "neg_median": 3123,
+        "neg_max": 17287
+      }
+    },
+    "H12c_after_layout_cite_cast": {
+      "arm": "H12c_after_layout_cite_cast",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 39,
+      "neg_groups": 39,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9883,
+          "length_only_auc": 0.6887,
+          "at_0_5": {
+            "recall": 0.9877,
+            "fpr": 0.0513,
+            "precision": 0.9756,
+            "f1": 0.9816,
+            "tp": 80,
+            "fp": 2,
+            "fn": 1
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9861,
+          "length_only_auc": 0.6887,
+          "at_0_5": {
+            "recall": 0.963,
+            "fpr": 0.0769,
+            "precision": 0.963,
+            "f1": 0.963,
+            "tp": 78,
+            "fp": 3,
+            "fn": 3
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9892,
+          "length_only_auc": 0.6887,
+          "at_0_5": {
+            "recall": 0.963,
+            "fpr": 0.0513,
+            "precision": 0.975,
+            "f1": 0.9689,
+            "tp": 78,
+            "fp": 2,
+            "fn": 3
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9879,
+      "length_only_auc_seed0": 0.6887,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.2992,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 0.641,
+        "precision": 0.7642,
+        "f1": 0.8663,
+        "tp": 81,
+        "fp": 25,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 256,
+        "neg_median": 3123,
+        "neg_max": 17287
+      }
+    },
+    "H13_aligned_groups_layout_norm": {
+      "arm": "H13_aligned_groups_layout_norm",
+      "pos_n": 81,
+      "pos_groups": 47,
+      "neg_n": 39,
+      "neg_groups": 39,
+      "runs": [
+        {
+          "seed": 0,
+          "oof_auc": 0.9911,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.9753,
+            "fpr": 0.0256,
+            "precision": 0.9875,
+            "f1": 0.9814,
+            "tp": 79,
+            "fp": 1,
+            "fn": 2
+          }
+        },
+        {
+          "seed": 1,
+          "oof_auc": 0.9899,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.9753,
+            "fpr": 0.0513,
+            "precision": 0.9753,
+            "f1": 0.9753,
+            "tp": 79,
+            "fp": 2,
+            "fn": 2
+          }
+        },
+        {
+          "seed": 2,
+          "oof_auc": 0.9911,
+          "length_only_auc": 0.6893,
+          "at_0_5": {
+            "recall": 0.963,
+            "fpr": 0.0256,
+            "precision": 0.9873,
+            "f1": 0.975,
+            "tp": 78,
+            "fp": 1,
+            "fn": 3
+          }
+        }
+      ],
+      "mean_oof_auc": 0.9907,
+      "length_only_auc_seed0": 0.6893,
+      "head_beats_length_baseline": true,
+      "auc_gap_vs_length": 0.3014,
+      "length_matched_eval": {
+        "neg_max_len": 250,
+        "n_pos": 81,
+        "n_neg": 0,
+        "model_auc": null,
+        "length_only_auc": null
+      },
+      "length_rule_best": {
+        "cutoff_len": 4357,
+        "recall": 1.0,
+        "fpr": 0.641,
+        "precision": 0.7642,
+        "f1": 0.8663,
+        "tp": 81,
+        "fp": 25,
+        "fn": 0
+      },
+      "len_stats": {
+        "pos_min": 279,
+        "pos_median": 1733,
+        "pos_max": 4357,
+        "neg_min": 256,
+        "neg_median": 3123,
+        "neg_max": 17287
+      }
+    }
+  },
+  "arms_error": null,
+  "D_feature_diagnostic": {
+    "H9c_control_long_vs_wiki_cleaned": {
+      "pos_top": [
+        {
+          "g": "我们",
+          "w": 0.629
+        },
+        {
+          "g": "什么",
+          "w": 0.541
+        },
+        {
+          "g": "，我",
+          "w": 0.518
+        },
+        {
+          "g": "这个",
+          "w": 0.456
+        },
+        {
+          "g": "时候",
+          "w": 0.45
+        },
+        {
+          "g": "。我",
+          "w": 0.439
+        },
+        {
+          "g": "的，",
+          "w": 0.392
+        },
+        {
+          "g": "一个",
+          "w": 0.377
+        },
+        {
+          "g": "，那",
+          "w": 0.372
+        },
+        {
+          "g": "这样",
+          "w": 0.368
+        },
+        {
+          "g": "的时候",
+          "w": 0.367
+        },
+        {
+          "g": "了。",
+          "w": 0.349
+        },
+        {
+          "g": "，我们",
+          "w": 0.341
+        },
+        {
+          "g": "的时",
+          "w": 0.338
+        },
+        {
+          "g": "样的",
+          "w": 0.332
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "文）",
+          "w": -0.899
+        },
+        {
+          "g": "》的资料",
+          "w": -0.87
+        },
+        {
+          "g": "》的资",
+          "w": -0.87
+        },
+        {
+          "g": "的资料",
+          "w": -0.861
+        },
+        {
+          "g": "上《",
+          "w": -0.855
+        },
+        {
+          "g": "的资",
+          "w": -0.829
+        },
+        {
+          "g": "） ",
+          "w": -0.816
+        },
+        {
+          "g": "的资料（",
+          "w": -0.803
+        },
+        {
+          "g": "》的资料（",
+          "w": -0.803
+        },
+        {
+          "g": "资料（",
+          "w": -0.803
+        },
+        {
+          "g": "料（",
+          "w": -0.803
+        },
+        {
+          "g": "资料",
+          "w": -0.801
+        },
+        {
+          "g": "文） ",
+          "w": -0.791
+        },
+        {
+          "g": "（英",
+          "w": -0.777
+        },
+        {
+          "g": "（英文",
+          "w": -0.697
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    },
+    "H12b_after_layout_norm": {
+      "pos_top": [
+        {
+          "g": "我们",
+          "w": 0.733
+        },
+        {
+          "g": "什么",
+          "w": 0.626
+        },
+        {
+          "g": "，我",
+          "w": 0.599
+        },
+        {
+          "g": "这个",
+          "w": 0.539
+        },
+        {
+          "g": "时候",
+          "w": 0.522
+        },
+        {
+          "g": "。我",
+          "w": 0.5
+        },
+        {
+          "g": "的，",
+          "w": 0.456
+        },
+        {
+          "g": "这样",
+          "w": 0.425
+        },
+        {
+          "g": "，那",
+          "w": 0.424
+        },
+        {
+          "g": "的时候",
+          "w": 0.42
+        },
+        {
+          "g": "了。",
+          "w": 0.407
+        },
+        {
+          "g": "一个",
+          "w": 0.406
+        },
+        {
+          "g": "，我们",
+          "w": 0.398
+        },
+        {
+          "g": "在这",
+          "w": 0.398
+        },
+        {
+          "g": "的时",
+          "w": 0.39
+        }
+      ],
+      "neg_top": [
+        {
+          "g": "最佳",
+          "w": -0.799
+        },
+        {
+          "g": "上映",
+          "w": -0.687
+        },
+        {
+          "g": "20",
+          "w": -0.66
+        },
+        {
+          "g": "中国大陆",
+          "w": -0.595
+        },
+        {
+          "g": "国大陆",
+          "w": -0.595
+        },
+        {
+          "g": "中国大",
+          "w": -0.591
+        },
+        {
+          "g": "国大",
+          "w": -0.572
+        },
+        {
+          "g": "。 ",
+          "w": -0.554
+        },
+        {
+          "g": "大陆",
+          "w": -0.552
+        },
+        {
+          "g": "执导",
+          "w": -0.549
+        },
+        {
+          "g": "00",
+          "w": -0.548
+        },
+        {
+          "g": "200",
+          "w": -0.535
+        },
+        {
+          "g": "01",
+          "w": -0.53
+        },
+        {
+          "g": "本片",
+          "w": -0.525
+        },
+        {
+          "g": "19",
+          "w": -0.521
+        }
+      ],
+      "movie_topic_words_in_pos_top": [],
+      "n_movie_topic_tokens_in_pos_top": 0
+    }
+  },
+  "E_normalization": {
+    "tail_cut": {
+      "rows": 39,
+      "rows_changed": 38,
+      "chars_removed_median": 173,
+      "chars_removed_max": 619,
+      "artifact_share_before": 0.9744,
+      "artifact_share_after": 0.7436,
+      "post_cut_len_below_WIKI_MIN": 2,
+      "post_cut_len_median": 3309
+    },
+    "layout": {
+      "wiki_paren_share_before": 1.0,
+      "wiki_paren_share_after": 0.0256,
+      "wiki_bib_share_before": 1.0,
+      "wiki_bib_share_after": 0.0,
+      "wiki_cast_line_share_before": 0.0513,
+      "wiki_cast_line_share_after": 0.0,
+      "long_paren_share_before": 0.6173,
+      "long_paren_share_after": 0.0247,
+      "long_bib_share_before": 0.716,
+      "long_bib_share_after": 0.0,
+      "long_cite_share_before": 0.0247,
+      "long_cite_share_after": 0.0123,
+      "long_cast_line_rows": 0,
+      "artifact_grams_left_in_neg_top": [],
+      "neg_top_after": [
+        {
+          "g": "最佳",
+          "w": -0.799
+        },
+        {
+          "g": "上映",
+          "w": -0.687
+        },
+        {
+          "g": "20",
+          "w": -0.66
+        },
+        {
+          "g": "中国大陆",
+          "w": -0.595
+        },
+        {
+          "g": "国大陆",
+          "w": -0.595
+        },
+        {
+          "g": "中国大",
+          "w": -0.591
+        },
+        {
+          "g": "国大",
+          "w": -0.572
+        },
+        {
+          "g": "。 ",
+          "w": -0.554
+        },
+        {
+          "g": "大陆",
+          "w": -0.552
+        },
+        {
+          "g": "执导",
+          "w": -0.549
+        },
+        {
+          "g": "00",
+          "w": -0.548
+        },
+        {
+          "g": "200",
+          "w": -0.535
+        },
+        {
+          "g": "01",
+          "w": -0.53
+        },
+        {
+          "g": "本片",
+          "w": -0.525
+        },
+        {
+          "g": "19",
+          "w": -0.521
+        }
+      ],
+      "pos_top_after": [
+        {
+          "g": "我们",
+          "w": 0.733
+        },
+        {
+          "g": "什么",
+          "w": 0.626
+        },
+        {
+          "g": "，我",
+          "w": 0.599
+        },
+        {
+          "g": "这个",
+          "w": 0.539
+        },
+        {
+          "g": "时候",
+          "w": 0.522
+        },
+        {
+          "g": "。我",
+          "w": 0.5
+        },
+        {
+          "g": "的，",
+          "w": 0.456
+        },
+        {
+          "g": "这样",
+          "w": 0.425
+        },
+        {
+          "g": "，那",
+          "w": 0.424
+        },
+        {
+          "g": "的时候",
+          "w": 0.42
+        },
+        {
+          "g": "了。",
+          "w": 0.407
+        },
+        {
+          "g": "一个",
+          "w": 0.406
+        },
+        {
+          "g": "，我们",
+          "w": 0.398
+        },
+        {
+          "g": "在这",
+          "w": 0.398
+        },
+        {
+          "g": "的时",
+          "w": 0.39
+        }
+      ]
+    }
+  },
+  "readout": {
+    "long_pos_n": 81,
+    "long_films": 47,
+    "wiki_neg_n": 39,
+    "wiki_films": 39,
+    "neg_n_ge_30": true,
+    "review_ids_frozen": 81,
+    "supply_wiki_n_prev": 39,
+    "supply_wiki_titles_prev": 39,
+    "H1_reproduced": true,
+    "H9c_control_auc": 0.9965,
+    "H9c_prev_auc": 0.9965,
+    "H12a_auc": 0.99,
+    "H12a_length_auc": 0.7094,
+    "H12b_auc": 0.9878,
+    "H12b_length_auc": 0.6893,
+    "H12c_auc": 0.9879,
+    "H12c_length_auc": 0.6887,
+    "H13_aligned_auc": 0.9907,
+    "delta_H12b_vs_H9c": -0.0087
+  },
+  "does_not_change": "不改中文 A/B/C 决策、不改 §7 门禁、不改 claim_gate、不动 genre_v9_zh 与暂存、不落盘语料、不落盘 ckpt、不接入 detect()",
+  "caveats": [
+    "**本报告不落盘任何语料**：正负两批文本只在内存里用于统计与 OOF；报告只留计数/分位/特征表",
+    "**正类按 §1.38 冻结的 review_ids 复取**（不重跑列表页）→ 不受豆瓣影评滚动影响；负类维基条目稳定可复取",
+    "排版归一的三步是同一条流水线两侧一起做（正类也去括注/书名号）→ 归一只移除排版线索，不引入单侧优势",
+    "**即使归一后 AUC 仍高，也不等于学到了语域**：负类只有一个来源类型（百科条目体），头随时可能读的是「百科体 vs 影评体」；要证明「书面 vs 口语」需**多来源**的书面负类（报刊评论 / 论文 / 公文）且同题材",
+    "负类 n=39 刚过 §7 负类样本量线（≥30），按同一把尺子只解除样本量闸门，不解除来源单一这条",
+    "长度规则 best_cutoff_length_rule 的截断在同一批样本上挑 → in-sample 上限，不是模型成绩",
+    "§7「<30 只记观察」写的是 AI 测试样本；本报告沿用同一精神守负类样本量"
+  ],
+  "elapsed_s": 635.4
+}
