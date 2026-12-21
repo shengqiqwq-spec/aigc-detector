@@ -100,6 +100,13 @@ if __name__ == "__main__":
         sys.stderr.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
+    # --help 必须在找后端之前处理：没起 llama-server 的机器也应该能看用法。
+    if len(sys.argv) >= 2 and sys.argv[1] in ("-h", "--help"):
+        print('用法: python src/humanize_pro.py "文本" [--target 0.3]\n'
+              '       python src/humanize_pro.py --batch in.txt out.txt [--target 0.3]\n'
+              '需要本地 llama-server（端口 8089/8090/8091），例如：\n'
+              '  llama-server -m <模型.gguf> --port 8089 -ngl 99')
+        sys.exit(0)
     backend = find_backend()
     if not backend:
         print("错误: 没有可用的 LLM 后端")

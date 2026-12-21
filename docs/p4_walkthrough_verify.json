@@ -1,0 +1,250 @@
+{
+  "generated_at": "2026-12-22T06:04:47",
+  "run_date": "2026-12-22",
+  "interpreter": {
+    "python": "3.14.7",
+    "numpy": "2.5.5",
+    "has_sklearn": false,
+    "has_gradio": false,
+    "has_torch": false,
+    "path": "D:/ai_train/fresh_user_venv/Scripts/python.exe",
+    "exists": true
+  },
+  "docs": [
+    "README.md",
+    "README_EN.md",
+    "docs/新手跑起来.md",
+    "docs/使用指南.md",
+    "docs/怎么用好.md"
+  ],
+  "path_refs": {
+    "n_refs": 34,
+    "missing": {},
+    "ok": true
+  },
+  "flag_audit": {
+    "used_flags": {
+      "scripts/export_fast.py": [
+        "--dual",
+        "--nb"
+      ],
+      "src/app_gradio.py": [],
+      "src/evasion_engine.py": [],
+      "src/humanize2.py": [],
+      "src/humanize_pro.py": [
+        "--batch",
+        "--target"
+      ],
+      "src/model_zoo.py": [
+        "--benchmark",
+        "--genre",
+        "--info",
+        "--tier"
+      ],
+      "src/serve.py": [
+        "--host",
+        "--port"
+      ]
+    },
+    "unknown": [],
+    "ghost_scripts": [],
+    "ok": true
+  },
+  "help_contract": {
+    "entries": [
+      {
+        "script": "src/model_zoo.py",
+        "rc": 0,
+        "usage": true,
+        "leaked_detection": false,
+        "first_line": "用法: python src/model_zoo.py \"文本\" [--tier tier1|tier0|en|en_tier0] [--genre] [--b",
+        "ok": true
+      },
+      {
+        "script": "src/humanize2.py",
+        "rc": 0,
+        "usage": true,
+        "leaked_detection": false,
+        "first_line": "用法: python src/humanize2.py \"文本\"   # 规则改写，零依赖",
+        "ok": true
+      },
+      {
+        "script": "src/evasion_engine.py",
+        "rc": 0,
+        "usage": true,
+        "leaked_detection": false,
+        "first_line": "用法: python src/evasion_engine.py \"文本\"   # 程序化引擎，零幻觉",
+        "ok": true
+      },
+      {
+        "script": "src/humanize_pro.py",
+        "rc": 0,
+        "usage": true,
+        "leaked_detection": false,
+        "first_line": "用法: python src/humanize_pro.py \"文本\" [--target 0.3]",
+        "ok": true
+      },
+      {
+        "script": "src/serve.py",
+        "rc": 0,
+        "usage": true,
+        "leaked_detection": false,
+        "first_line": "usage: serve.py [-h] [--port PORT] [--host HOST]",
+        "ok": true
+      },
+      {
+        "script": "scripts/export_fast.py",
+        "rc": 0,
+        "usage": true,
+        "leaked_detection": false,
+        "first_line": "usage: export_fast.py [-h] [--dual] [--nb] model_dir",
+        "ok": true
+      }
+    ],
+    "ok": true
+  },
+  "commands": {
+    "commands": [
+      {
+        "label": "README 快速开始: model_zoo 中文",
+        "argv": [
+          "src/model_zoo.py",
+          "人工智能技术正在深刻改变各行各业的发展格局。在医疗领域，AI 辅助诊断能够提高效率；在教育领域，个性化学习系统可以因材施教。"
+        ],
+        "rc": 0,
+        "sec": 0.48,
+        "ok": true,
+        "detail": {
+          "language": "zh",
+          "tier": "tier1",
+          "ai_probability": 0.7591
+        }
+      },
+      {
+        "label": "README 快速开始: model_zoo 英文",
+        "argv": [
+          "src/model_zoo.py",
+          "Artificial intelligence has fundamentally transformed modern society. In healthcare, diagnostic systems improve efficiency; in education, personalized learning adapts to each student."
+        ],
+        "rc": 0,
+        "sec": 0.68,
+        "ok": true,
+        "detail": {
+          "language": "en",
+          "tier": "en",
+          "ai_probability": 0.5333
+        }
+      },
+      {
+        "label": "README 快速开始: model_zoo --info",
+        "argv": [
+          "src/model_zoo.py",
+          "--info"
+        ],
+        "rc": 0,
+        "sec": 0.18,
+        "ok": true,
+        "detail": "profile keys"
+      },
+      {
+        "label": "使用指南: 指定档位 --tier tier0",
+        "argv": [
+          "src/model_zoo.py",
+          "人工智能技术正在深刻改变各行各业的发展格局。在医疗领域，AI 辅助诊断能够提高效率；在教育领域，个性化学习系统可以因材施教。",
+          "--tier",
+          "tier0"
+        ],
+        "rc": 0,
+        "sec": 0.3,
+        "ok": true,
+        "detail": "tier==tier0"
+      },
+      {
+        "label": "README: --genre 路由",
+        "argv": [
+          "src/model_zoo.py",
+          "--genre",
+          "1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes."
+        ],
+        "rc": 0,
+        "sec": 0.7,
+        "ok": true,
+        "detail": "genre=instructional"
+      },
+      {
+        "label": "使用指南: --benchmark",
+        "argv": [
+          "src/model_zoo.py",
+          "--benchmark"
+        ],
+        "rc": 0,
+        "sec": 1.24,
+        "ok": true,
+        "detail": "tier1+en rows"
+      },
+      {
+        "label": "使用指南: humanize2 规则改写",
+        "argv": [
+          "src/humanize2.py",
+          "首先，人工智能的发展是一个重要话题。其次，从多个角度看都有意义。"
+        ],
+        "rc": 0,
+        "sec": 0.09,
+        "ok": true,
+        "detail": "改写输出非空"
+      },
+      {
+        "label": "使用指南: evasion_engine 程序化引擎",
+        "argv": [
+          "src/evasion_engine.py",
+          "首先，人工智能的发展是一个重要话题。其次，从多个角度看都有意义。"
+        ],
+        "rc": 0,
+        "sec": 0.09,
+        "ok": true,
+        "detail": "原文/改写/报告"
+      },
+      {
+        "label": "README: 未知参数必须报错而不是当文本",
+        "argv": [
+          "src/model_zoo.py",
+          "--definitely-not-a-flag"
+        ],
+        "rc": 2,
+        "sec": 0.12,
+        "ok": true,
+        "detail": "rc=2"
+      }
+    ],
+    "ok": true
+  },
+  "http": {
+    "port": 11049,
+    "ok": true,
+    "health": {
+      "status": "ok",
+      "service": "aigc-detector"
+    },
+    "info_keys": [
+      "cores",
+      "has_torch",
+      "mem_gb",
+      "os",
+      "recommended"
+    ],
+    "detect_zh": {
+      "language": "zh",
+      "ai_probability": 0.8094
+    },
+    "detect_en": {
+      "language": "en",
+      "ai_probability": 0.0928
+    },
+    "detect_en_genre": {
+      "genre": "instructional",
+      "router_decision": "genre_used",
+      "reliable": null
+    }
+  },
+  "ok": true
+}

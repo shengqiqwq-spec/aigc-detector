@@ -1,3 +1,14 @@
+## 未发布 (2026-12-22)
+- **CLI 入口补 `--help` / `-h`**：`src/model_zoo.py` / `src/humanize2.py` / `src/evasion_engine.py` /
+  `src/humanize_pro.py` 现在打印用法并 exit 0；以前 `--help` 会被当成**待检测文本**（`model_zoo.py
+  --help` 输出一段真 JSON，`ai_probability 0.5951`）。`humanize_pro.py` 的 help 在找后端之前处理
+  （没起 llama-server 也能看用法）；`humanize2.py` 顺带加 `--batch in.txt out.txt`
+- **`model_zoo.py` 未知 `--flag` 报错**（rc 2 + `错误: 未知参数 ...`），不再静默当文本
+- **文档命令实测**（`scripts/p4_walkthrough_verify.py` → `docs/p4_walkthrough_verify.json`）：
+  `docs/使用指南.md` 方案三改指仓库真有的 `humanize_pro.py --target 0.3` / `--batch`
+  （`humanize_llm.py` / `humanize_auto.py` / `start_llama_server.bat` 在前一版已删除）；
+  纯 numpy 环境（无 sklearn/gradio）实跑 9 条文档命令 + HTTP 4 端点全过
+
 ## v0.5.1 (2026-12-12)
 - **文体路由器接进主链路**（v0.5.0 的库一直没人调用：CLI/HTTP/库都拿不到 genre）
   - `detect(text, use_genre=True)` 多返回 `genre` / `genre_confidence` / `router_decision`

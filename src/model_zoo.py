@@ -637,6 +637,32 @@ if __name__ == "__main__":
     except (AttributeError, ValueError):
         pass
     args = sys.argv[1:]
+    USAGE = ('用法: python src/model_zoo.py "文本" [--tier tier1|tier0|en|en_tier0] '
+             '[--genre] [--benchmark] [--info] [--help]\n'
+             '  --tier <档位>   指定档位（默认 auto：按语言+机器性能自动选）\n'
+             '  --genre         同时输出文体路由器结果（实验性，仅英文）\n'
+             '  --benchmark     各档位基准测试\n'
+             '  --info          查看本机硬件与推荐档位\n'
+             '  --help, -h      显示这段帮助并退出')
+    # 以前 --help 会被当成待检测文本（输出一段 JSON 好像真做了事），
+    # 未知的 --flag 也一样。入口必须能解释自己，不能静默把参数当文本。
+    if "--help" in args or "-h" in args:
+        print(USAGE)
+        sys.exit(0)
+    KNOWN_FLAGS = ("--benchmark", "--info", "--tier", "--genre")
+    unknown, _skip = [], False
+    for a in args:
+        if _skip:
+            _skip = False
+            continue
+        if a == "--tier":
+            _skip = True
+            continue
+        if a.startswith("-") and a not in KNOWN_FLAGS:
+            unknown.append(a)
+    if unknown:
+        print(f"错误: 未知参数 {' '.join(unknown)}\n{USAGE}", file=sys.stderr)
+        sys.exit(2)
     if "--info" in args:
         print(json.dumps(detect_profile(), ensure_ascii=False, indent=2)); sys.exit(0)
     if "--benchmark" in args:
@@ -669,8 +695,6 @@ if __name__ == "__main__":
                 print(f"{t:<10} 失败: {type(e).__name__} {str(e)[:50]}")
         print("\n注: '首次'含模型加载/import开销; '热推理'是 200 次调用的中位数")
         sys.exit(0)
-    USAGE = ('用法: python model_zoo.py "文本" [--tier tier1|tier0|en|en_tier0] '
-             '[--genre] [--benchmark] [--info]')
     if not args:
         print(USAGE); sys.exit(1)
 

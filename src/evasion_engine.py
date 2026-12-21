@@ -172,8 +172,9 @@ if __name__ == "__main__":
     except (AttributeError, ValueError):
         pass
     import sys
-    if len(sys.argv) < 2:
-        print("用法: python evasion_engine.py \"文本\""); sys.exit(1)
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print("用法: python src/evasion_engine.py \"文本\"   # 程序化引擎，零幻觉")
+        sys.exit(0 if len(sys.argv) >= 2 else 1)
     out, rep = humanize_programmatic(sys.argv[1])
     print("原文:", sys.argv[1])
     print("改写:", out)

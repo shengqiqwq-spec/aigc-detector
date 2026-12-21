@@ -360,6 +360,13 @@ if __name__ == "__main__":
         sys.stderr.reconfigure(encoding="utf-8")
     except (AttributeError, ValueError):
         pass
-    if len(sys.argv) < 2:
-        print("用法: python humanize2.py \"文本\""); sys.exit(1)
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print("用法: python src/humanize2.py \"文本\"   # 规则改写，零依赖")
+        sys.exit(0 if len(sys.argv) >= 2 else 1)
+    if sys.argv[1] == "--batch" and len(sys.argv) >= 4:
+        lines = [l.rstrip("\n") for l in open(sys.argv[2], encoding="utf-8") if l.strip()]
+        out = [humanize_v2(l) for l in lines]
+        open(sys.argv[3], "w", encoding="utf-8").write("\n".join(out))
+        print(f"完成 -> {sys.argv[3]} ({len(out)} 条)")
+        sys.exit(0)
     print(humanize_v2(sys.argv[1]))
