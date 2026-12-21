@@ -172,7 +172,7 @@ class TestReadOnly:
     def test_help_exits_without_network(self):
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
         r = subprocess.run([sys.executable, SCRIPT, "--help"], capture_output=True, text=True,
-                           timeout=120, env=env)
+                           encoding="utf-8", errors="replace", timeout=120, env=env)
         assert r.returncode == 0, r.stderr[-400:]
         assert "usage" in r.stdout.lower()
 

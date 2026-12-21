@@ -61,7 +61,8 @@ class TestCollectorContract:
 
     def test_help_exits_zero_without_collecting(self, tmp_path):
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "collect_human_genres_zh.py"),
-                            "--help"], capture_output=True, text=True, timeout=60)
+                            "--help"], capture_output=True, text=True, timeout=60,
+                           encoding="utf-8", errors="replace")
         assert r.returncode == 0
         assert "douban" in r.stdout and "notice" in r.stdout
         assert "STATS" not in r.stdout and "条" not in r.stdout.split("options")[0], \
