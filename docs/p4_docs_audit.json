@@ -1,0 +1,484 @@
+{
+ "generated_at": "2026-12-22",
+ "round": "cron回检#38",
+ "scope": [
+  "README.md",
+  "README_EN.md",
+  "docs/MODEL_CARD.md"
+ ],
+ "ground_truth": {
+  "tier_f1": {
+   "tier1": {
+    "report": "ckpt/detector_zh_final/report.json",
+    "field": "f1",
+    "f1": 0.9823
+   },
+   "en": {
+    "report": "ckpt/detector_en_v10/metrics.json",
+    "field": "ind_f1",
+    "f1": 0.9899
+   },
+   "tier3": {
+    "report": "ckpt/detector_cnn_full/report.json",
+    "field": "f1",
+    "f1": 0.9709
+   },
+   "tier0": {
+    "report": "ckpt/detector_tier0/report.json",
+    "field": "f1",
+    "f1": 0.9579
+   },
+   "en_tier0": {
+    "report": "ckpt/detector_en_tier0/report.json",
+    "field": "f1",
+    "f1": 0.9616
+   }
+  },
+  "tier_sizes": {
+   "tier1": {
+    "dir": "detector_zh_final",
+    "files": [
+     "fast.npz",
+     "report.json"
+    ],
+    "bytes": 2774648
+   },
+   "en": {
+    "dir": "detector_en_v10",
+    "files": [
+     "fast.npz",
+     "metrics.json"
+    ],
+    "bytes": 5525143
+   },
+   "tier3": {
+    "dir": "detector_cnn_full",
+    "files": [
+     "model.pt",
+     "report.json"
+    ],
+    "bytes": 1975942
+   },
+   "tier0": {
+    "dir": "detector_tier0",
+    "files": [
+     "fast_nb.npz",
+     "report.json"
+    ],
+    "bytes": 263357
+   },
+   "en_tier0": {
+    "dir": "detector_en_tier0",
+    "files": [
+     "fast_nb.npz",
+     "report.json"
+    ],
+    "bytes": 263366
+   }
+  },
+  "shipped_dirs": {
+   "tier1": "detector_zh_final",
+   "en": "detector_en_v10",
+   "tier3": "detector_cnn_full",
+   "tier0": "detector_tier0",
+   "en_tier0": "detector_en_tier0",
+   "genre_router": "genre_en_v7"
+  },
+  "tracked_ckpt": {
+   "bytes": 24432482,
+   "n_files": 20,
+   "pkl_tracked": []
+  },
+  "router_v7_measured": {
+   "available": true,
+   "n": 882,
+   "correct": 840,
+   "accuracy": 0.9524,
+   "guard_rejected": 2,
+   "rejected": [
+    {
+     "row": 256,
+     "top": "descriptive",
+     "reason": "transcript"
+    },
+    {
+     "row": 723,
+     "top": "colloquial",
+     "reason": "transcript"
+    }
+   ],
+   "sklearn_report_accuracy": 0.9546,
+   "sklearn_test_n": 882,
+   "stale_claim": 0.9535,
+   "stale_claim_correct": 841
+  },
+  "tests_files": 39
+ },
+ "defects": [
+  {
+   "id": "D1",
+   "doc": [
+    "README_EN.md",
+    "docs/MODEL_CARD.md"
+   ],
+   "title": "英文档位表写 en_v5 / 0.9905 / 2.8MB —— 发出去的 pred_en 读的是 detector_en_v10，metrics.json ind_f1 0.9899 / 5.3MB",
+   "why_it_matters": "最贵的那类：文档数字对应一个不在线上的权重（skill: shipped weights must be the ones the docs describe）。中文 README 早已改对，英文 README 与 MODEL_CARD 没跟。",
+   "present_now": false
+  },
+  {
+   "id": "D2",
+   "doc": [
+    "README.md",
+    "README_EN.md"
+   ],
+   "title": "文体路由器「纯 numpy 准确率 0.9535」是形态守卫（2026-12-14）上线前的数字；现测 0.9524（2 条被守卫按 transcript 拒），sklearn 报告 0.9546",
+   "why_it_matters": "同一个量在 README 记最旧值、在 report.json 记另一个值、现跑第三个值 —— 三个数谁也不是「当前」。",
+   "present_now": false
+  },
+  {
+   "id": "D3",
+   "doc": [
+    "README.md",
+    "README_EN.md"
+   ],
+   "title": "硬编码的用例数/文件数过期：中文 README「151 个用例，4 个文件」、英文「75 cases」，实际 tests/ 下 40 个文件、576 passed + 6 skipped",
+   "why_it_matters": "每加一条守卫就要改 README，所以这类计数不该手写 —— 改写成指向 pytest 输出。",
+   "present_now": false
+  },
+  {
+   "id": "D4",
+   "doc": [
+    "README.md",
+    "README_EN.md"
+   ],
+   "title": "ckpt 体积声明过期：中文「7.6MB」、英文「16MB」，git 跟踪的实际是 24.4MB",
+   "why_it_matters": "guard 测试里的「只发 npz、不发 pkl」是对的，但体积声明还停在删 pkl 之前。",
+   "present_now": false
+  },
+  {
+   "id": "D5",
+   "doc": [
+    "README.md",
+    "README_EN.md"
+   ],
+   "title": "目录树列了 src/style_features.py —— 文件不存在（src/ 里是 genre_router.py 没列）",
+   "why_it_matters": "新读者照着树找文件会扑空；genre_router.py 是 v0.5.0 起的主线模块却没出现在树里。",
+   "present_now": false
+  },
+  {
+   "id": "D6",
+   "doc": [
+    "README_EN.md"
+   ],
+   "title": "英文「Expected Accuracy」表写 99.9% / 99.5% / 98% / 96%，中文同表是 98%+ / 95% / 93% / 参考",
+   "why_it_matters": "英文版比实测乐观一整档，是同一份 README 的两种口径。",
+   "present_now": false
+  },
+  {
+   "id": "D7",
+   "doc": [
+    "docs/MODEL_CARD.md"
+   ],
+   "title": "「使用边界」的误报表把英文人类误报写成 9.1% / 12.4% 并标注为已知缺陷 —— 那是 v8 重训前的旧模型；当前 en_v10 ind_fpr 0.55%，外部验证 0.56%",
+   "why_it_matters": "反向的谎：把已经修掉的缺陷当现状写进模型卡，读者会据此放弃英文档（README 外部验证表写的是 0.56%）。",
+   "present_now": false
+  },
+  {
+   "id": "D8",
+   "doc": [
+    "README.md"
+   ],
+   "title": "冷启动写「387 ms」，英文 README / MODEL_CARD 写 575ms；本机复测首检 568.9ms（numpy 导入另 ~210ms）→ 575 那组是对的",
+   "why_it_matters": "同一指标三份文档两个值，旧值偏向好看。",
+   "present_now": false
+  },
+  {
+   "id": "D9",
+   "doc": [
+    "README.md",
+    "README_EN.md"
+   ],
+   "title": "最后更新日期仍是 2026-11-17（三份文档 + 英文一处）",
+   "why_it_matters": "文档最后动过是 12-22，日期说明没跟着改。",
+   "present_now": false
+  }
+ ],
+ "defects_fixed_now": [
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D9"
+ ],
+ "defects_still_present": [],
+ "f1_claims": {
+  "README.md": {
+   "tier1": [
+    {
+     "claimed_f1": 0.9823,
+     "truth_f1": 0.9823,
+     "match": true
+    }
+   ],
+   "en": [
+    {
+     "claimed_f1": 0.9899,
+     "truth_f1": 0.9899,
+     "match": true
+    }
+   ],
+   "tier3": [
+    {
+     "claimed_f1": 0.9709,
+     "truth_f1": 0.9709,
+     "match": true
+    }
+   ],
+   "tier0": [
+    {
+     "claimed_f1": 0.9579,
+     "truth_f1": 0.9579,
+     "match": true
+    }
+   ],
+   "en_tier0": [
+    {
+     "claimed_f1": 0.9616,
+     "truth_f1": 0.9616,
+     "match": true
+    }
+   ]
+  },
+  "README_EN.md": {
+   "en": [
+    {
+     "claimed_f1": 0.9899,
+     "truth_f1": 0.9899,
+     "match": true
+    }
+   ],
+   "tier3": [
+    {
+     "claimed_f1": 0.9709,
+     "truth_f1": 0.9709,
+     "match": true
+    }
+   ],
+   "tier0": [
+    {
+     "claimed_f1": 0.9579,
+     "truth_f1": 0.9579,
+     "match": true
+    }
+   ],
+   "en_tier0": [
+    {
+     "claimed_f1": 0.9616,
+     "truth_f1": 0.9616,
+     "match": true
+    }
+   ]
+  },
+  "docs/MODEL_CARD.md": {
+   "tier1": [
+    {
+     "claimed_f1": 0.9823,
+     "truth_f1": 0.9823,
+     "match": true
+    }
+   ],
+   "en": [
+    {
+     "claimed_f1": 0.9899,
+     "truth_f1": 0.9899,
+     "match": true
+    }
+   ],
+   "tier0": [
+    {
+     "claimed_f1": 0.9579,
+     "truth_f1": 0.9579,
+     "match": true
+    }
+   ],
+   "en_tier0": [
+    {
+     "claimed_f1": 0.9616,
+     "truth_f1": 0.9616,
+     "match": true
+    }
+   ]
+  }
+ },
+ "size_tier_claims": {
+  "README.md": {
+   "tier1": [
+    {
+     "claimed_size": "2.6MB",
+     "actual_mib": 2.65,
+     "match": true
+    }
+   ],
+   "en": [
+    {
+     "claimed_size": "5.3MB",
+     "actual_mib": 5.27,
+     "match": true
+    }
+   ],
+   "tier3": [
+    {
+     "claimed_size": "1.9MB",
+     "actual_mib": 1.88,
+     "match": true
+    }
+   ],
+   "tier0": [
+    {
+     "claimed_size": "260KB",
+     "actual_mib": 0.25,
+     "match": true
+    }
+   ],
+   "en_tier0": [
+    {
+     "claimed_size": "260KB",
+     "actual_mib": 0.25,
+     "match": true
+    }
+   ]
+  },
+  "README_EN.md": {
+   "en": [
+    {
+     "claimed_size": "5.3MB",
+     "actual_mib": 5.27,
+     "match": true
+    }
+   ],
+   "tier3": [
+    {
+     "claimed_size": "1.9MB",
+     "actual_mib": 1.88,
+     "match": true
+    }
+   ],
+   "tier0": [
+    {
+     "claimed_size": "260KB",
+     "actual_mib": 0.25,
+     "match": true
+    }
+   ],
+   "en_tier0": [
+    {
+     "claimed_size": "260KB",
+     "actual_mib": 0.25,
+     "match": true
+    }
+   ]
+  },
+  "docs/MODEL_CARD.md": {
+   "tier1": [
+    {
+     "claimed_size": "2.6MB",
+     "actual_mib": 2.65,
+     "match": true
+    }
+   ],
+   "en": [
+    {
+     "claimed_size": "5.3MB",
+     "actual_mib": 5.27,
+     "match": true
+    }
+   ],
+   "tier0": [
+    {
+     "claimed_size": "260KB",
+     "actual_mib": 0.25,
+     "match": true
+    }
+   ],
+   "en_tier0": [
+    {
+     "claimed_size": "260KB",
+     "actual_mib": 0.25,
+     "match": true
+    }
+   ]
+  }
+ },
+ "tree": {
+  "README.md": {
+   "listed": [
+    "README.md",
+    "README_EN.md",
+    "demo.html",
+    "requirements.txt",
+    "model_zoo.py",
+    "fast_infer.py",
+    "fast_nb.py",
+    "serve.py",
+    "lang_router.py",
+    "humanize_pro.py",
+    "humanize2.py",
+    "evasion_engine.py",
+    "genre_router.py",
+    "export_fast.py",
+    "train_zh_v7.py",
+    "train_en_v8.py",
+    "README.md",
+    "test_detector.py",
+    "test_cli.py",
+    "test_serve.py",
+    "test_ui_logic.py",
+    "MODEL_CARD.md"
+   ],
+   "missing": []
+  },
+  "README_EN.md": {
+   "listed": [
+    "README.md",
+    "README_EN.md",
+    "demo.html",
+    "requirements.txt",
+    "model_zoo.py",
+    "fast_infer.py",
+    "fast_nb.py",
+    "serve.py",
+    "lang_router.py",
+    "humanize_pro.py",
+    "humanize2.py",
+    "evasion_engine.py",
+    "genre_router.py",
+    "export_fast.py",
+    "MODEL_CARD.md"
+   ],
+   "missing": []
+  }
+ },
+ "last_updated": {
+  "README.md": "2026-12-22",
+  "README_EN.md": "2026-12-22",
+  "docs/MODEL_CARD.md": null
+ },
+ "not_checked": [
+  {
+   "claim": "训练数据条数",
+   "detail": "中文 README 3,440 / 英文 README 3,040 / MODEL_CARD 3,375；report.json 的 ai_new=4392 统计口径不同，无法从产物裁决 → 未改，留待人工对口径"
+  },
+  {
+   "claim": "英文分长度 F1（0.9513 / 0.9939 / 0.9894）",
+   "detail": "metrics.json 只有 ind_f1 / ind_fpr / ind_recall，没有分桶值 → 未核"
+  },
+  {
+   "claim": "冷启动毫秒数",
+   "detail": "已实测首检 568.9ms（numpy 导入 208.6ms 另计）；文档值统一到 ~575ms，但该数与机器有关，不是可保证的 SLA"
+  }
+ ]
+}

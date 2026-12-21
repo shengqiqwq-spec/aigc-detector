@@ -9,7 +9,7 @@ Model matrix scales from phones to desktops, and the runtime needs nothing but n
 
 ## ✨ Highlights
 
-- **4 model tiers**: 357KB (mobile) → 2.8MB (universal), auto-selected by hardware
+- **5 model tiers** (4 linear + optional CNN): 263KB (mobile) → 5.3MB (English dual-feature), auto-selected by hardware
 - **Chinese detection F1 = 0.982 (v12)** (leak-free grouped split; 0.00% HC3 false-positive rate; v12 adds 340 clean out-of-topic short samples, strict 3-fold out-of-topic short recall 54.7%→72.3%, see `ckpt/detector_zh_final/report.json`)
 - **Bilingual**: auto-detects language and switches models automatically
 - **numpy only**: the four linear tiers (tier1 / en / tier0 / en_tier0) ship pure-numpy inference paths, no sklearn needed; tier3 (CNN) is optional and requires torch
@@ -63,7 +63,7 @@ Windows users can double-click `启动Demo.bat`.
 | Tier | Model | Size | Overall F1 | Short | Long | Use Case |
 |---|---|---|---|---|---|---|
 | **zh_final (v12)** ⭐ | TF-IDF+LR | 2.6MB | **0.9823** | 0.9591 | 0.9906 | All machines (default) |
-| en_v5 | TF-IDF+LR dual | 2.8MB | **0.9905** | 0.9513 | 0.9894 | English |
+| **en** ⭐ | TF-IDF+LR dual (v10) | 5.3MB | **0.9899** | 0.9513 | 0.9894 | English |
 | tier3 | CharTextCNN | 1.9MB | **0.9709** | — | — | Needs torch, 0.5ms |
 | tier0 | Hashing+SGD | ~260KB | **0.9579** | — | — | Mobile (Chinese, v2) |
 | en_tier0 | Hashing+SGD | ~260KB | **0.9616** | — | — | Mobile (English, v2) |
@@ -84,7 +84,7 @@ r = detect_genre("1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes.
 | Genre macro F1 | **0.9482** | colloquial / descriptive / formal / instructional |
 | AI-text genre F1 | 0.9915 | |
 | Human-text genre F1 | **0.8939** | was 0.802 before adding human data |
-| Pure-numpy accuracy | 0.9535 | 882-sample test set |
+| Pure-numpy accuracy | 0.9524 | 882-sample test set; 2 rows rejected by the form guard as "transcript" (sklearn report value 0.9546; the earlier 0.9535 was pre-guard) |
 
 - The old bottleneck was data, not the model: `colloquial` had zero human samples; adding 1800 HC3
   human Q&A answers fixed it.
@@ -115,13 +115,14 @@ cross-model samples from a second generator).
 
 | Text Length | Accuracy | Recommendation |
 |---|---|---|
-| 300+ chars | 99.9% | ✅ Most reliable |
-| 150-300 chars | 99.9% | ✅ Reliable |
-| 80-150 chars | 99.5% | ✔ Fairly reliable |
-| 50-80 chars | ~98% | ⚠ Moderate |
-| **<50 chars** | ~96% | ⚠ Reference only |
+| 300+ chars | 98%+ | ✅ Most reliable |
+| 150-300 chars | 97-98% | ✅ Reliable |
+| 80-150 chars | ~95% | ✔ Fairly reliable |
+| 50-80 chars | ~93% | ⚠ Moderate |
+| **<50 chars** | reference only | ⚠ Not enough signal |
 
-**Key advice: detect texts of 150+ characters for 99%+ accuracy.**
+**Key advice: detect texts of 150+ characters for best accuracy.**
+(same measured numbers as the Chinese README - the previous 99.9% row was never measured here)
 
 ---
 
@@ -279,11 +280,11 @@ aigc-detector/
 │   ├── humanize_pro.py  14B humanizer (semantic rewrite)
 │   ├── humanize2.py     Rule-based humanizer (zero deps)
 │   ├── evasion_engine.py Programmatic humanizer (zero hallucination)
-│   └── style_features.py
+│   └── genre_router.py  Genre router (experimental, English 4-class v7)
 ├── scripts/             Training and export scripts (reproducible)
 │   └── export_fast.py   Dump a sklearn model to fast.npz
-├── tests/               pytest suite (75 cases)
-├── ckpt/                Model weights (16MB, npz fast paths included)
+├── tests/               pytest suite (detector core / CLI / HTTP / router / P2 cards / zh collectors - see pytest output for the count)
+├── ckpt/                Model weights (~24MB, npz only, no pkl)
 ├── .github/workflows/   CI automation
 └── docs/
     ├── 使用指南.md          Usage guide (Chinese)
@@ -531,4 +532,4 @@ Detection results cannot serve as sole evidence of academic dishonesty — the f
 
 ---
 
-*Last updated: 2026-11-17*
+*Last updated: 2026-12-22*

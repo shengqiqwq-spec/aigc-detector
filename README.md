@@ -9,7 +9,7 @@
 
 ## ✨ 核心亮点
 
-- **4 个模型档位**：357KB 手机版 → 2.8MB 通用版，按硬件自动选择
+- **5 个模型档位**（4 个线性档 + 1 个可选 CNN）：263KB 手机版 → 5.3MB 英文双特征，按硬件自动选择
 - **中文检测 F1 = 0.982（v12）**（分组防泄漏独立集，HC3 人类误报 0.00%；v12 新增 340 条话题外短样本，严格 3 折话题外短文本召回 54.7%→72.3%，见 `ckpt/detector_zh_final/report.json`；`docs/能力边界说明.md` 有二分类/来源归因两个口径的诚实对比）
 - **中英双语**：自动识别语言，自动切换模型
 - **只要 numpy**：tier1 / en / tier0 / en_tier0 四个线性档位都带纯 numpy 推理路径，不用装 sklearn；tier3（CNN）是可选档，需要 torch（默认不启用）
@@ -117,7 +117,7 @@ v0.5.0 会把中文强行分到 4 个英文类别之一并标 `reliable=True`，
 | 文体分类 macro F1 | **0.9482** | colloquial / descriptive / formal / instructional 四类 |
 | AI 文本文体 F1 | 0.9915 | |
 | 人类文本文体 F1 | **0.8939** | 旧版 0.802，补真人语料后提升 |
-| 纯 numpy 准确率 | 0.9535 | 882 条测试集 |
+| 纯 numpy 准确率 | 0.9524 | 882 条测试集；其中 2 条被形态守卫按"对白"拒（sklearn 报告值 0.9546，早先写的 0.9535 是加守卫前的口径） |
 
 - 旧版瓶颈是数据不是模型：colloquial 类原为零真人样本，补入 1800 条 HC3 真人问答后提升。
 - **边界**：这是"文体分类"实验功能，不等于检测准确率提升；`confidence < 0.45` 视为不可靠，
@@ -408,18 +408,18 @@ aigc-detector/
 │   ├── humanize_pro.py  14B 降AI（语义级重写）
 │   ├── humanize2.py     规则降AI（零依赖）
 │   ├── evasion_engine.py 程序化降AI（零幻觉）
-│   └── style_features.py
+│   └── genre_router.py  文体路由器（实验性，英文 4 类 v7）
 ├── scripts/             训练与导出脚本（可复现，路径可移植）
 │   ├── export_fast.py   把 sklearn 模型导出为 fast.npz
 │   ├── train_zh_v7.py   中文检测器（线上版本）
 │   ├── train_en_v8.py   英文检测器（线上版本）
 │   └── README.md        训练脚本说明
-├── tests/               pytest 测试（151 个用例，4 个文件）
+├── tests/               pytest 测试（检测核心 / CLI / HTTP / 路由器 / P2 指标卡 / 中文采集守卫；具体条数见 pytest 输出）
 │   ├── test_detector.py 检测核心、文体、改写完整性
 │   ├── test_cli.py      CLI、语言路由、机型探测、公文语域
 │   ├── test_serve.py    起真进程打 HTTP
 │   └── test_ui_logic.py Gradio 回调
-├── ckpt/                模型权重（7.6MB，含纯 numpy npz）
+├── ckpt/                模型权重（约 24MB，仅 npz、无 pkl）
 ├── .github/workflows/   CI（Ubuntu/Windows × Py3.11/3.13/3.14 + 纯 numpy）
 └── docs/
     ├── 使用指南.md
@@ -453,9 +453,9 @@ taskkill /F /PID <PID>
 那是 Python 导入 sklearn 的开销（单这一项就 1.2 秒），不是模型慢。
 
 **已优化**：模型以 `fast.npz`（纯数组格式）发布，加载时不碰 sklearn，
-冷启动从 **1719 ms 降到 387 ms**（5 次实测中位）。
+冷启动从 **1719 ms 降到约 575 ms**（2026-12-22 本机复测首检 569 ms，含 numpy 导入另 ~210 ms）。
 
-**仓库里只发 npz，不发 sklearn 原件。** 四个档位加起来 8MB（带 pkl 是 36MB），
+**仓库里只发 npz，不发 sklearn 原件。** 四个线性档位加起来 8.4MB（整个 ckpt/ 含历史英文档与文体路由器约 24MB；带 pkl 是 36MB），
 clone 体积小 78%。想自己重训的用户生成 pkl 后跑 `scripts/export_fast.py`
 转成 npz 即可，也可以用 `_load_joblib` 的 sklearn 回退路径。
 
@@ -476,7 +476,7 @@ python scripts/export_fast.py ckpt/detector_en_v5 --dual      # 双特征 TF-IDF
 python scripts/export_fast.py ckpt/detector_tier0 --nb        # Hashing+NB 轻量档
 ```
 
-四个档位都已覆盖。冷启动 1719 ms → **387 ms**，热路径（各 500 次实测中位）:
+四个档位都已覆盖。冷启动 1719 ms → **约 575 ms**，热路径（各 500 次实测中位）:
 
 | 档位 | sklearn 路径 | 纯 numpy 路径 |
 |---|---|---|
@@ -653,4 +653,4 @@ HC3 数据集是 2022 年 GPT-3.5 风格，对当代模型输出识别率极低�
 
 ---
 
-*最后更新：2026-11-17*
+*最后更新：2026-12-22*
