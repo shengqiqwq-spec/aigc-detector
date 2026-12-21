@@ -2115,7 +2115,8 @@ report 的 `ai_new=4392` 是另一种口径 → 不裁决）、英文分长度 F
 
 **D. 没做的**：未改 ckpt / `docs/*.json` 指标 / genre_v8 / genre_v9_zh / 切分 / 训练 / 语料 / 规则 / claim_gate；
 未动 P2/P3 结论（eligible 仍 `['descriptive']`，P3 前置 1/2）；中文缺口与五项待拍板不变。
-测试 **576 → 593 passed / 6 skipped**。
+测试 **576 → 593 passed / 6 skipped**。推送后 CI run `50842326856` **7/7 绿**
+（ubuntu/windows × 3.11/3.13/3.14 六个 test job + numpy-only）。
 
 ---
 
