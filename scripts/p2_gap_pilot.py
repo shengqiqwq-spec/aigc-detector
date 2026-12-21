@@ -299,9 +299,6 @@ def main():
         "colloquial": int(gb["colloquial_ai_test"]["need"]),
     }
 
-    import random
-    rng = random.Random(args.seed)
-
     import openvino_genai as ovg
     t0 = time.time()
     pipe = ovg.LLMPipeline(MODEL_DIR, args.device)
@@ -400,7 +397,7 @@ def main():
             t1 = time.time()
             try:
                 raw = str(pipe.generate(prompt, cfg))
-            except Exception as e:  # 单条失败不拖垮整轮
+            except Exception:  # 单条失败不拖垮整轮
                 filtered["generate_error"] = filtered.get("generate_error", 0) + 1
                 continue
             gen_s = time.time() - t1

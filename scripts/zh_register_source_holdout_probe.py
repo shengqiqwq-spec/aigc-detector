@@ -48,7 +48,6 @@ from sklearn.metrics import roc_auc_score  # noqa: E402
 
 import zh_long_colloquial_probe as L  # noqa: E402
 import zh_topic_written_neg_probe as T  # noqa: E402
-import zh_topic_written_neg_supply as S  # noqa: E402
 import zh_wiki_layout_norm_probe as W  # noqa: E402
 import zh_multi_written_neg_probe as M  # noqa: E402
 

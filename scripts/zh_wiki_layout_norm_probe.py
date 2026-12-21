@@ -251,7 +251,6 @@ def main():
         v9 += L.load_jsonl(os.path.join(V9, name + ".jsonl"))
     v9_human = [r for r in v9 if r["is_ai"] == 0]
     neg = [r for r in v9_human if r["top"] != "colloquial"]
-    neg_topic = [r for r in neg if r["gkey"] in ("v2ex:movie", "v2ex:tv")]
 
     sess_d = requests.Session()
     sess_d.headers.update({"User-Agent": L.UA, "Referer": L.REFERER})

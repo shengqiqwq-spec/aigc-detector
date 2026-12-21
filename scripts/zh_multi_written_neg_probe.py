@@ -37,7 +37,6 @@ import numpy as np  # noqa: E402
 
 import zh_long_colloquial_probe as L  # noqa: E402
 import zh_topic_written_neg_probe as T  # noqa: E402
-import zh_topic_written_neg_supply as S  # noqa: E402
 import zh_wiki_layout_norm_probe as W  # noqa: E402
 
 ROOT = L.ROOT

@@ -93,7 +93,6 @@ gap = ai_f1 - hu_f1
 print(f"test macro={macro:.4f} acc={acc:.4f} AI_f1={ai_f1:.4f} human_f1={hu_f1:.4f} gap={gap:.4f}")
 
 # 逐类（AI 侧 / 人类侧）——回答"哪一类是短板"
-from collections import Counter
 per = {}
 for cls in sorted(set(yte)):
     m = np.array(yte) == cls

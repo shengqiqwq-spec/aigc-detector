@@ -234,7 +234,6 @@ def main():
         r["_how"] = how
         hows[how] += 1
 
-    old_tr = {norm(r["text"]) for r in pool if r["_old_split"] in ("train", "val")}
     sp = split(pool)
 
     # 关键检查: 修 gkey 是否真的改变了排序/分组？(每个源文件恰好只有一个生成器 →

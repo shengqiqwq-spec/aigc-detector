@@ -17,7 +17,6 @@
 """
 import argparse
 import collections
-import html
 import json
 import os
 import re
@@ -26,8 +25,6 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
-
-import numpy as np  # noqa: E402
 
 import zh_long_colloquial_probe as L  # noqa: E402
 import zh_topic_written_neg_probe as T  # noqa: E402
@@ -220,7 +217,6 @@ def main():
 
     long_c = T.clean_rows(long_rows)
     wiki_c = T.clean_rows(wiki_rows)
-    wiki_aligned = [dict(r, gkey="douban_review:%s" % r["subject_id"]) for r in wiki_rows]
     wiki_c_aligned = [dict(r, gkey="douban_review:%s" % r["subject_id"]) for r in wiki_c]
     long_aligned_t = [dict(r) for r in long_c]
 
