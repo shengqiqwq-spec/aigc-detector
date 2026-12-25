@@ -58,6 +58,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `zh_gap_source_audit.py` | 回检#25：只读 + 小样本连通性探测（**不采集语料**）—— 中文两个缺口的盘上存量 + 豆瓣短评接口产出率 + formal 第二源候选站能否拿 HTML 全文 | `docs/zh_gap_source_audit.json`（盘上短社交评论 0 / formal 单源 v2ex:jobs；豆瓣需 Referer、44/60 过稿 73%、150 条≈11 请求但需 ≥11 部影片；formal 3/4 站可取全文；10 条守卫 `tests/test_zh_gap_source_audit.py`） |
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 | `p2_human_source_holdout.py` | 回检#27：只读人类侧「留出来源」审计（LOSO）—— 按 gkey 真人来源整组留出（formal 3 / instructional 4 / descriptive 3 个 SE 站；colloquial 100 个 HC3 题目 id → 5 折），在三个阈值口径（frozen / oof / cross_generator 的 in_sample）下量未见来源误报，并用「见过来源随机留 1/3 真人」做对照 | `docs/p2_human_source_holdout.json`（**descriptive 1.69% → 5.09%（14/275，最坏 movies 7.37%）越过 ≤5% 线**；formal 3.30%→8.44%（politics 15.33%）；instructional 0.94%；colloquial 0%（同平台）；对照 0.42/1.39/0.35/0.24% → 是来源泛化不是样本量；AI 召回不受影响；in_sample 阈值口径偏松；15 条守卫 `tests/test_p2_human_source_holdout.py`） |
+| `zh_rebuild_preview.py` | 回检#55：只读「中文切分重建预演」—— 复刻 builder 三臂（A0 现规则 / A1 去重键改「前 160 字」 / A2 再并入暂存 313）× 同一超参网格重训路由器 × 4 个切分种子 | `docs/zh_rebuild_preview.json`（A0 逐行复现冻结切分与指标；A1 近重复 11→0；门禁 3 仍不过（最高人类 F1 0.7966）；并入效应在切分噪声内；14 条守卫 `tests/test_zh_rebuild_preview.py`） |
 
 ## 复现完整流程
 
