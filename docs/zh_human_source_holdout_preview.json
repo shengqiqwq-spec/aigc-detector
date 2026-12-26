@@ -1,0 +1,237 @@
+{
+ "script": "scripts/zh_human_source_holdout_preview.py",
+ "read_only": true,
+ "wrote_only": "docs/zh_human_source_holdout_preview.json",
+ "arm": "A2_prefix160_plus_staged313",
+ "rule": "在内存里用 zh_rebuild_preview.build_split(dedupe_prefix=True, with_staged=True) 重建 A2 池（池 1610 / train 1126 / val 161 / test 323）；拟合配置固定为 §1.47 A2 在 val 上选出的那个，不重选、test 只报告",
+ "config": {
+  "ngram": [
+   2,
+   5
+  ],
+  "max_features": 80000,
+  "min_df": 2,
+  "C": 30
+ },
+ "base_reproduces_preview": true,
+ "base_test": {
+  "test_n": 323,
+  "macro_f1": 0.7812,
+  "human_f1": 0.7139,
+  "ai_f1": 0.8274,
+  "human_recall_by_class": {
+   "colloquial": {
+    "n": 27,
+    "recall": 0.2222
+   },
+   "descriptive": {
+    "n": 43,
+    "recall": 0.814
+   },
+   "formal": {
+    "n": 41,
+    "recall": 0.9512
+   },
+   "instructional": {
+    "n": 31,
+    "recall": 0.9355
+   }
+  }
+ },
+ "min_source_n": 20,
+ "control_rule": "同配置从 train 的该类真人里随机留出 1/3（种子 0）重拟合，在留出的行上量同一比例",
+ "classes": {
+  "colloquial": {
+   "human_n": 115,
+   "human_sources": {
+    "v2ex": 45,
+    "douban": 43,
+    "hc3": 27
+   },
+   "sources_ge_min": [
+    "douban",
+    "hc3",
+    "v2ex"
+   ],
+   "loso": {
+    "douban": {
+     "n_held": 43,
+     "n_removed_from_train": 29,
+     "n_removed_from_test": 13,
+     "recall_own_class": 0.0698,
+     "pred_dist": {
+      "descriptive": 40,
+      "colloquial": 3
+     },
+     "test_excl_source": {
+      "test_n": 310,
+      "macro_f1": 0.7931,
+      "human_f1": 0.7028,
+      "ai_f1": 0.8219
+     }
+    },
+    "hc3": {
+     "n_held": 27,
+     "n_removed_from_train": 18,
+     "n_removed_from_test": 6,
+     "recall_own_class": 0.0741,
+     "pred_dist": {
+      "descriptive": 21,
+      "instructional": 3,
+      "colloquial": 2,
+      "formal": 1
+     },
+     "test_excl_source": {
+      "test_n": 317,
+      "macro_f1": 0.7876,
+      "human_f1": 0.7462,
+      "ai_f1": 0.8089
+     }
+    },
+    "v2ex": {
+     "n_held": 45,
+     "n_removed_from_train": 32,
+     "n_removed_from_test": 8,
+     "recall_own_class": 0.0,
+     "pred_dist": {
+      "descriptive": 27,
+      "instructional": 18
+     },
+     "test_excl_source": {
+      "test_n": 315,
+      "macro_f1": 0.777,
+      "human_f1": 0.6557,
+      "ai_f1": 0.8277
+     }
+    }
+   },
+   "control_random_third_of_train_humans": {
+    "seed": 0,
+    "n_held": 26,
+    "recall_own_class": 0.0385,
+    "test": {
+     "test_n": 323,
+     "macro_f1": 0.755,
+     "human_f1": 0.6507,
+     "ai_f1": 0.8169
+    }
+   },
+   "mean_loso_recall_own_class": 0.048,
+   "worst_source": "v2ex",
+   "worst_source_recall": 0.0,
+   "gap_loso_minus_control": 0.0095
+  },
+  "descriptive": {
+   "human_n": 218,
+   "human_sources": {
+    "v2ex": 218
+   },
+   "sources_ge_min": [
+    "v2ex"
+   ],
+   "cannot_loso": "single_source"
+  },
+  "formal": {
+   "human_n": 226,
+   "human_sources": {
+    "v2ex": 116,
+    "jwc_jnu": 69,
+    "moe": 39,
+    "chinatax": 2
+   },
+   "sources_ge_min": [
+    "jwc_jnu",
+    "moe",
+    "v2ex"
+   ],
+   "loso": {
+    "jwc_jnu": {
+     "n_held": 69,
+     "n_removed_from_train": 42,
+     "n_removed_from_test": 16,
+     "recall_own_class": 0.942,
+     "pred_dist": {
+      "formal": 65,
+      "instructional": 2,
+      "descriptive": 2
+     },
+     "test_excl_source": {
+      "test_n": 307,
+      "macro_f1": 0.7763,
+      "human_f1": 0.7097,
+      "ai_f1": 0.828
+     }
+    },
+    "moe": {
+     "n_held": 39,
+     "n_removed_from_train": 25,
+     "n_removed_from_test": 12,
+     "recall_own_class": 1.0,
+     "pred_dist": {
+      "formal": 39
+     },
+     "test_excl_source": {
+      "test_n": 311,
+      "macro_f1": 0.7829,
+      "human_f1": 0.725,
+      "ai_f1": 0.828
+     }
+    },
+    "v2ex": {
+     "n_held": 116,
+     "n_removed_from_train": 87,
+     "n_removed_from_test": 13,
+     "recall_own_class": 0.0431,
+     "pred_dist": {
+      "instructional": 97,
+      "descriptive": 12,
+      "formal": 5,
+      "colloquial": 2
+     },
+     "test_excl_source": {
+      "test_n": 310,
+      "macro_f1": 0.7899,
+      "human_f1": 0.7237,
+      "ai_f1": 0.8394
+     }
+    }
+   },
+   "control_random_third_of_train_humans": {
+    "seed": 0,
+    "n_held": 52,
+    "recall_own_class": 0.9423,
+    "test": {
+     "test_n": 323,
+     "macro_f1": 0.7816,
+     "human_f1": 0.7139,
+     "ai_f1": 0.828
+    }
+   },
+   "mean_loso_recall_own_class": 0.6617,
+   "worst_source": "v2ex",
+   "worst_source_recall": 0.0431,
+   "gap_loso_minus_control": -0.2806
+  },
+  "instructional": {
+   "human_n": 183,
+   "human_sources": {
+    "v2ex": 183
+   },
+   "sources_ge_min": [
+    "v2ex"
+   ],
+   "cannot_loso": "single_source"
+  }
+ },
+ "caveats": [
+  "只读预演：未并入暂存、未改 genre_v9_zh / genre_human_zh / ckpt、未落盘模型、未重切分冻结数据",
+  "A2 是预演臂、未拍板（§1.47 新增待拍板 A1 vs A2）→ 本报告不是立项/发布依据",
+  "来源粒度偏粗：v2ex 按平台合并（formal 全 jobs 节点 / colloquial 跨多个节点混算）、hc3 按平台合并（题目 id 不拆）→ 与 §1.33 英文的站点级留出相比更粗，数字只作上界参考",
+  "formal 的 chinatax 只有 2 条（< min_source_n=20）不单留，只在其它源的拟合里出现",
+  "留出来源是把该源从 train∪val∪test 一起抽走 → test_excl_source 的 macro/human_f1 是「去掉该源之后的子集」上的数字，与 base_test 不可直接相减",
+  "对照只从 train 留 1/3（样本量比 LOSO 小）→ gap 里含样本量成分；§1.33 英文用同口径算过这个成分只有几 pt，不足以解释 8pt 以上的差",
+  "门禁 3 结论不变：A2 的 4 类人类 F1 仍 <0.80（§1.47），本报告只回答「换来源掉多少」，不翻案",
+  "colloquial 的人类召回在 base test 就只有 0.2222、对照也只有 0.0385 —— 它的短板是标签轴混淆（§1.11 / 门禁 7），留出来源这一维量不出东西（gap 只有 +0.01 点）→ 别读成「colloquial 没有来源问题」",
+  "没有「留出」这回事的类（descriptive/instructional 人类全 v2ex）在本池上无法测跨来源泛化"
+ ]
+}
