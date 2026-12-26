@@ -212,3 +212,15 @@ class TestNoApprovalLanguageAndScope:
                            text=True, encoding="utf-8", errors="replace", timeout=120)
         assert r.returncode == 0, r.stderr
         assert "门禁 8" in r.stdout
+
+    def test_help_survives_cp1252_console(self):
+        """CI 的 windows runner 是 cp1252 控制台：__main__ 不 reconfigure 就会 UnicodeEncodeError。
+
+        回检#57 首推 CI run 51932840454 三个 windows 任务就是这么红的（1 failed/639 passed），
+        本地中文 UTF-8 终端看不出来 —— 这条守卫在本地就把它按住。
+        """
+        env = dict(os.environ, PYTHONIOENCODING="cp1252")
+        r = subprocess.run([sys.executable, SCRIPT, "--help"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace", timeout=120, env=env)
+        assert r.returncode == 0, "cp1252 控制台下 __main__ 打印崩了:\n%s" % r.stderr[-800:]
+        assert "UnicodeEncodeError" not in r.stderr
