@@ -1,7 +1,7 @@
 # 文体路由 + 分文体检测器 — 长期研发计划（活文档）
 
 > **⚠️ 生命周期约束：本文件为长期文档，直到本计划全部任务执行完毕（见 §8 完成定义）方可归档删除。在此之前禁止删除。**
-> 制定日期：2026-11-22 ｜ 最近更新：2026-12-26 18:00 ｜ 状态：🔄 开发中
+> 制定日期：2026-11-22 ｜ 最近更新：2026-12-27 00:00 ｜ 状态：🔄 开发中
 > 架构目标：`文体识别AI（前置路由）` → `按文体选择专用AIGC检测器`
 > 原则：每个分项独立可验证、独立发布；任一环节不达标即回滚，不硬上。
 
@@ -2236,6 +2236,52 @@ HTTP 段会起一个临时 `serve.py`，跑完 terminate）。
 
 ---
 
+### 1.50 门禁 8 的阈值口径账：`cthr` 换 oof 后 formal 100%→97.6%、**descriptive 96%→82.7%**（2026-12-27 00:00 回检#58）
+
+- **为什么查**：§1.33 E 查出 `p2_clean_eval.cross_generator` 的判定阈值 `cthr` 是
+  `pick_threshold(拟合内预测)`（**不是 oof**）→ 系统性偏松（未见来源误报 formal 26.2% / descriptive 42.2%），
+  而它抬高的恰好是 **recall** —— §1.18 的 formal **100%(42)** / descriptive **96%(75)** 就是这阈值下算的。
+  修法（`cthr` 改 oof）在 §1.33 E 写着「未做，等主人确认」，**到今天还没动**。
+  本轮做只读预演：`scripts/p2_cross_generator_thr_preview.py` → `docs/p2_cross_generator_thr_preview.json`
+  （**同一个 keep 拟合、同一批 held_out 行，只换阈值口径**；`import p2_clean_eval as pe` 直接复用
+  `pe.pick_threshold` / `pe.cv_threshold` / `pe.fit_predict`，口径不可能漂）。
+- **现状口径逐位复现**：formal `cthr 0.14` → recall **1.0 (42)**；descriptive `cthr 0.12` → **0.96 (75)**
+  → 与 `docs/p2_clean_eval.json` 的 `cross_generator` 完全一致（预演可信）。
+
+| 文体 | 留出生成器 / n | keep（AI/人） | cthr in-sample | cthr **oof** | 召回 in-sample | 召回 **oof** | 差 | 发布阈值套上（诊断） | held 最低/中位分 | oof 真人误报 @in / @oof |
+|---|---|---|---|---|---|---|---|---|---|---|
+| formal | qwen2.5-1.5b / 42 | 395 (36/359) | 0.14 | **0.23** | 1.0000 | **0.9762** | **−2.38 pp** | 0.22→0.9762 | 0.2030 / 0.7942 | 1.67% / 0.0% |
+| descriptive | Qwen2.5-1.5B-OV-GPU / 75 | 243 (27/216) | 0.12 | **0.17** | 0.9600 | **0.8267** | **−13.33 pp** | 0.49→**0.0533** | **0.0617** / 0.2549 | **5.56%** / 0.0% |
+| instructional | qwen2.5-1.5b / 6 | 447 (21/426) | — | — | — | — | — | — | — | 与 p2_clean_eval 同一进入条件（held<8）→ 同 `cross=None` |
+| colloquial | VL-30B / 16 | 645 (**0**/645) | — | — | — | — | — | — | — | 留出后 keep 无 AI 行 → 同 `cross=None` |
+
+- **三条结论**：
+  1. **in-sample 阈值确实比 oof 松**（0.14<0.23 / 0.12<0.17，差 −0.09 / −0.05）——§1.33 E 的缺陷方向验实；
+     descriptive 的 in-sample 阈值在 **oof 真人**上放过 **5.56%**（>5% 门禁 2 目标线）→ 它本来就不能当发布阈值。
+     oof 阈值下两侧都是 **0 误报 / oof AI 召回 1.0** → oof 口径自洽。
+  2. **换 oof 后两个已声明数字都掉**：formal **100→97.62%（42→41 条，唯一漏的那条 0.2030 就卡在 oof 0.23 下方）**，
+     descriptive **96→82.67%（75→62 条）**。descriptive 掉得狠的机理是 **留出的正好是 test 里占多数的生成器**
+     （75/82）→ keep 的 AI 侧只剩 **27 条 VL-30B**，模型学到「VL-30B 味」，held 的 1.5B 行中位分只有 **0.2549**、
+     最低 **0.0617** → 「96%」是靠阈值压到 0.12 才凑出来的。
+  3. **所以「descriptive 跨生成器 96%」是阈值口径产物，不是模型能力**；formal 的 100% 相对稳（只少 1 条）。
+     注：把**发布阈值 0.49** 套在这个跨生成器模型的分上只剩 **5.33%** —— 那是**诊断**（不是同一拟合、
+     模型只见过 VL-30B），**不可引用**，只用来显示 held 行分数有多低。JSON 里已写死「不可引用」。
+- **对发布的影响**：**descriptive 的主结论不受影响**（test F1 0.9878 / 误报 1.69% 是同拟合 + oof 阈值，
+  与 `cross_generator` 无关）；要改的是**跨生成器那一格的引用口径**。在主人拍板 `cthr` 改 oof 之前，
+  引用 formal 100%(42) / descriptive 96%(75) 必须同时写「in-sample 阈值口径，§1.50 预演显示偏松」。
+- **未动**：`scripts/p2_clean_eval.py`、`docs/p2_clean_eval.json`（`cross_generator` 仍 1.0 / 0.96、frozen 阈值
+  0.22 / 0.49、descriptive F1 0.9878 逐位不变）、`genre_v8`、`ckpt`、切分、§7 规则、`claim_gate`
+  （`eligible=['descriptive']`、P3 前置 1/2 不变）。
+- 守卫 `tests/test_p2_cross_generator_thr_preview.py` **19 条**（冻结两格逐位复现 / 阈值方向 in<oof 且差值
+  −0.09·−0.05 / in-sample 阈值在 oof 上放过真人 descriptive 5.56%>5% / oof 阈值 0 误报且 AI 召回 1.0 /
+  formal 0.9762·−2.38pp·最小分 0.2030 / descriptive 0.8267·−13.33pp·中位 0.2549 / 0.49 诊断 0.0533 且
+  JSON 必须写「不可引用」/ instructional held=6<8 与 colloquial keep_ai=0 记 skip / `claim_gate` 与
+  `p2_clean_eval.json` 未动 / 脚本只写自己 JSON 且复用 `pe` 函数 / `--help` rc0 + **cp1252 控制台仍 rc0**）
+  → 测试 665→**684 passed / 6 skipped**；`docs/p4_docs_audit.json` 重生成（tests_files 45→46，仅此 1 字段变）。
+
+
+---
+
 ## §2 总体架构
 
 ```
@@ -2490,7 +2536,7 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 3. 文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据
 4. 第二批同类数据无泛化（历史教训）→ 立即回滚，不加数据
 5. 任一阶段导致现有测试失败 → 立即修复或回退，不得带病发布。
-   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → 208 → 218 → 221 → 235 → 242 → 248 → 257 → 263 → 268 → 275 → 284 → 292 → 318 → 338 → **379 passed / 6 skipped**（2026-12-18 12:00）→ **389 passed / 6 skipped**（2026-12-18 18:00）→ **416 passed / 6 skipped**（2026-12-19 00:00）→ **431 passed / 6 skipped**（2026-12-19 06:00）→ **436 passed / 6 skipped**（2026-12-19 12:00）→ **447 passed / 6 skipped**（2026-12-19 18:00）→ **461 passed / 6 skipped**（2026-12-20 00:00）→ **478 passed / 6 skipped**（2026-12-20 06:00）→ **493 passed / 6 skipped**（2026-12-20 12:00）→ **512 passed / 6 skipped**（2026-12-20 18:00）→ **535 passed / 6 skipped**（2026-12-21 00:00）→ **555 passed / 6 skipped**（2026-12-21 06:00）→ **575 passed / 6 skipped**（2026-12-21 12:00）→ **576 passed / 6 skipped**（2026-12-21 18:00，+lint 守卫 1 条）→ **593 passed / 6 skipped**（2026-12-22 00:00，+p4 文档一致性守卫 17 条）→ **609 passed / 6 skipped**（2026-12-22 06:00，+p4 文档命令实测守卫 16 条）→ **612 passed / 6 skipped**（2026-12-25 18:00，+§9 表格结构守卫 3 条）→ **615 passed / 6 skipped**（2026-12-26 00:00，+跨切分近重复守卫 3 条，§1.46）→ **629 passed / 6 skipped**（2026-12-26 06:00，+中文切分重建预演守卫 14 条，§1.47）→ **643 passed / 6 skipped**（2026-12-26 12:00，+中文人类侧留出来源预演守卫 14 条，§1.48）→ **664 passed / 6 skipped**（2026-12-26 18:00，+中文 AI provenance 审计守卫 21 条，§1.49）→ **665 passed / 6 skipped**（2026-12-26 18:00，+cp1252 控制台守卫 1 条，修 CI run `51932840454` 的 windows 红线）
+   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → 208 → 218 → 221 → 235 → 242 → 248 → 257 → 263 → 268 → 275 → 284 → 292 → 318 → 338 → **379 passed / 6 skipped**（2026-12-18 12:00）→ **389 passed / 6 skipped**（2026-12-18 18:00）→ **416 passed / 6 skipped**（2026-12-19 00:00）→ **431 passed / 6 skipped**（2026-12-19 06:00）→ **436 passed / 6 skipped**（2026-12-19 12:00）→ **447 passed / 6 skipped**（2026-12-19 18:00）→ **461 passed / 6 skipped**（2026-12-20 00:00）→ **478 passed / 6 skipped**（2026-12-20 06:00）→ **493 passed / 6 skipped**（2026-12-20 12:00）→ **512 passed / 6 skipped**（2026-12-20 18:00）→ **535 passed / 6 skipped**（2026-12-21 00:00）→ **555 passed / 6 skipped**（2026-12-21 06:00）→ **575 passed / 6 skipped**（2026-12-21 12:00）→ **576 passed / 6 skipped**（2026-12-21 18:00，+lint 守卫 1 条）→ **593 passed / 6 skipped**（2026-12-22 00:00，+p4 文档一致性守卫 17 条）→ **609 passed / 6 skipped**（2026-12-22 06:00，+p4 文档命令实测守卫 16 条）→ **612 passed / 6 skipped**（2026-12-25 18:00，+§9 表格结构守卫 3 条）→ **615 passed / 6 skipped**（2026-12-26 00:00，+跨切分近重复守卫 3 条，§1.46）→ **629 passed / 6 skipped**（2026-12-26 06:00，+中文切分重建预演守卫 14 条，§1.47）→ **643 passed / 6 skipped**（2026-12-26 12:00，+中文人类侧留出来源预演守卫 14 条，§1.48）→ **664 passed / 6 skipped**（2026-12-26 18:00，+中文 AI provenance 审计守卫 21 条，§1.49）→ **665 passed / 6 skipped**（2026-12-26 18:00，+cp1252 控制台守卫 1 条，修 CI run `51932840454` 的 windows 红线）→ **684 passed / 6 skipped**（2026-12-27 00:00，+cross_generator 阈值口径预演守卫 19 条，§1.50）
 
 > 门禁 2 的比较基准（2026-12-12 18:00 起）：英文通用模型在 `genre_v7/test` 上的人类误报为
 > 16.4%（formal 28.1% / descriptive 33.3% / instructional 17.3% / colloquial 0.0%）。
@@ -2580,6 +2626,12 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
    单一生成器 26 条 <30 且混 15 条未知行）。审计 `scripts/zh_ai_provenance_audit.py` →
    `docs/zh_ai_provenance_audit.json`；守卫 `tests/test_zh_ai_provenance_audit.py`（21 条）。
    中文要出任何跨生成器/留出生成器数字，先按 §1.49 的三条修法之一解决 provenance。
+
+   **2026-12-27 00:00 阈值口径补记（回检#58，§1.50）**：门禁 8 还只管「生成器标签真不真」，
+   没管「阈值怎么定」。`p2_clean_eval.cross_generator` 的 `cthr` 是 **in-sample** `pick_threshold`
+   （§1.33 E 查出偏松），只读预演换成 oof 后：**formal 100%→97.62%(42)**、**descriptive 96%→82.67%(75)**
+   （descriptive 的 in-sample 阈值 0.12 在 oof 真人上放过 5.56%）→ 引用英文跨生成器数字必须写阈值口径；
+   descriptive 那格**只能当「阈值口径产物」**，formal 相对稳。改 `cthr` 仍等主人拍板（未动代码与 JSON）。
 
    ---
 
@@ -2674,3 +2726,4 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 | 2026-12-26 06:00 | cron回检#55 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **中文切分「重建预演」（§1.47，只读）**：`scripts/zh_rebuild_preview.py`→`docs/zh_rebuild_preview.json`；自回检#54 之后无新提交 —— 本地 HEAD `ae1fc5c`（树 `cc9f7a96`）**与远端 HEAD `ddd57e5a` 的 tree sha 逐位相同（同一棵树）**；`D:/ai_train/venv` 跑 `-m pytest -q` **629 passed / 6 skipped**（64.6s）与 §7 新基线一致；`gh run list --limit 5` **5 次 CI 全 success**（最近 `51812057222` @ `ddd57e5a`）；机读产物未变：`p2_clean_eval.json`/`p2_threshold_budget.json` 的 `claim_gate` 仍 `eligible_genres=[descriptive]`/`observation_only=[formal,instructional,colloquial]`/`p3_precondition=1/2`、`gate6_openness.json` 13/550=**2.36%**、`p4_walkthrough_verify.json` `ok=true`；①**重建器忠实**：A0 现规则重建**逐行复现**冻结切分（pool 1551 / 1085-156-310）且 4 类 0.7889·人类 0.7282、3 类 0.9157·0.921 与 `ckpt/genre_zh*/report.json` **逐位一致**，A0 仍带 **11 组近重复**（§1.46 缺陷在重建器里复现）；②**去重修复（§1.46 修法）**：A1 去重键改「归一化前 160 字」→ pool **1535**（−16 条 raw/clean 双胞胎）、跨切分近重复 **11→0**、逐字泄漏 0（切分 1074/154/307）；③**并入暂存 313**：A2=A1+豆瓣 150(→colloquial 人类)+通知 163(→formal 人类) → pool **1610**、1126/161/323、近重复仍 0；④**门禁 3 结论不变**：三臂 4 类人类 F1 **0.7282/0.7799/0.7139 全部 <0.80**；⑤**并入效应在切分噪声里**：同池同配平只换分组种子（seed 23=默认，逐位复现主臂），4 种子 A2−A1（4 类 macro）= **−0.0472/+0.0340/+0.0062/+0.0293**（两负两正）、8 个臂×种子组合人类 F1 全 <0.80（最高 0.7966）；⑥并入买到的**结构性**好处：formal 人类 **151→226、来源 1→4**（v2ex 116/jwc_jnu 69/moe 39/chinatax 2）→ 留出来源可按站做；colloquial 人类中位长 **198→127** 字（豆瓣 43 条）→ 长度捷径已写 caveats；守卫 `tests/test_zh_rebuild_preview.py` **14 条** → 测试 **615→629 passed / 6 skipped**、重生成 `p4_docs_audit.json`（tests_files 42→43，仅此 1 字段变） | 未过不变：门禁1 formal（判死 Δ+0.0192，卡的是 CV 饱和判例）、门禁3 中文（等 A/B/C；本轮去重修复后 4 类人类 F1 最高 0.7966 仍 <0.80）、P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16）、暂存 313 仍未并入、口语/书面轴按 §1.42 已停投；**新增待拍板**：中文重建走 A1（只修去重，v9_zh 全部数字作废重测）还是 A2（连 313 一起并，多买到 formal 第二来源、指标在噪声内）；待拍板五项（中文 A/B/C、§1.14 饱和判例、门禁 2 比较口径、cross_generator 阈值改 oof、145 条真人③④）不变 | 新增 `scripts/zh_rebuild_preview.py`、`docs/zh_rebuild_preview.json`、`tests/test_zh_rebuild_preview.py`(14) + 重生成 `docs/p4_docs_audit.json`（tests_files 43）+ 文档 §0/§1.47/§7(基线 615→629)/§9 经 gh api blob→tree→commit→ref 推送；未并入、未改 genre_v9_zh/genre_v8/ckpt、未重切分、未重训已发布模型、未采集 |
 | 2026-12-26 12:00 | cron回检#56 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **中文人类侧「留出来源」预演（§1.48，只读）**：`scripts/zh_human_source_holdout_preview.py`→`docs/zh_human_source_holdout_preview.json`；自回检#55 之后无新提交 —— 本地 HEAD `a21b46c`（树 `e73a5237`）**与远端 HEAD `58f92a06` 的 tree sha 逐位相同（同一棵树，免逐 blob 比）**；`D:/ai_train/venv` 跑 `-m pytest -q` **629 passed / 6 skipped**（回检开始测得，与 §7 基线 629/6 一致），加完本轮守卫后 **643 passed / 6 skipped**；`gh run list --limit 5` **5 次 CI 全 success**（最近 `51859297797` @ `58f92a06`，2026-12-25 22:44 UTC）；机读产物未变：`p2_clean_eval.json`/`p2_threshold_budget.json` 的 `claim_gate` 仍 `eligible_genres=[descriptive]`/`observation_only=[formal,instructional,colloquial]`/`p3_precondition=1/2`、`gate6_openness.json` 13/550=**2.36%**、`p4_docs_audit.json` `defects_still_present=[]`、`p4_walkthrough_verify.json` `ok=true`；**本轮新增只读预演**：①**口径有锚**：base_test 逐位复现 §1.47 A2 的 0.7812/人类 0.7139/AI 0.8274（固定配置 char(2,5) 80k min_df=2 C=30 不重选）；②**formal LOSO**：留 v2ex **0.0431**（5/116，97 判 instructional、12 判 descriptive）/ 留 jwc_jnu 0.9420 / 留 moe 1.0000 → 均值 **0.6617**、对照（随机留 1/3 train 真人）0.9423 → **gap −28.1 点**（见过来源 0.9512 → 换来源 0.6617，最坏 4.3%）→ 学到的是「正式 = 通知腔」，A2 的 4 来源 = 两语域同标签；③**colloquial LOSO 量不出东西**（base 0.2222 / LOSO 0.0480 / 对照 0.0385，gap +0.01 点）→ 短板是标签轴（§1.11），不是来源；④descriptive/instructional 人类全 v2ex（218/183）→ 标 `cannot_loso`；⑤chinatax 2 条 <20 不单留；守卫 `tests/test_zh_human_source_holdout_preview.py` **14 条** → 测试 **629→643 passed / 6 skipped** | 未过不变：门禁1 formal（判死 Δ+0.0192，CV 饱和判例）、门禁3 中文（等 A/B/C）、P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16）、暂存 313 仍未并入、口语/书面轴按 §1.42 已停投；**给 A1/A2 拍板的新证据**：A2 的 formal 4 来源可做按站留出，但留掉 v2ex 求职帖召回仅 4.3% → 并入后 formal 人类指标须按站拆报（v2ex vs 通知类）；待拍板六项（中文 A/B/C、A1 vs A2、§1.14 饱和判例、门禁 2 比较口径、cross_generator 阈值改 oof、145 条真人③④）不变 | 新增 `scripts/zh_human_source_holdout_preview.py`、`docs/zh_human_source_holdout_preview.json`、`tests/test_zh_human_source_holdout_preview.py`(14) + 重生成 `docs/p4_docs_audit.json`（tests_files 43→44，仅此 1 字段变）+ 文档 §0/§1.48/§7 基线 629→643/头部时间/§9 经 gh api blob→tree→commit→ref 推送；未动 `src/`/`ckpt/`/指标 JSON/`genre_v8`/`genre_v9_zh`/切分/训练/采集/规则 |
 | 2026-12-26 18:00 | cron回检#57 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **门禁 8 中文侧首次审计（§1.49，只读）**：新增 `scripts/zh_ai_provenance_audit.py` → `docs/zh_ai_provenance_audit.json`；自回检#56 之后无新提交 —— 本地 HEAD `306fca9`（树 `238ea480`）**与远端 HEAD `81716e7f` 的 tree sha 逐位相同（同一棵树，免逐 blob 比）**；`D:/ai_train/venv` 跑 `-m pytest -q` **643 passed / 6 skipped**（79.9s）与 §7 基线逐项一致、无新失败，加完本轮守卫后 **664 passed / 6 skipped**；`gh run list --limit 5` **5 次 CI 全 success**（最近 `51895113355` @ `81716e7f`）；机读产物未变：`p2_clean_eval.json`/`p2_threshold_budget.json` 的 `claim_gate` 仍 `eligible_genres=[descriptive]`/`observation_only=[formal,instructional,colloquial]`/`p3_precondition=1/2`、`gate6_openness.json` 13/550=**2.36%**、`p4_docs_audit.json` `defects_still_present=[]`、`p4_walkthrough_verify.json` `ok=true`；**本轮新增只读审计**：①冻结 `genre_v9_zh` 的 AI **883 行里 225 行（25.5%）生成器=`?`**（formal 77/234=32.9% 最差 / colloquial 31/115=27.0% / instructional 58/234=24.8% / descriptive 59/300=19.7%），已知侧 `Qwen3-VL-30B-A3B` 486 + `Qwen2.5-1.5B-OV-GPU` 172，**3/4 类只剩 VL-30B 单生成器**（只有 descriptive 有第二个）；②**源文件恢复 0 条**（blindspots 102+30=132 行整文件无 model/src 字段；big 65/styles 18/styles2 10=93 行只有 `source='qwen-style'` 提示族标签、不是模型名；16 行归一化文本没对上已显式记 `unmatched_rows`；`gen_zh_blindspots.py` 注释「用 1.5B」只是脚本级弱证据）→ 与英文（源文件有 `src`、只改 gkey 即可修，§1.18）相反；③**A1/A2 两臂 AI 侧逐条相同**（AI 868 / 未知 211 = 24.3% / formal 70）→ 拍板 A1 还是 A2 都不修这笔债；④**门禁 8 判定：中文 4 类全 `cross_generator_claim_valid=false`**、`valid_claims=[]`，留出生成器**今天哪一类都做不了**（formal/instructional/colloquial 单生成器，descriptive test 最大单一生成器 26 条 <30 且混 15 条未知行）；⑤三条修法写入 §1.49（重生成时把 model 写进行字段 / 把这批剔出 AI 类 / 补新的已知生成器源）；守卫 `tests/test_zh_ai_provenance_audit.py` **22 条** → 测试 **643→665 passed / 6 skipped** | 未过不变：门禁1 formal（判死 Δ+0.0192，CV 饱和判例）、门禁3 中文（等 A/B/C）、P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16）、暂存 313 仍未并入、口语/书面轴按 §1.42 已停投；**门禁 8 中文新增一条硬约束**：中文要出任何跨生成器/留出生成器数字必须先解决这 225 条 `?` provenance；待拍板六项（中文 A/B/C、A1 vs A2、§1.14 饱和判例、门禁 2 比较口径、cross_generator 阈值改 oof、145 条真人③④）不变 | 新增 `scripts/zh_ai_provenance_audit.py`、`docs/zh_ai_provenance_audit.json`、`tests/test_zh_ai_provenance_audit.py`(22) + 重生成 `docs/p4_docs_audit.json`（tests_files 44→45，仅此 1 字段变）+ 文档 §0/§1.49/§7（基线 643→665 + 门禁 8 中文补记）/头部时间/§9 经 gh api blob→tree→commit→ref 推送；未动 `src/`/`ckpt/`/指标 JSON/`genre_v8`/`genre_v9_zh`/切分/训练/采集/规则；**首推 CI `51932840454` windows 3/3 红**（新脚本 `__main__` 打印中文没 reconfigure → cp1252 控制台 UnicodeEncodeError，1 failed/639 passed）→ 已加 `getattr(sys.stdout,"reconfigure")(encoding="utf-8")` + `test_help_survives_cp1252_console` 守卫后复推 → run `51933465088` **7/7 全绿**（6×test 各 **641 passed / 30 skipped** + numpy-only） |
+| 2026-12-27 00:00 | cron回检#58 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **门禁 8 的阈值口径账（§1.50，只读）**：`scripts/p2_cross_generator_thr_preview.py`→`docs/p2_cross_generator_thr_preview.json`；自回检#57 之后无新提交 —— 本地 HEAD `9611231`（树 `59796c45`）**与远端 HEAD `cd4d9afb` 的 tree sha 逐位相同（同一棵树，免逐 blob 比）**；`D:/ai_train/venv` 跑 `-m pytest -q` **665 passed / 6 skipped**（81.9s）与 §7 基线逐项一致、无新失败，加完本轮守卫后 **684 passed / 6 skipped**；`gh run list --limit 5` **4 绿 1 红**（红的是 #57 首推 `51932840454` 的 windows cp1252，已由下一提交修掉；最近 `51933861708` @ `cd4d9afb` success）；机读产物未变：`p2_clean_eval.json`/`p2_threshold_budget.json` 的 `claim_gate` 仍 `eligible=['descriptive']`/`p3_precondition=1/2`、`gate6_openness.json` 13/550=**2.36%**、`p4_docs_audit.json` `defects_still_present=[]`、`p4_walkthrough_verify.json` `ok=true`；**本轮新增只读预演（§1.33 E「cthr 改 oof」那笔未做的账）**：①同 keep 拟合同 held_out 行只换阈值口径，**旧口径逐位复现**（formal cthr 0.14→recall 1.0(42)、descriptive 0.12→0.96(75)）；②**in-sample 阈值确实松**（0.14<0.23 / 0.12<0.17），descriptive 的 in-sample 阈值在 oof 真人上放过 **5.56%**（>5% 目标线），oof 阈值下两侧 0 误报；③**换 oof 后两个已声明数字都掉**：formal **100%→97.62%(41/42，−2.38pp)**、descriptive **96%→82.67%(62/75，−13.33pp)** —— descriptive 留出的正是 test 占多数的 1.5B（75/82）→ keep AI 只剩 27 条 VL-30B，held 行中位分仅 0.2549/最低 0.0617 → **「跨生成器 96%」是阈值口径产物不是模型能力**，formal 相对稳；④把发布阈值 0.49 套上去只剩 5.33% 已标「诊断、不可引用」；⑤instructional(held 6<8)/colloquial(keep_ai 0) 与冻结一样记 skip；⑥**未动** `p2_clean_eval.py`/`p2_clean_eval.json`/`genre_v8`/`ckpt`/切分/§7 规则/`claim_gate`（descriptive 主结论 F1 0.9878/误报 1.69% 不受影响，要改的是跨生成器那格的引用口径）；守卫 `tests/test_p2_cross_generator_thr_preview.py` **19 条** → 测试 **665→684 passed / 6 skipped**、`p4_docs_audit.json` 重生成（tests_files 45→46，仅此 1 字段变） | 未过不变：门禁1 formal（判死 Δ+0.0192，CV 饱和判例）、门禁3 中文（等 A/B/C）、P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16）、暂存 313 仍未并入、口语/书面轴按 §1.42 已停投；**新增待拍板**：`cthr` 是否改 oof（改了 formal 写 97.62%(42)、descriptive 写 82.67%(75)）；待拍板六项（中文 A/B/C、A1 vs A2、§1.14 饱和判例、门禁 2 比较口径、cross_generator 阈值改 oof、145 条真人③④）不变 | 新增 `scripts/p2_cross_generator_thr_preview.py`、`docs/p2_cross_generator_thr_preview.json`、`tests/test_p2_cross_generator_thr_preview.py`(19) + 重生成 `docs/p4_docs_audit.json`（tests_files 46）+ 文档 §1.50/§7(基线→684、门禁8补记)/§9 经 gh api blob→tree→commit→ref 推送；未动 `src/`/`ckpt`/指标 JSON/`genre_v8`/`genre_v9_zh`/切分/训练/采集/规则 |

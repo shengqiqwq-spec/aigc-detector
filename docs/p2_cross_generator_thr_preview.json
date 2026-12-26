@@ -1,0 +1,150 @@
+{
+  "script": "scripts/p2_cross_generator_thr_preview.py",
+  "read_only": true,
+  "what": "只换阈值口径（in_sample -> oof），keep 拟合与 held_out 行全部同 p2_clean_eval",
+  "why": "§1.33 E: cross_generator 的 cthr 打了 in-sample 预测（偏松），formal 100%(42)/descriptive 96%(75) 是在该阈值下算的；修法标着「未做，等主人确认」",
+  "threshold_rule": "pick_threshold 同 p2_clean_eval.cv_threshold：5 折 StratifiedKFold(shuffle=True, random_state=13) oof 概率 + FPR_TARGET=0.05",
+  "genres": {
+    "formal": {
+      "n_ai_test": 53,
+      "generator_counts_in_test": {
+        "qwen2.5-1.5b": 42,
+        "Qwen3-VL-30B-A3B": 9,
+        "qwen15": 2
+      },
+      "specialist_thr_frozen": 0.22,
+      "held_out_generator": "qwen2.5-1.5b",
+      "n_held": 42,
+      "n_keep": 395,
+      "n_keep_ai": 36,
+      "n_keep_human": 359,
+      "cthr_in_sample": 0.14,
+      "cthr_oof": 0.23,
+      "thr_shift_in_minus_oof": -0.09,
+      "recall_in_sample": 1.0,
+      "recall_oof": 0.9762,
+      "recall_drop_pp_oof_minus_in": -2.38,
+      "recall_frozen_specialist_thr": 0.9762,
+      "recall_at_0_5": 0.9286,
+      "held_prob_min": 0.203,
+      "held_prob_median": 0.7942,
+      "oof_human_fpr_at_cthr_in": 0.0167,
+      "oof_human_fpr_at_cthr_oof": 0.0,
+      "oof_ai_recall_at_cthr_oof": 1.0,
+      "frozen_claim": {
+        "held_out_generator": "qwen2.5-1.5b",
+        "n": 42,
+        "recall": 1.0,
+        "valid": true
+      },
+      "recall_unchanged_under_oof": false
+    },
+    "instructional": {
+      "n_ai_test": 13,
+      "generator_counts_in_test": {
+        "qwen15": 3,
+        "Qwen3-VL-30B-A3B": 4,
+        "qwen2.5-1.5b": 6
+      },
+      "specialist_thr_frozen": 0.24,
+      "held_out_generator": "qwen2.5-1.5b",
+      "n_held": 6,
+      "n_keep": 447,
+      "n_keep_ai": 21,
+      "n_keep_human": 426,
+      "skipped": "below_p2_clean_eval_entry_condition(held<8 or keep<100)"
+    },
+    "descriptive": {
+      "n_ai_test": 82,
+      "generator_counts_in_test": {
+        "Qwen3-VL-30B-A3B": 7,
+        "Qwen2.5-1.5B-OV-GPU": 75
+      },
+      "specialist_thr_frozen": 0.49,
+      "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+      "n_held": 75,
+      "n_keep": 243,
+      "n_keep_ai": 27,
+      "n_keep_human": 216,
+      "cthr_in_sample": 0.12,
+      "cthr_oof": 0.17,
+      "thr_shift_in_minus_oof": -0.05,
+      "recall_in_sample": 0.96,
+      "recall_oof": 0.8267,
+      "recall_drop_pp_oof_minus_in": -13.33,
+      "recall_frozen_specialist_thr": 0.0533,
+      "recall_at_0_5": 0.0533,
+      "held_prob_min": 0.0617,
+      "held_prob_median": 0.2549,
+      "oof_human_fpr_at_cthr_in": 0.0556,
+      "oof_human_fpr_at_cthr_oof": 0.0,
+      "oof_ai_recall_at_cthr_oof": 1.0,
+      "frozen_claim": {
+        "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+        "n": 75,
+        "recall": 0.96,
+        "valid": true
+      },
+      "recall_unchanged_under_oof": false
+    },
+    "colloquial": {
+      "n_ai_test": 16,
+      "generator_counts_in_test": {
+        "Qwen3-VL-30B-A3B": 16
+      },
+      "specialist_thr_frozen": 0.18,
+      "held_out_generator": "Qwen3-VL-30B-A3B",
+      "n_held": 16,
+      "n_keep": 645,
+      "n_keep_ai": 0,
+      "n_keep_human": 645,
+      "skipped": "below_p2_clean_eval_entry_condition(held<8 or keep<100)"
+    }
+  },
+  "frozen_claim_gate": {
+    "eligible_genres": [
+      "descriptive"
+    ],
+    "p3_precondition": "P3 接入需 ≥2 个 eligible 子项目；当前 1 个"
+  },
+  "untouched": [
+    "scripts/p2_clean_eval.py",
+    "docs/p2_clean_eval.json",
+    "genre_v8",
+    "ckpt/",
+    "§7 规则",
+    "claim_gate"
+  ],
+  "summary": {
+    "published_claims": {
+      "formal": {
+        "held_out_generator": "qwen2.5-1.5b",
+        "n": 42,
+        "recall": 1.0,
+        "valid": true
+      },
+      "instructional": {},
+      "descriptive": {
+        "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+        "n": 75,
+        "recall": 0.96,
+        "valid": true
+      },
+      "colloquial": {}
+    },
+    "under_oof": {
+      "formal": {
+        "cthr_oof": 0.23,
+        "recall_oof": 0.9762,
+        "drop_pp": -2.38
+      },
+      "descriptive": {
+        "cthr_oof": 0.17,
+        "recall_oof": 0.8267,
+        "drop_pp": -13.33
+      }
+    },
+    "punchline": "cross_generator 的两个已声明数字都换不了阈值口径：in-sample cthr 偏松（formal 0.14 / descriptive 0.12）→ oof 后 formal 100%→97.6%、descriptive 96%→82.7%；注：把发布阈值 0.49 套在跨生成器模型的分上是诊断（不同拟合、模型只见过 VL-30B），不可引用，但说明 descriptive 的 held-out 生成器行分数很低（中位 0.2549 / 最低 0.0617）—— 「跨生成器 96%」是阈值口径产物，不是模型能力；formal 的 100% 相对稳（−1 条）",
+    "cannot_claim": "本预览只换阈值，不改 p2_clean_eval.json 里的 cross_generator 字段；在主人拍板 cthr 改 oof 之前，引用 formal 100%(42)/descriptive 96%(75) 必须同时写明「in-sample 阈值口径，§1.50 预演显示偏松」"
+  }
+}
