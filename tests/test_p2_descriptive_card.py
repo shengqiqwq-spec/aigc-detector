@@ -27,6 +27,7 @@ CLEAN = os.path.join(ROOT, "docs", "p2_clean_eval.json")
 UQ = os.path.join(ROOT, "docs", "p2_claim_uncertainty.json")
 SIM = os.path.join(ROOT, "docs", "p2_descriptive_human_sim.json")
 OPT4 = os.path.join(ROOT, "docs", "p2_option4_resplit_preview.json")
+PREV = os.path.join(ROOT, "docs", "p2_cross_generator_thr_preview.json")
 REPORT = os.path.join(ROOT, "ckpt", "p2_descriptive", "report.json")
 
 pytestmark = pytest.mark.skipif(
@@ -162,3 +163,59 @@ class TestNoOverclaim:
         head = card.split("## 四、")[0]
         main_table = head.split("## 二、")[1].split("## 三、")[0]
         assert "1.0000" not in main_table
+
+
+class TestCrossGeneratorThresholdCaveat:
+    """§1.50：跨生成器 96.00%(75) 是 in-sample 阈值口径产物，卡上必须把这个口径写出来。
+    回检#59 之前这张卡的「跨生成器」一行只写 `96.00% (75)，valid=true`，
+    读起来像稳态能力 —— 与 §1.50 的「引用必须写阈值口径」直接冲突。"""
+
+    def test_preview_json_is_listed_as_card_input(self, card):
+        assert "p2_cross_generator_thr_preview.json" in card
+
+    def test_cross_generator_line_states_in_sample_threshold(self, card):
+        pv = _load(PREV)["genres"]["descriptive"]
+        line = next(l for l in card.splitlines() if l.startswith("- 跨生成器"))
+        assert "in-sample" in line and "阈值口径" in line
+        assert str(pv["cthr_in_sample"]) in line
+        assert "%.2f%% (%d)" % (100 * pv["frozen_claim"]["recall"], pv["frozen_claim"]["n"]) in line
+
+    def test_oof_threshold_number_present_and_matches_json(self, card):
+        pv = _load(PREV)["genres"]["descriptive"]
+        assert pv["recall_oof"] < pv["recall_in_sample"], "预演前提：oof 阈值下召回更低"
+        assert "%.2f%% (%d)" % (100 * pv["recall_oof"], pv["n_held"]) in card
+        assert "%.2f%% (%d)" % (100 * pv["recall_oof"], pv["n_held"]) != "%.2f%% (%d)" % (
+            100 * pv["recall_in_sample"], pv["n_held"])
+        assert str(pv["cthr_oof"]) in card and str(pv["cthr_in_sample"]) in card
+        assert "%+.2f pp" % pv["recall_drop_pp_oof_minus_in"] in card
+        assert "%.2f%%" % (100 * pv["oof_human_fpr_at_cthr_in"]) in card
+        assert "%.2f%%" % (100 * pv["recall_frozen_specialist_thr"]) in card
+
+    def test_claim_labeled_as_threshold_artifact_not_capability(self, card):
+        assert "阈值口径产物" in card
+        assert "不是稳态能力" in card
+        assert "必须同时写出 in-sample 口径与 oof 口径的两个数" in card
+        assert "`p2_clean_eval.json` 未动" in card
+
+    def test_oof_gap_and_both_thresholds_live_in_section_two(self, card):
+        main = card.split("## 二、")[1].split("## 三、")[0]
+        pv = _load(PREV)["genres"]["descriptive"]
+        assert "%.2f%% (%d)" % (100 * pv["recall_oof"], pv["n_held"]) in main
+        assert "in-sample" in main
+
+    def test_cross_generator_caveat_also_in_weak_spots(self, card):
+        sec4 = card.split("## 四、")[1].split("## 五、")[0]
+        assert "阈值口径产物" in sec4
+        assert "82.67%" in sec4
+
+    def test_card_does_not_print_bare_96_without_caveat(self, card):
+        """96.00% 出现的每一行都得带口径标记，不能有一行裸奔。"""
+        hits = [l for l in card.splitlines() if "96.00%" in l]
+        assert hits, "卡上必须仍留着发布口径的 96.00%"
+        for l in hits:
+            assert "in-sample" in l or "口径" in l, "这行把 96.00% 写成了无限定能力: %s" % l
+
+    def test_generator_reads_preview_json(self, gen):
+        src = open(GEN, encoding="utf-8").read()
+        assert 'PREV = os.path.join(DOCS, "p2_cross_generator_thr_preview.json")' in src
+        assert 'prev=load(PREV)' in src

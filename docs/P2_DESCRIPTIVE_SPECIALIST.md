@@ -3,8 +3,9 @@
 > 由 `scripts/p2_descriptive_card.py` 生成，**不要手改**。数字改了请改 JSON 再复跑 `scripts/p2_descriptive_card.py`。
 > 输入：`docs/p2_clean_eval.json` · `docs/p2_claim_uncertainty.json` ·
 > `docs/p2_descriptive_human_sim.json` · `docs/p2_option4_resplit_preview.json` ·
+> `docs/p2_human_source_holdout.json` · `docs/p2_cross_generator_thr_preview.json` ·
 > `ckpt/p2_descriptive/report.json`。
-> 口径版本：2026-12-17 00:00 回检#18。
+> 口径版本：2026-12-27 06:00 回检#59（跨生成器格补阈值口径注，§1.50）。
 
 ## 一、它是什么
 
@@ -31,7 +32,8 @@
 - 门禁 1（专用 F1 ≥ 通用 +2 点）：ΔF1 = **+0.0503**（要求 ≥ +0.02）→ ✅ 过
 - 门禁 2（人类误报不升）：ΔFPR = -3.39 个百分点（专用 1.69% vs 通用校准 5.08%）→ ✅ 过
 - 样本量闸门：n_ai = 82 ≥ 30 → ✅ 可宣称；verdict = **✅通过**
-- 跨生成器（留出 `Qwen2.5-1.5B-OV-GPU`）：**96.00% (75)**，valid=true
+- 跨生成器（留出 `Qwen2.5-1.5B-OV-GPU`）：**96.00% (75)**，valid=true；**阈值口径 = in-sample `cthr` 0.12**
+- ⚠️ **这一格是「阈值口径产物」，不是稳态能力**（§1.50 / `docs/p2_cross_generator_thr_preview.json`）：同 keep 拟合、同 held 75 行，只把 `cthr` 换成 5 折 oof（0.12 → 0.17）→ 召回 **82.67% (75)**（-13.33 pp）；且 in-sample 阈值 0.12 在 oof 真人上放过 **5.56%**（>5% 目标线），oof 阈值下 0.00%。把发布阈值 0.49 套上去只剩 5.33%（held 行最低分 0.0617 / 中位 0.2549；诊断、不可引用）。**引用「跨生成器 96.00%」必须同时写出 in-sample 口径与 oof 口径的两个数**；`cthr` 是否改 oof 等主人拍板，`p2_clean_eval.json` 未动。
 
 > 对照的通用模型也在同一 train∪val 上按同一准则定阈（`general_thr`=0.87），拿 0.5 硬阈比会白送专用模型十几个点。
 
@@ -69,6 +71,7 @@
 - **register 是天花板。** 通用英文模型踩过的坑在这里照旧：专有名词密集的文体（产品参数、影评、游记、学术摘要）在别处实测只有 0.10–0.17 分——本项只覆盖`genre_v8` 里 SE 真人（movies/photo/travel 等）+ 当代生成器 descriptive 样本那一个分布。
 - **短文本**是信息量上限：40 字级文本哪怕人来判也有歧义，建议 150 字以上再信分数。
 - **机器翻译文本**在通用模型上测过 score 0.000，本项没有针对它做过任何验证。
+- **跨生成器那格是阈值口径产物**：in-sample `cthr` 0.12 偏松 → 换 oof 0.17 是 82.67% (75)，套发布阈值 0.49 只剩 5.33%；引用 96% 必须带 in-sample 口径（§1.50）。
 - **换一个没见过的真人来源，误报会上升**：见过来源 1.69% → 留出来源 **5.09%**（最坏 7.37%）。人类侧只有 3 个 SE 站点撑着，跨来源的误报还没压回 ≤5% 线内（`docs/p2_human_source_holdout.json`）。
 - **不是 Turnitin，不能单独作为学术不诚信的判定依据**，只是统计自检的一层证据。
 

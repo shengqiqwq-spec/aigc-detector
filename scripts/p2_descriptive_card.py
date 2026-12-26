@@ -27,6 +27,7 @@ UQ = os.path.join(DOCS, "p2_claim_uncertainty.json")
 SIM = os.path.join(DOCS, "p2_descriptive_human_sim.json")
 OPT4 = os.path.join(DOCS, "p2_option4_resplit_preview.json")
 HSH = os.path.join(DOCS, "p2_human_source_holdout.json")
+PREV = os.path.join(DOCS, "p2_cross_generator_thr_preview.json")
 OUT = os.path.join(DOCS, "P2_DESCRIPTIVE_SPECIALIST.md")
 
 # 卡里允许出现的「标记」——测试用它确认这一版卡是脚本生成的，不是手写补丁
@@ -58,7 +59,7 @@ def ci(pair):
 
 def read_all():
     return dict(report=load(REPORT), clean=load(CLEAN), uq=load(UQ), sim=load(SIM), opt4=load(OPT4),
-                hsh=load(HSH))
+                hsh=load(HSH), prev=load(PREV))
 
 
 def build(f):
@@ -69,6 +70,7 @@ def build(f):
     sim = f["sim"]
     opt4 = f["opt4"]
     hsh = f["hsh"]
+    pv = f["prev"]["genres"]["descriptive"]
 
     d = clean["sections"]["specialist"]["descriptive"]
     sp = d["specialist"]
@@ -105,8 +107,9 @@ def build(f):
     A("> %s，**不要手改**。数字改了请改 JSON 再复跑 `scripts/p2_descriptive_card.py`。" % MARKER)
     A("> 输入：`docs/p2_clean_eval.json` · `docs/p2_claim_uncertainty.json` ·")
     A("> `docs/p2_descriptive_human_sim.json` · `docs/p2_option4_resplit_preview.json` ·")
+    A("> `docs/p2_human_source_holdout.json` · `docs/p2_cross_generator_thr_preview.json` ·")
     A("> `ckpt/p2_descriptive/report.json`。")
-    A("> 口径版本：2026-12-17 00:00 回检#18。")
+    A("> 口径版本：2026-12-27 06:00 回检#59（跨生成器格补阈值口径注，§1.50）。")
     A("")
     A("## 一、它是什么")
     A("")
@@ -144,8 +147,21 @@ def build(f):
     A("- 门禁 2（人类误报不升）：ΔFPR = %+.2f 个百分点（专用 %s vs 通用校准 %s）→ ✅ 过"
       % (100.0 * d["delta_fpr"], pct(sp["fpr"]), pct(gen["fpr"])))
     A("- 样本量闸门：n_ai = %d ≥ 30 → ✅ 可宣称；verdict = **%s**" % (d["n_ai"], d["verdict"]))
-    A("- 跨生成器（留出 `%s`）：**%s (%d)**，valid=%s"
-      % (cg["held_out_generator"], pct(cg["recall"]), cg["n"], str(cg["valid"]).lower()))
+    A("- 跨生成器（留出 `%s`）：**%s (%d)**，valid=%s；**阈值口径 = in-sample `cthr` %s**"
+      % (cg["held_out_generator"], pct(cg["recall"]), cg["n"], str(cg["valid"]).lower(),
+         pv["cthr_in_sample"]))
+    A("- ⚠️ **这一格是「阈值口径产物」，不是稳态能力**（§1.50 / `docs/p2_cross_generator_thr_preview.json`）："
+      "同 keep 拟合、同 held %d 行，只把 `cthr` 换成 5 折 oof（%s → %s）→ 召回 **%s (%d)**（%+.2f pp）；"
+      "且 in-sample 阈值 %s 在 oof 真人上放过 **%s**（>5%% 目标线），oof 阈值下 %s。"
+      "把发布阈值 %s 套上去只剩 %s（held 行最低分 %s / 中位 %s；诊断、不可引用）。"
+      "**引用「跨生成器 %s」必须同时写出 in-sample 口径与 oof 口径的两个数**；"
+      "`cthr` 是否改 oof 等主人拍板，`p2_clean_eval.json` 未动。"
+      % (pv["n_held"], pv["cthr_in_sample"], pv["cthr_oof"],
+         pct(pv["recall_oof"]), pv["n_held"], pv["recall_drop_pp_oof_minus_in"],
+         pv["cthr_in_sample"], pct(pv["oof_human_fpr_at_cthr_in"]),
+         pct(pv["oof_human_fpr_at_cthr_oof"]), pv["specialist_thr_frozen"],
+         pct(pv["recall_frozen_specialist_thr"]), f4(pv["held_prob_min"]),
+         f4(pv["held_prob_median"]), pct(cg["recall"])))
     A("")
     A("> 对照的通用模型也在同一 train∪val 上按同一准则定阈（`general_thr`=%s），"
       "拿 0.5 硬阈比会白送专用模型十几个点。" % d["general_thr"])
@@ -241,6 +257,10 @@ def build(f):
       "`genre_v8` 里 SE 真人（movies/photo/travel 等）+ 当代生成器 descriptive 样本那一个分布。")
     A("- **短文本**是信息量上限：40 字级文本哪怕人来判也有歧义，建议 150 字以上再信分数。")
     A("- **机器翻译文本**在通用模型上测过 score 0.000，本项没有针对它做过任何验证。")
+    A("- **跨生成器那格是阈值口径产物**：in-sample `cthr` %s 偏松 → 换 oof %s 是 %s (%d)，"
+      "套发布阈值 %s 只剩 %s；引用 96%% 必须带 in-sample 口径（§1.50）。"
+      % (pv["cthr_in_sample"], pv["cthr_oof"], pct(pv["recall_oof"]), pv["n_held"],
+         pv["specialist_thr_frozen"], pct(pv["recall_frozen_specialist_thr"])))
     A("- **换一个没见过的真人来源，误报会上升**：见过来源 %s → 留出来源 **%s**（最坏 %s）。"
       "人类侧只有 3 个 SE 站点撑着，跨来源的误报还没压回 ≤5%% 线内（`docs/p2_human_source_holdout.json`）。"
       % (pct(sp["fpr"]), pct(hd["loso_pooled"]["frozen"]["fpr"]),
