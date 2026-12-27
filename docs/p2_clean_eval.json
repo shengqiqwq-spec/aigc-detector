@@ -73,7 +73,21 @@
           "held_out_generator": "qwen2.5-1.5b",
           "n": 42,
           "recall": 1.0,
-          "valid": true
+          "valid": true,
+          "threshold_method": "in_sample_pick_threshold",
+          "threshold_caveat": {
+            "issue": "§1.33 E / §1.50: cthr = pick_threshold(拟合内预测) 的 in-sample 阈值, 系统性偏松; 换 5 折 oof 阈值后 recall 下降",
+            "preview": "docs/p2_cross_generator_thr_preview.json",
+            "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数",
+            "decision_pending": "cthr 是否改 oof 等主人拍板; 本字段只标注口径, 未改 recall/n/valid",
+            "cthr_in_sample": 0.14,
+            "cthr_oof": 0.23,
+            "recall_oof": 0.9762,
+            "recall_drop_pp": -2.38,
+            "oof_human_fpr_at_cthr_in": 0.0167,
+            "oof_human_fpr_at_cthr_oof": 0.0,
+            "recall_at_frozen_specialist_thr": 0.9762
+          }
         }
       },
       "instructional": {
@@ -164,7 +178,21 @@
           "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
           "n": 75,
           "recall": 0.96,
-          "valid": true
+          "valid": true,
+          "threshold_method": "in_sample_pick_threshold",
+          "threshold_caveat": {
+            "issue": "§1.33 E / §1.50: cthr = pick_threshold(拟合内预测) 的 in-sample 阈值, 系统性偏松; 换 5 折 oof 阈值后 recall 下降",
+            "preview": "docs/p2_cross_generator_thr_preview.json",
+            "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数",
+            "decision_pending": "cthr 是否改 oof 等主人拍板; 本字段只标注口径, 未改 recall/n/valid",
+            "cthr_in_sample": 0.12,
+            "cthr_oof": 0.17,
+            "recall_oof": 0.8267,
+            "recall_drop_pp": -13.33,
+            "oof_human_fpr_at_cthr_in": 0.0556,
+            "oof_human_fpr_at_cthr_oof": 0.0,
+            "recall_at_frozen_specialist_thr": 0.0533
+          }
         }
       },
       "colloquial": {
@@ -232,5 +260,24 @@
     "first_observed": "2026-12-14 18:00 回检#9（scripts/audit_ai_provenance.py）",
     "fixed_at": "2026-12-15 12:00 回检#12（scripts/fix_ai_provenance.py）：只把 AI 行 gkey 的生成器位 `?` 换成源文件 src，切分逐行不变（备份 genre_v8_bak_20261215_pre_provenance/）",
     "explain": "这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl / ai_en_func_fresh.jsonl, 源文件有 src 字段(qwen2.5-1.5b / qwen15) 但没写进 gkey 的生成器位 → 跨生成器结论不可解释。2026-12-15 已修；此列表非空说明又出现了占位符生成器"
+  },
+  "cross_generator_threshold_caveat": {
+    "what": "cross_generator.recall 的阈值 cthr 是 in-sample pick_threshold（偏松）——§1.33 E 查出、§1.50 预演量化（换 oof 后两个已声明 recall 都掉，数字见 under_oof）",
+    "preview": "docs/p2_cross_generator_thr_preview.json",
+    "under_oof": {
+      "formal": {
+        "cthr_oof": 0.23,
+        "recall_oof": 0.9762,
+        "drop_pp": -2.38
+      },
+      "descriptive": {
+        "cthr_oof": 0.17,
+        "recall_oof": 0.8267,
+        "drop_pp": -13.33
+      }
+    },
+    "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数",
+    "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改任何指标",
+    "annotated_at": "2026-12-27 12:00 回检#60"
   }
 }

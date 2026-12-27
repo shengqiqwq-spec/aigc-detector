@@ -109,7 +109,8 @@ def build(f):
     A("> `docs/p2_descriptive_human_sim.json` · `docs/p2_option4_resplit_preview.json` ·")
     A("> `docs/p2_human_source_holdout.json` · `docs/p2_cross_generator_thr_preview.json` ·")
     A("> `ckpt/p2_descriptive/report.json`。")
-    A("> 口径版本：2026-12-27 06:00 回检#59（跨生成器格补阈值口径注，§1.50）。")
+    A("> 口径版本：2026-12-27 12:00 回检#60（同一口径也落进机读产物：`p2_clean_eval.json` 的 "
+      "`cross_generator.threshold_caveat`，§1.52）。")
     A("")
     A("## 一、它是什么")
     A("")
@@ -155,7 +156,8 @@ def build(f):
       "且 in-sample 阈值 %s 在 oof 真人上放过 **%s**（>5%% 目标线），oof 阈值下 %s。"
       "把发布阈值 %s 套上去只剩 %s（held 行最低分 %s / 中位 %s；诊断、不可引用）。"
       "**引用「跨生成器 %s」必须同时写出 in-sample 口径与 oof 口径的两个数**；"
-      "`cthr` 是否改 oof 等主人拍板，`p2_clean_eval.json` 未动。"
+      "`cthr` 是否改 oof 等主人拍板；`p2_clean_eval.json` 的 recall/n/valid 未动，"
+      "回检#60 只给它加了 `threshold_caveat` 注（`sections.specialist.*.cross_generator.threshold_caveat`）。"
       % (pv["n_held"], pv["cthr_in_sample"], pv["cthr_oof"],
          pct(pv["recall_oof"]), pv["n_held"], pv["recall_drop_pp_oof_minus_in"],
          pv["cthr_in_sample"], pct(pv["oof_human_fpr_at_cthr_in"]),

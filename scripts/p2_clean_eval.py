@@ -33,6 +33,9 @@ GENRES = ["formal", "instructional", "descriptive", "colloquial"]
 FPR_TARGET = 0.05
 MIN_AI_FOR_CLAIM = 30   # §7 附加要求: AI 测试样本 <30 条只能记为观察, 不得立项/发布
 PLACEHOLDER_GENS = {"?", "", "unknown", "none", "None"}
+# §1.50 的只读预演（cthr in-sample vs oof）—— 机读产物里的阈值口径注从这里取数字，不手写
+CG_PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs",
+                          "p2_cross_generator_thr_preview.json")
 
 
 def load(n):
@@ -90,9 +93,52 @@ def f1_of(y_true, y_pred, label):
     return (2 * p * r / (p + r) if p + r else 0.0), r
 
 
+def load_cg_preview():
+    """读 §1.50 预演 JSON 的 `genres` 段（只读；缺失时返回空 dict 并在字段里标 preview_missing）。"""
+    if not os.path.exists(CG_PREVIEW):
+        return {}, {}
+    with open(CG_PREVIEW, encoding="utf-8") as f:
+        d = json.load(f)
+    return d.get("genres", {}), d.get("summary", {})
+
+
+def attach_threshold_caveat(cross, genre, preview_genres):
+    """给 cross_generator 标上**阈值口径**（§1.50 / 回检#60）。
+
+    只加字段、不动 recall/n/valid: `cthr` 是 `pick_threshold(拟合内预测)` 的 in-sample 阈值,
+    系统性偏松（§1.33 E）——descriptive 换 5 折 oof 阈值后掉 13 个百分点、in-sample 阈值在 oof
+    真人上放过 5.6%（>5% 目标线）。不写清口径, 读 JSON 的人会把 in-sample 那个数当稳态能力
+    （§1.51 只修了人读的指标卡, 这份「唯一发布依据」的机读产物还是裸的）。
+    数字全部来自预演 JSON, 不手写。
+    """
+    if cross is None:
+        return None
+    p = preview_genres.get(genre) or {}
+    cross["threshold_method"] = "in_sample_pick_threshold"
+    cav = {
+        "issue": ("§1.33 E / §1.50: cthr = pick_threshold(拟合内预测) 的 in-sample 阈值, "
+                  "系统性偏松; 换 5 折 oof 阈值后 recall 下降"),
+        "preview": "docs/p2_cross_generator_thr_preview.json",
+        "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数",
+        "decision_pending": "cthr 是否改 oof 等主人拍板; 本字段只标注口径, 未改 recall/n/valid",
+        "cthr_in_sample": p.get("cthr_in_sample"),
+        "cthr_oof": p.get("cthr_oof"),
+        "recall_oof": p.get("recall_oof"),
+        "recall_drop_pp": p.get("recall_drop_pp_oof_minus_in"),
+        "oof_human_fpr_at_cthr_in": p.get("oof_human_fpr_at_cthr_in"),
+        "oof_human_fpr_at_cthr_oof": p.get("oof_human_fpr_at_cthr_oof"),
+        "recall_at_frozen_specialist_thr": p.get("recall_frozen_specialist_thr"),
+    }
+    if not p:
+        cav["preview_missing"] = True
+    cross["threshold_caveat"] = cav
+    return cross
+
+
 def main():
     tr, va, te = load("train"), load("val"), load("test")
     res = {"data": D, "test_n": len(te), "sections": {}}
+    pv_genres, pv_summary = load_cg_preview()
 
     # ---------- 1. 路由器（不重训） ----------
     labs = [r["top"] for r in te if r["is_ai"] == 1]
@@ -201,7 +247,7 @@ def main():
             delta_f1=round(sp["f1"] - gp["f1"], 4), delta_fpr=round(sp["fpr"] - gp["fpr"], 4),
             gate_f1=gate1, gate_fpr=gate2, n_ai_ok=n_ai_ok,
             verdict=verdict, claim_eligible=claim_eligible, claim_note=claim_note,
-            cross_generator=cross)
+            cross_generator=attach_threshold_caveat(cross, g, pv_genres))
         print(f"{g:<14}{sp['n']:>4}{sp['n_ai']:>5}{sp['n_human']:>5}{thr:>6.2f}"
               f"{sp['recall']:>9.1%}{sp['fpr']:>9.1%}{sp['f1']:>8.3f}{gp['f1']:>10.3f}"
               f"{gp['fpr']:>11.1%}{sp['f1']-gp['f1']:>+7.3f}"
@@ -231,6 +277,16 @@ def main():
         "explain": ("这些文体的 AI 训练/测试行来自 ai_en_functional.jsonl / ai_en_func_fresh.jsonl, "
                     "源文件有 src 字段(qwen2.5-1.5b / qwen15) 但没写进 gkey 的生成器位 → 跨生成器结论"
                     "不可解释。2026-12-15 已修；此列表非空说明又出现了占位符生成器"),
+    }
+
+    res["cross_generator_threshold_caveat"] = {
+        "what": ("cross_generator.recall 的阈值 cthr 是 in-sample pick_threshold（偏松）——"
+                 "§1.33 E 查出、§1.50 预演量化（换 oof 后两个已声明 recall 都掉，数字见 under_oof）"),
+        "preview": "docs/p2_cross_generator_thr_preview.json",
+        "under_oof": pv_summary.get("under_oof", {}),
+        "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数",
+        "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改任何指标",
+        "annotated_at": "2026-12-27 12:00 回检#60",
     }
 
     with open(OUT, "w", encoding="utf-8") as f:

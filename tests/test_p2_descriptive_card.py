@@ -195,7 +195,9 @@ class TestCrossGeneratorThresholdCaveat:
         assert "阈值口径产物" in card
         assert "不是稳态能力" in card
         assert "必须同时写出 in-sample 口径与 oof 口径的两个数" in card
-        assert "`p2_clean_eval.json` 未动" in card
+        assert "`p2_clean_eval.json` 的 recall/n/valid 未动" in card
+        assert "threshold_caveat" in card
+        assert "回检#60" in card
 
     def test_oof_gap_and_both_thresholds_live_in_section_two(self, card):
         main = card.split("## 二、")[1].split("## 三、")[0]
