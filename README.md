@@ -91,7 +91,7 @@ r = detect_genre("1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes.
 # r = {"genre": "instructional", "confidence": 0.82, "reliable": True, ...}
 ```
 
-v0.5.1 起它接进了主检测链路，但**默认关闭**（分文体检测器还没做，路由不改变 `ai_probability`）：
+v0.5.1 起它接进了主检测链路，但**默认关闭**（分文体检测器只有 descriptive 1 个达标、且未接入 `detect()`；P3 要求 ≥2 个达标子项目才开始分流，故路由不改变 `ai_probability`）：
 
 ```bash
 # CLI
@@ -123,7 +123,7 @@ v0.5.0 会把中文强行分到 4 个英文类别之一并标 `reliable=True`，
 - **边界**：这是"文体分类"实验功能，不等于检测准确率提升；`confidence < 0.45` 视为不可靠，
   应回退通用检测器。中文缺真人多文体语料，暂无中文路由器。
 - 研发计划（含门禁、失败实验、回检记录）见 [DEV_PLAN_GENRE_ROUTER.md](docs/DEV_PLAN_GENRE_ROUTER.md)。
-- 已达标 1 个分文体子项目（**descriptive 专用检测器**，F1 0.9878，**尚未接入 `detect()`**，需要第 2 个达标子项目才接）：
+- 已达标 1 个分文体子项目（**descriptive 专用检测器**，冻结 test 141 条：AI 82 / 人类 59，F1 **0.9878**、误报 1.69%（1/59），**尚未接入 `detect()`**，需要第 2 个达标子项目才接）：
   数字、样本量与局限见 [P2_DESCRIPTIVE_SPECIALIST.md](docs/P2_DESCRIPTIVE_SPECIALIST.md)。
 
 **实测对比**（多来源合并取样，非挑选有利样本）：

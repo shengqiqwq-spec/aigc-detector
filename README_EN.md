@@ -15,7 +15,7 @@ Model matrix scales from phones to desktops, and the runtime needs nothing but n
 - **numpy only**: the four linear tiers (tier1 / en / tier0 / en_tier0) ship pure-numpy inference paths, no sklearn needed; tier3 (CNN) is optional and requires torch
 - **100% local**: no network, no API cost, no data upload
 - **Zero-hallucination rewriting**: rule-based, never alters facts or numbers (but it barely moves the AI score — see below)
-- **🧪 Genre router (experimental, v0.5.0)**: pure-numpy English genre classifier, 4 classes macro F1 0.9482;
+- **🧪 Genre router (experimental, v0.5.x)**: pure-numpy English genre classifier, 4 classes macro F1 0.9482;
   Chinese deferred, low-confidence falls back — see [DEV_PLAN_GENRE_ROUTER.md](docs/DEV_PLAN_GENRE_ROUTER.md) (not an academic-integrity judge)
 
 > 📖 Read **[怎么用好](docs/怎么用好.md)** first (Chinese) - it explains when the
@@ -68,7 +68,7 @@ Windows users can double-click `启动Demo.bat`.
 | tier0 | Hashing+SGD | ~260KB | **0.9579** | — | — | Mobile (Chinese, v2) |
 | en_tier0 | Hashing+SGD | ~260KB | **0.9616** | — | — | Mobile (English, v2) |
 
-### 🧪 Genre router (v0.5.0, experimental)
+### 🧪 Genre router (v0.5.x, experimental)
 
 Infrastructure to classify genre first, then pick a detection strategy. **English 4 classes only**;
 Chinese is deferred.
@@ -78,6 +78,30 @@ from genre_router import detect_genre
 r = detect_genre("1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes.")
 # r = {"genre": "instructional", "confidence": 0.82, "reliable": True, ...}
 ```
+
+Since v0.5.1 it is wired into the main detection path but **off by default** (only 1 of the P2
+per-genre specialists is eligible and none of them is wired into `detect()`; P3 needs >=2 eligible
+sub-projects before routing can change a verdict, so routing never changes `ai_probability`):
+
+```bash
+# CLI
+python src/model_zoo.py --genre "1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes."
+
+# HTTP
+curl -X POST http://127.0.0.1:8000/detect -H 'Content-Type: application/json' \
+  -d '{"text":"1. Preheat the oven. 2. Mix the flour.","use_genre":true}'
+```
+
+```python
+# library
+from model_zoo import detect
+detect(text, use_genre=True)
+# adds genre / genre_confidence / router_decision
+```
+
+Non-English input returns `router_decision="not_applicable"` — the router is trained on English
+text only; v0.5.0 forced Chinese into one of the 4 English classes with `reliable=True`, v0.5.1
+rejects it instead.
 
 | Metric | v7 | Note |
 |---|---|---|
@@ -92,6 +116,10 @@ r = detect_genre("1. Preheat the oven. 2. Mix the flour. 3. Bake for 20 minutes.
   `confidence < 0.45` means unreliable — fall back to the general detector. No Chinese router
   (insufficient human multi-genre data).
 - Full plan (gates, failed experiments, review log): [DEV_PLAN_GENRE_ROUTER.md](docs/DEV_PLAN_GENRE_ROUTER.md).
+- One P2 per-genre sub-project has passed its gates (**descriptive specialist**; frozen test split
+  141 rows, AI 82 / human 59; F1 **0.9878**, false positives 1.69% (1/59); **not wired into
+  `detect()`** — it needs a 2nd eligible sub-project before P3 can route): numbers, sample sizes
+  and limitations in [P2_DESCRIPTIVE_SPECIALIST.md](docs/P2_DESCRIPTIVE_SPECIALIST.md).
 
 **Measured head to head** (30 real AI samples + 30 human samples, 100-500 chars):
 
