@@ -195,6 +195,8 @@ class TestCli:
         assert r.returncode == 0, "cp1252 控制台下 __main__ 打印崩了:\n%s" % r.stderr[-800:]
         assert "UnicodeEncodeError" not in r.stderr
 
+    @pytest.mark.skipif(not os.path.exists(os.path.join(FROZEN, "train.jsonl")),
+                        reason="CI 无本地中文冻结切分，--check 要读数据")
     def test_check_reports_consistent(self):
         r = subprocess.run([sys.executable, SCRIPT, "--check"], capture_output=True,
                            text=True, encoding="utf-8", errors="replace", timeout=180)
