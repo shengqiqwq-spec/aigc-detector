@@ -230,8 +230,17 @@ def main():
                     [r["is_ai"] for r in kh + keep])))
                 cprobs = fit_predict([r["text"] for r in keep], np.array([r["is_ai"] for r in keep]),
                                      [r["text"] for r in held_rows])
+                # §1.56: 留出一个生成器后, 拟合侧（keep）还剩多少 AI 行从未披露过 ——
+                # formal 只剩 36 条、descriptive 只剩 27 条（164 条 1.5b 全被留出）,
+                # 读 recall 的人会以为那是「在大得多的 AI 训练集上学出来的能力」。
+                # 只加披露字段, 不动 recall / n / cthr / valid。
+                keep_ai = [r for r in keep if r["is_ai"] == 1]
                 cross = dict(held_out_generator=held, n=len(held_rows),
-                             recall=sum(1 for p in cprobs if p >= cthr) / len(held_rows))
+                             recall=sum(1 for p in cprobs if p >= cthr) / len(held_rows),
+                             n_keep=len(keep), n_keep_ai=len(keep_ai),
+                             n_keep_human=len(keep) - len(keep_ai),
+                             n_keep_ai_by_gen=dict(sorted(collections.Counter(
+                                 r["gkey"].split("|")[-1] for r in keep_ai).items())))
                 # 占位符不是生成器: ai_en_functional.jsonl 那批的 src(qwen2.5-1.5b) 没传进
                 # gkey, 于是 gkey 尾巴是 "?"。把它当"留出生成器"算出的召回没有意义,
                 # 必须显式标注, 否则这份 JSON 会一直散播一个假结论。
@@ -264,6 +273,18 @@ def main():
     }
     print(f"[claim gate] eligible={res['claim_gate']['eligible_genres']} "
           f"observation_only={res['claim_gate']['observation_only']}")
+
+    res["cross_generator_fit_side_note"] = {
+        "what": ("cross_generator 是 leave-one-generator-out: 留出该文体 test 里最常见的生成器后, "
+                 "模型只在 n_keep_ai 条 AI 行上拟合（n_keep_ai_by_gen 是这些行的生成器分布）"),
+        "rule": "引用 cross_generator.recall 必须同时写出拟合侧 AI 条数 n_keep_ai（它不是满分 AI 训练集上学出来的能力）",
+        "observed": {g: {"n_keep_ai": v["cross_generator"]["n_keep_ai"],
+                         "n_keep": v["cross_generator"]["n_keep"]}
+                     for g, v in res["sections"]["specialist"].items() if v.get("cross_generator")},
+        "first_observed": "2026-12-29 00:00 回检#66（§1.56 只读投影里发现，本轮 #67 落成披露字段）",
+        "annotated_at": "2026-12-29 06:00 回检#67",
+        "decision_pending": "是否由于拟合侧 AI 条数偏少（见 observed.*.n_keep_ai）而对 recall 加更强的限定, 等主人拍板",
+    }
 
     bad = [g for g, v in res["sections"]["specialist"].items()
            if v.get("cross_generator") and not v["cross_generator"].get("valid", True)]

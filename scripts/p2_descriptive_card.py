@@ -110,7 +110,8 @@ def build(f):
     A("> `docs/p2_human_source_holdout.json` · `docs/p2_cross_generator_thr_preview.json` ·")
     A("> `ckpt/p2_descriptive/report.json`。")
     A("> 口径版本：2026-12-27 12:00 回检#60（同一口径也落进机读产物：`p2_clean_eval.json` 的 "
-      "`cross_generator.threshold_caveat`，§1.52）。")
+      "`cross_generator.threshold_caveat`，§1.52）＋ 2026-12-29 06:00 回检#67（加拟合侧 AI 条数 "
+      "`n_keep_ai` 披露，§1.57）。")
     A("")
     A("## 一、它是什么")
     A("")
@@ -164,6 +165,14 @@ def build(f):
          pct(pv["oof_human_fpr_at_cthr_oof"]), pv["specialist_thr_frozen"],
          pct(pv["recall_frozen_specialist_thr"]), f4(pv["held_prob_min"]),
          f4(pv["held_prob_median"]), pct(cg["recall"])))
+    A("")
+    A("- **拟合侧规模（§1.56 / 回检#67）**：跨生成器那格是 leave-one-generator-out —— 留出 `%s` 之后，"
+      "模型只在 **%d 条 AI 行** 上拟合（生成器分布 %s；拟合集共 %d 行，人类 %d）—— "
+      "**它不是在一个满规模 AI 训练集上学出来的能力**，引用 recall 必须同时写出这个 `n_keep_ai` "
+      "（同见 `p2_clean_eval.json` 的 `cross_generator.n_keep_ai` 与顶层 `cross_generator_fit_side_note`）。"
+      % (cg["held_out_generator"], cg["n_keep_ai"],
+         " / ".join("%s %d" % (k, v) for k, v in cg["n_keep_ai_by_gen"].items()),
+         cg["n_keep"], cg["n_keep_human"]))
     A("")
     A("> 对照的通用模型也在同一 train∪val 上按同一准则定阈（`general_thr`=%s），"
       "拿 0.5 硬阈比会白送专用模型十几个点。" % d["general_thr"])

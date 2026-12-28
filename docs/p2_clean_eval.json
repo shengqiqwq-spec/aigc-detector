@@ -73,6 +73,13 @@
           "held_out_generator": "qwen2.5-1.5b",
           "n": 42,
           "recall": 1.0,
+          "n_keep": 395,
+          "n_keep_ai": 36,
+          "n_keep_human": 359,
+          "n_keep_ai_by_gen": {
+            "Qwen3-VL-30B-A3B": 19,
+            "qwen15": 17
+          },
           "valid": true,
           "threshold_method": "in_sample_pick_threshold",
           "threshold_caveat": {
@@ -178,6 +185,12 @@
           "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
           "n": 75,
           "recall": 0.96,
+          "n_keep": 243,
+          "n_keep_ai": 27,
+          "n_keep_human": 216,
+          "n_keep_ai_by_gen": {
+            "Qwen3-VL-30B-A3B": 27
+          },
           "valid": true,
           "threshold_method": "in_sample_pick_threshold",
           "threshold_caveat": {
@@ -252,6 +265,23 @@
       "colloquial"
     ],
     "p3_precondition": "P3 接入需 ≥2 个 eligible 子项目；当前 1 个"
+  },
+  "cross_generator_fit_side_note": {
+    "what": "cross_generator 是 leave-one-generator-out: 留出该文体 test 里最常见的生成器后, 模型只在 n_keep_ai 条 AI 行上拟合（n_keep_ai_by_gen 是这些行的生成器分布）",
+    "rule": "引用 cross_generator.recall 必须同时写出拟合侧 AI 条数 n_keep_ai（它不是满分 AI 训练集上学出来的能力）",
+    "observed": {
+      "formal": {
+        "n_keep_ai": 36,
+        "n_keep": 395
+      },
+      "descriptive": {
+        "n_keep_ai": 27,
+        "n_keep": 243
+      }
+    },
+    "first_observed": "2026-12-29 00:00 回检#66（§1.56 只读投影里发现，本轮 #67 落成披露字段）",
+    "annotated_at": "2026-12-29 06:00 回检#67",
+    "decision_pending": "是否由于拟合侧 AI 条数偏少（见 observed.*.n_keep_ai）而对 recall 加更强的限定, 等主人拍板"
   },
   "provenance_caveats": {
     "cross_generator_invalid_genres": [],

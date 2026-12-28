@@ -5,7 +5,7 @@
 > `docs/p2_descriptive_human_sim.json` · `docs/p2_option4_resplit_preview.json` ·
 > `docs/p2_human_source_holdout.json` · `docs/p2_cross_generator_thr_preview.json` ·
 > `ckpt/p2_descriptive/report.json`。
-> 口径版本：2026-12-27 12:00 回检#60（同一口径也落进机读产物：`p2_clean_eval.json` 的 `cross_generator.threshold_caveat`，§1.52）。
+> 口径版本：2026-12-27 12:00 回检#60（同一口径也落进机读产物：`p2_clean_eval.json` 的 `cross_generator.threshold_caveat`，§1.52）＋ 2026-12-29 06:00 回检#67（加拟合侧 AI 条数 `n_keep_ai` 披露，§1.57）。
 
 ## 一、它是什么
 
@@ -34,6 +34,8 @@
 - 样本量闸门：n_ai = 82 ≥ 30 → ✅ 可宣称；verdict = **✅通过**
 - 跨生成器（留出 `Qwen2.5-1.5B-OV-GPU`）：**96.00% (75)**，valid=true；**阈值口径 = in-sample `cthr` 0.12**
 - ⚠️ **这一格是「阈值口径产物」，不是稳态能力**（§1.50 / `docs/p2_cross_generator_thr_preview.json`）：同 keep 拟合、同 held 75 行，只把 `cthr` 换成 5 折 oof（0.12 → 0.17）→ 召回 **82.67% (75)**（-13.33 pp）；且 in-sample 阈值 0.12 在 oof 真人上放过 **5.56%**（>5% 目标线），oof 阈值下 0.00%。把发布阈值 0.49 套上去只剩 5.33%（held 行最低分 0.0617 / 中位 0.2549；诊断、不可引用）。**引用「跨生成器 96.00%」必须同时写出 in-sample 口径与 oof 口径的两个数**；`cthr` 是否改 oof 等主人拍板；`p2_clean_eval.json` 的 recall/n/valid 未动，回检#60 只给它加了 `threshold_caveat` 注（`sections.specialist.*.cross_generator.threshold_caveat`）。
+
+- **拟合侧规模（§1.56 / 回检#67）**：跨生成器那格是 leave-one-generator-out —— 留出 `Qwen2.5-1.5B-OV-GPU` 之后，模型只在 **27 条 AI 行** 上拟合（生成器分布 Qwen3-VL-30B-A3B 27；拟合集共 243 行，人类 216）—— **它不是在一个满规模 AI 训练集上学出来的能力**，引用 recall 必须同时写出这个 `n_keep_ai` （同见 `p2_clean_eval.json` 的 `cross_generator.n_keep_ai` 与顶层 `cross_generator_fit_side_note`）。
 
 > 对照的通用模型也在同一 train∪val 上按同一准则定阈（`general_thr`=0.87），拿 0.5 硬阈比会白送专用模型十几个点。
 
