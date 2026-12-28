@@ -1,0 +1,347 @@
+{
+  "script": "scripts/zh_provenance_fix_projection.py",
+  "read_only": true,
+  "wrote_only": "docs/zh_provenance_fix_projection.json",
+  "what": "把 §1.49 的两条修法（① 未知行重新生成并标真生成器 / ② 整批剔掉）在内存里投影，照 p2_clean_eval 的 held 规则算每个文体修完能不能出「留出生成器」结论",
+  "why": "§1.49 列了三条修法但没量收益；本脚本只读投影，未生成任何文本、未改切分",
+  "min_ai_for_claim": 30,
+  "local_generator_used_for_projection": {
+    "name": "Qwen2.5-1.5B-OV-GPU",
+    "path": "D:/models/ov_qwen1.5b",
+    "note": "盘上唯一可用生成器（Qwen2.5-1.5B-OV-GPU）；VL-30B GGUF 仍缺，因此投影只能把未知行算成它"
+  },
+  "frozen_overview": {
+    "rows": 1551,
+    "ai_rows": 883,
+    "human_rows": 668,
+    "unknown_gen_total": 225,
+    "unknown_by_split": {
+      "train": 134,
+      "val": 32,
+      "test": 59
+    }
+  },
+  "scenarios": {
+    "colloquial": {
+      "frozen": {
+        "n_ai_test": 29,
+        "test_gen_counts_frozen": {
+          "Qwen3-VL-30B-A3B": 18,
+          "?": 11
+        },
+        "unknown_by_split": {
+          "train": 15,
+          "val": 5,
+          "test": 11
+        }
+      },
+      "fix1_regenerate_unknown_local_gen": {
+        "held_out_generator": "Qwen3-VL-30B-A3B",
+        "n_held": 18,
+        "n_keep": 115,
+        "n_keep_ai": 20,
+        "enters_p2_clean_eval": true,
+        "clears_n30": false,
+        "shortfall_to_30": 12,
+        "test_gen_counts": {
+          "Qwen3-VL-30B-A3B": 18,
+          "Qwen2.5-1.5B-OV-GPU": 11
+        },
+        "relabeled_rows": {
+          "train": 15,
+          "val": 5,
+          "test": 11
+        },
+        "rows_text_replaced": 31,
+        "note": "225 行里属于本类的未知行会被新文本替换 → 冻结切分内容变化，中文路由器/clean_eval 等所有冻结数字须重测；本脚本未执行"
+      },
+      "fix2_drop_unknown_rows": {
+        "held_out_generator": "Qwen3-VL-30B-A3B",
+        "n_held": 18,
+        "n_keep": 95,
+        "n_keep_ai": 0,
+        "enters_p2_clean_eval": false,
+        "clears_n30": false,
+        "shortfall_to_30": 12,
+        "test_gen_counts": {
+          "Qwen3-VL-30B-A3B": 18
+        },
+        "dropped_rows": 31,
+        "note": "只删不补：剔完后多数类只剩 VL-30B 单生成器 → keep 侧 AI=0，连拟合都做不了"
+      }
+    },
+    "descriptive": {
+      "frozen": {
+        "n_ai_test": 60,
+        "test_gen_counts_frozen": {
+          "Qwen3-VL-30B-A3B": 19,
+          "Qwen2.5-1.5B-OV-GPU": 26,
+          "?": 15
+        },
+        "unknown_by_split": {
+          "train": 37,
+          "val": 7,
+          "test": 15
+        }
+      },
+      "fix1_regenerate_unknown_local_gen": {
+        "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+        "n_held": 41,
+        "n_keep": 230,
+        "n_keep_ai": 50,
+        "enters_p2_clean_eval": true,
+        "clears_n30": true,
+        "shortfall_to_30": 0,
+        "test_gen_counts": {
+          "Qwen3-VL-30B-A3B": 19,
+          "Qwen2.5-1.5B-OV-GPU": 41
+        },
+        "relabeled_rows": {
+          "train": 37,
+          "val": 7,
+          "test": 15
+        },
+        "rows_text_replaced": 59,
+        "note": "225 行里属于本类的未知行会被新文本替换 → 冻结切分内容变化，中文路由器/clean_eval 等所有冻结数字须重测；本脚本未执行"
+      },
+      "fix2_drop_unknown_rows": {
+        "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+        "n_held": 26,
+        "n_keep": 230,
+        "n_keep_ai": 50,
+        "enters_p2_clean_eval": true,
+        "clears_n30": false,
+        "shortfall_to_30": 4,
+        "test_gen_counts": {
+          "Qwen3-VL-30B-A3B": 19,
+          "Qwen2.5-1.5B-OV-GPU": 26
+        },
+        "dropped_rows": 59,
+        "note": "只删不补：剔完后多数类只剩 VL-30B 单生成器 → keep 侧 AI=0，连拟合都做不了"
+      }
+    },
+    "formal": {
+      "frozen": {
+        "n_ai_test": 55,
+        "test_gen_counts_frozen": {
+          "?": 24,
+          "Qwen3-VL-30B-A3B": 31
+        },
+        "unknown_by_split": {
+          "train": 43,
+          "val": 10,
+          "test": 24
+        }
+      },
+      "fix1_regenerate_unknown_local_gen": {
+        "held_out_generator": "Qwen3-VL-30B-A3B",
+        "n_held": 31,
+        "n_keep": 175,
+        "n_keep_ai": 53,
+        "enters_p2_clean_eval": true,
+        "clears_n30": true,
+        "shortfall_to_30": 0,
+        "test_gen_counts": {
+          "Qwen2.5-1.5B-OV-GPU": 24,
+          "Qwen3-VL-30B-A3B": 31
+        },
+        "relabeled_rows": {
+          "train": 43,
+          "val": 10,
+          "test": 24
+        },
+        "rows_text_replaced": 77,
+        "note": "225 行里属于本类的未知行会被新文本替换 → 冻结切分内容变化，中文路由器/clean_eval 等所有冻结数字须重测；本脚本未执行"
+      },
+      "fix2_drop_unknown_rows": {
+        "held_out_generator": "Qwen3-VL-30B-A3B",
+        "n_held": 31,
+        "n_keep": 122,
+        "n_keep_ai": 0,
+        "enters_p2_clean_eval": false,
+        "clears_n30": true,
+        "shortfall_to_30": 0,
+        "test_gen_counts": {
+          "Qwen3-VL-30B-A3B": 31
+        },
+        "dropped_rows": 77,
+        "note": "只删不补：剔完后多数类只剩 VL-30B 单生成器 → keep 侧 AI=0，连拟合都做不了"
+      }
+    },
+    "instructional": {
+      "frozen": {
+        "n_ai_test": 41,
+        "test_gen_counts_frozen": {
+          "Qwen3-VL-30B-A3B": 32,
+          "?": 9
+        },
+        "unknown_by_split": {
+          "train": 39,
+          "val": 10,
+          "test": 9
+        }
+      },
+      "fix1_regenerate_unknown_local_gen": {
+        "held_out_generator": "Qwen3-VL-30B-A3B",
+        "n_held": 32,
+        "n_keep": 195,
+        "n_keep_ai": 49,
+        "enters_p2_clean_eval": true,
+        "clears_n30": true,
+        "shortfall_to_30": 0,
+        "test_gen_counts": {
+          "Qwen3-VL-30B-A3B": 32,
+          "Qwen2.5-1.5B-OV-GPU": 9
+        },
+        "relabeled_rows": {
+          "train": 39,
+          "val": 10,
+          "test": 9
+        },
+        "rows_text_replaced": 58,
+        "note": "225 行里属于本类的未知行会被新文本替换 → 冻结切分内容变化，中文路由器/clean_eval 等所有冻结数字须重测；本脚本未执行"
+      },
+      "fix2_drop_unknown_rows": {
+        "held_out_generator": "Qwen3-VL-30B-A3B",
+        "n_held": 32,
+        "n_keep": 146,
+        "n_keep_ai": 0,
+        "enters_p2_clean_eval": false,
+        "clears_n30": true,
+        "shortfall_to_30": 0,
+        "test_gen_counts": {
+          "Qwen3-VL-30B-A3B": 32
+        },
+        "dropped_rows": 58,
+        "note": "只删不补：剔完后多数类只剩 VL-30B 单生成器 → keep 侧 AI=0，连拟合都做不了"
+      }
+    }
+  },
+  "english_reference": {
+    "colloquial": {
+      "held_out_generator": "Qwen3-VL-30B-A3B",
+      "n_held": 16,
+      "n_keep": 645,
+      "n_keep_ai": 0,
+      "enters_p2_clean_eval": false,
+      "clears_n30": false,
+      "shortfall_to_30": 14,
+      "test_gen_counts": {
+        "Qwen3-VL-30B-A3B": 16
+      },
+      "fit_ai_by_gen": {
+        "Qwen3-VL-30B-A3B": 48
+      },
+      "n_human_fit": 645
+    },
+    "descriptive": {
+      "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+      "n_held": 75,
+      "n_keep": 243,
+      "n_keep_ai": 27,
+      "enters_p2_clean_eval": true,
+      "clears_n30": true,
+      "shortfall_to_30": 0,
+      "test_gen_counts": {
+        "Qwen3-VL-30B-A3B": 7,
+        "Qwen2.5-1.5B-OV-GPU": 75
+      },
+      "fit_ai_by_gen": {
+        "Qwen3-VL-30B-A3B": 27,
+        "Qwen2.5-1.5B-OV-GPU": 325
+      },
+      "n_human_fit": 216
+    },
+    "formal": {
+      "held_out_generator": "qwen2.5-1.5b",
+      "n_held": 42,
+      "n_keep": 395,
+      "n_keep_ai": 36,
+      "enters_p2_clean_eval": true,
+      "clears_n30": true,
+      "shortfall_to_30": 0,
+      "test_gen_counts": {
+        "qwen2.5-1.5b": 42,
+        "Qwen3-VL-30B-A3B": 9,
+        "qwen15": 2
+      },
+      "fit_ai_by_gen": {
+        "qwen2.5-1.5b": 164,
+        "qwen15": 17,
+        "Qwen3-VL-30B-A3B": 19
+      },
+      "n_human_fit": 359
+    },
+    "instructional": {
+      "held_out_generator": "qwen2.5-1.5b",
+      "n_held": 6,
+      "n_keep": 447,
+      "n_keep_ai": 21,
+      "enters_p2_clean_eval": false,
+      "clears_n30": false,
+      "shortfall_to_30": 24,
+      "test_gen_counts": {
+        "qwen15": 3,
+        "Qwen3-VL-30B-A3B": 4,
+        "qwen2.5-1.5b": 6
+      },
+      "fit_ai_by_gen": {
+        "qwen2.5-1.5b": 26,
+        "Qwen3-VL-30B-A3B": 14,
+        "qwen15": 7
+      },
+      "n_human_fit": 426
+    }
+  },
+  "summary": {
+    "fix1_clears_n30": [
+      "descriptive",
+      "formal",
+      "instructional"
+    ],
+    "fix1_still_below_n30": {
+      "colloquial": 18
+    },
+    "fix1_keep_ai_by_genre": {
+      "colloquial": 20,
+      "descriptive": 50,
+      "formal": 53,
+      "instructional": 49
+    },
+    "fix1_held_by_genre": {
+      "colloquial": "Qwen3-VL-30B-A3B",
+      "descriptive": "Qwen2.5-1.5B-OV-GPU",
+      "formal": "Qwen3-VL-30B-A3B",
+      "instructional": "Qwen3-VL-30B-A3B"
+    },
+    "fix2_claimable": [],
+    "fix2_keep_ai_by_genre": {
+      "colloquial": 0,
+      "descriptive": 50,
+      "formal": 0,
+      "instructional": 0
+    },
+    "english_published_fit_ai_side": {
+      "formal": 36,
+      "descriptive": 27
+    },
+    "punchline": "修 ①（225 条未知行用本地 Qwen2.5-1.5B 重生成并标真生成器）之后，按 p2_clean_eval 自身的 held 规则，4 类里 3 类会越过 §7 的 n>=30 门槛（formal 31 / instructional 32 / descriptive 41），colloquial 只有 18 仍不过；但每类的留出生成器模型都只在 ~50 条 AI 行上拟合（formal 53 / instructional 49 / descriptive 50）——与已发布的英文 formal 100%(42)、descriptive 96%(75) 的拟合侧（36 条 / 27 条）同级，不是中文特有的弱。修 ②（只剔不补）连拟合都做不了：剔完只剩 VL-30B 单生成器，keep 侧 AI=0。",
+    "not_a_claim": "本投影不是结论、不构成任何 cross_generator 宣称：① 需要真的重生成 225 行（本次未做），② 会替换冻结切分的文本、令中文所有冻结数字（路由器 4 类人类 F1 0.7282 等）重测，属于数据变更，须主人拍板；今天中文 4 类 cross_generator_claim_valid 仍是 False（§1.49）"
+  },
+  "caveats": [
+    "未改 genre_v9_zh / genre_v8 / 切分 / ckpt / 任何指标 JSON；未生成任何文本",
+    "投影把未知行一律算成 Qwen2.5-1.5B-OV-GPU（盘上唯一可用生成器），实际重生成时若换模型，逐类条数会变",
+    "修 ① 会替换 225 行文本（train 134 / val 32 / test 59）→ 冻结切分的全部中文数字都要重测，不能与 0.7282 直接比",
+    "n_keep_ai 是拟合侧 AI 条数，§7 门禁 8 的条文没有要求披露（只在 p2_cross_generator_thr_preview.json 里有同名字段），英文已发布数字这一格同样只有 36/27",
+    "中文 router 4 类模型仍未发布、中文 A/B/C + A1/A2 仍待主人拍板；本投影不替主人做决定"
+  ],
+  "untouched": [
+    "genre_v9_zh",
+    "genre_v8",
+    "ckpt/",
+    "docs/p2_clean_eval.json",
+    "src/genre_router.py",
+    "§7 规则",
+    "claim_gate"
+  ]
+}
