@@ -26,7 +26,15 @@ DECISION_IDS = ["D1", "D2", "D3", "D4", "D5", "D6"]
 def _section():
     text = open(PLAN, encoding="utf-8").read()
     assert SECTION_HEAD in text, "§1.54 决策清单不见了（活文档里这一节不得删除/改名）"
-    body = text.split(SECTION_HEAD, 1)[1].split("## §8 完成定义", 1)[0]
+    rest = text.split(SECTION_HEAD, 1)[1]
+    # 节界 = 下一个同级小节（或 §8）—— 不能一直切到 §8，否则后加的 §1.5x 表会被当成决策行
+    # （回检#65 加 §1.55 时正好踩到：本文件的白名单行数从 6 变 7）
+    cut = len(rest)
+    for mark in ("\n### ", "\n## §8 完成定义"):
+        i = rest.find(mark)
+        if i != -1:
+            cut = min(cut, i)
+    body = rest[:cut]
     assert body.strip(), "§1.54 是空节"
     return body
 

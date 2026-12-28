@@ -1,4 +1,16 @@
-## 未发布 (2026-12-22)
+## 未发布 (2026-12-28)
+- **P2 分文体专用检测器（descriptive）已落盘**：`ckpt/p2_descriptive/desc.npz` +
+  指标卡 `docs/P2_DESCRIPTIVE_SPECIALIST.md`。干净切分 `genre_v8` 的 descriptive 冻结 test
+  **141 条（AI 82 / 人类 59）**，专用模型 **F1 0.9878 / 召回 98.78%（81/82）/
+  误报 1.69%（1/59）**；通用模型同集校准后 F1 0.9375 / 误报 5.08%（ΔF1 +0.0503）。
+  **尚未接入 `detect()`**（P3 要求 ≥2 个达标子项目，当前 1/2）——`detect(text, use_genre=True)`
+  只返回文体标签，不改变 `ai_probability`
+- **跨生成器召回必须带阈值口径**：descriptive 跨生成器 96.00%（75 条）是 in-sample 阈值
+  `cthr` 0.12 下的数；同一批留出行换 5 折 oof 阈值（0.17）后是 **82.67%（75）**（−13.33 pp），
+  in-sample 阈值在 oof 真人上放过 5.56%。引用时两个数一起写
+  （`docs/p2_clean_eval.json` 的 `cross_generator.threshold_caveat`、指标卡第三节）
+- **未过门禁、不得立项**：formal 专用模型 ΔF1 +0.0192（`❌F1不足`，CV 饱和判例下判死）；
+  instructional / colloquial 的 AI 测试样本只有 13 / 16 条（<30，只记观察）
 - **CLI 入口补 `--help` / `-h`**：`src/model_zoo.py` / `src/humanize2.py` / `src/evasion_engine.py` /
   `src/humanize_pro.py` 现在打印用法并 exit 0；以前 `--help` 会被当成**待检测文本**（`model_zoo.py
   --help` 输出一段真 JSON，`ai_probability 0.5951`）。`humanize_pro.py` 的 help 在找后端之前处理
