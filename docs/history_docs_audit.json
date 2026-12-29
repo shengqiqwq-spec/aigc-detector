@@ -1,0 +1,297 @@
+{
+ "generated_at": "2026-12-30T06:05:38+08:00",
+ "round": "回检#71 (§1.61)",
+ "snapshot_before": false,
+ "scope": [
+  "docs/训练日志_2026-11-20.md",
+  "docs/训练日志_2026-11-21.md",
+  "docs/运行报告_2026-11-17.md",
+  "docs/运行报告_2026-11-20.md",
+  "docs/运行报告_终版.md"
+ ],
+ "ground_truth": {
+  "zh": {
+   "source": "ckpt/detector_zh_final/report.json",
+   "key": "f1",
+   "f1": 0.9823,
+   "model": "zh_v12_short_aug"
+  },
+  "en": {
+   "source": "ckpt/detector_en_v10/metrics.json",
+   "key": "ind_f1",
+   "f1": 0.9899,
+   "model": null
+  },
+  "tier0": {
+   "source": "ckpt/detector_tier0/report.json",
+   "key": "f1",
+   "f1": 0.9579,
+   "model": "Hashing+SGD(log_loss)"
+  },
+  "en_tier0": {
+   "source": "ckpt/detector_en_tier0/report.json",
+   "key": "f1",
+   "f1": 0.9616,
+   "model": "Hashing+SGD(log_loss) (en)"
+  },
+  "cnn": {
+   "source": "ckpt/detector_cnn_full/report.json",
+   "key": "f1",
+   "f1": 0.9709,
+   "model": "CharTextCNN"
+  },
+  "_ckpt_dirs": [
+   "detector_cnn_full",
+   "detector_en_tier0",
+   "detector_en_v10",
+   "detector_en_v5",
+   "detector_en_v9",
+   "detector_tier0",
+   "detector_zh_final",
+   "genre_en",
+   "genre_en_v7",
+   "genre_zh",
+   "genre_zh_3class",
+   "genre_zh_v2",
+   "genre_zh_v2_3class",
+   "genre_zh_v3",
+   "p2_descriptive"
+  ]
+ },
+ "history_docs": [
+  {
+   "file": "docs/训练日志_2026-11-20.md",
+   "lines": 115,
+   "bytes": 5441,
+   "first_commit": [
+    "b1a7c72 2026-11-20"
+   ],
+   "has_archive_banner": false,
+   "banner_line": null,
+   "referenced_by": [
+    "docs/DEV_PLAN_GENRE_ROUTER.md",
+    "docs/新手跑起来.md",
+    "docs/运行报告_2026-11-20.md"
+   ],
+   "in_readme_tree": false,
+   "n_claims": 0,
+   "n_stale_claims": 0,
+   "claims": []
+  },
+  {
+   "file": "docs/训练日志_2026-11-21.md",
+   "lines": 77,
+   "bytes": 4237,
+   "first_commit": [
+    "cf53815 2026-11-20"
+   ],
+   "has_archive_banner": false,
+   "banner_line": null,
+   "referenced_by": [
+    "docs/DEV_PLAN_GENRE_ROUTER.md"
+   ],
+   "in_readme_tree": false,
+   "n_claims": 0,
+   "n_stale_claims": 0,
+   "claims": []
+  },
+  {
+   "file": "docs/运行报告_2026-11-17.md",
+   "lines": 164,
+   "bytes": 5260,
+   "first_commit": [
+    "caab2cc 2026-11-20"
+   ],
+   "has_archive_banner": true,
+   "banner_line": "> **历史归档**。这是第一夜的记录，其中的模型指标已被后续的\"分组防泄漏切分\"",
+   "referenced_by": [
+    "README.md",
+    "README_EN.md",
+    "docs/DEV_PLAN_GENRE_ROUTER.md",
+    "docs/运行报告_终版.md"
+   ],
+   "in_readme_tree": true,
+   "n_claims": 4,
+   "n_stale_claims": 4,
+   "claims": [
+    {
+     "line": 154,
+     "label": "中文检测器",
+     "slot": "zh",
+     "model_ids_in_cell": [
+      "zh_v5"
+     ],
+     "claimed_f1": 0.9927,
+     "claimed_size_mb": 12.0,
+     "shipped_f1": 0.9823,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    },
+    {
+     "line": 155,
+     "label": "英文检测器",
+     "slot": "en",
+     "model_ids_in_cell": [
+      "en_v4"
+     ],
+     "claimed_f1": 0.9919,
+     "claimed_size_mb": 1.2,
+     "shipped_f1": 0.9899,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    },
+    {
+     "line": 156,
+     "label": "手机版",
+     "slot": "tier0",
+     "model_ids_in_cell": [
+      "tier0"
+     ],
+     "claimed_f1": 0.897,
+     "claimed_size_mb": 2.1,
+     "shipped_f1": 0.9579,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    },
+    {
+     "line": 157,
+     "label": "极速CNN",
+     "slot": "cnn",
+     "model_ids_in_cell": [
+      "cnn_full"
+     ],
+     "claimed_f1": 0.954,
+     "claimed_size_mb": 5.1,
+     "shipped_f1": 0.9709,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    }
+   ]
+  },
+  {
+   "file": "docs/运行报告_2026-11-20.md",
+   "lines": 321,
+   "bytes": 14762,
+   "first_commit": [
+    "3ec0a43 2026-11-20"
+   ],
+   "has_archive_banner": false,
+   "banner_line": null,
+   "referenced_by": [
+    "README.md",
+    "README_EN.md",
+    "docs/DEV_PLAN_GENRE_ROUTER.md",
+    "docs/运行报告_2026-11-17.md",
+    "docs/运行报告_终版.md"
+   ],
+   "in_readme_tree": true,
+   "n_claims": 0,
+   "n_stale_claims": 0,
+   "claims": []
+  },
+  {
+   "file": "docs/运行报告_终版.md",
+   "lines": 165,
+   "bytes": 5477,
+   "first_commit": [
+    "3ac50dc 2026-11-17"
+   ],
+   "has_archive_banner": true,
+   "banner_line": "> **历史归档（2026-11-17 第一夜，随机切分时期）。** 第十一节「最终交付清单」里那四个模型名与指标",
+   "referenced_by": [
+    "docs/DEV_PLAN_GENRE_ROUTER.md",
+    "docs/运行报告_2026-11-20.md"
+   ],
+   "in_readme_tree": false,
+   "n_claims": 4,
+   "n_stale_claims": 4,
+   "claims": [
+    {
+     "line": 155,
+     "label": "中文检测器",
+     "slot": "zh",
+     "model_ids_in_cell": [
+      "zh_v5"
+     ],
+     "claimed_f1": 0.9927,
+     "claimed_size_mb": 12.0,
+     "shipped_f1": 0.9823,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    },
+    {
+     "line": 156,
+     "label": "英文检测器",
+     "slot": "en",
+     "model_ids_in_cell": [
+      "en_v4"
+     ],
+     "claimed_f1": 0.9919,
+     "claimed_size_mb": 1.2,
+     "shipped_f1": 0.9899,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    },
+    {
+     "line": 157,
+     "label": "手机版",
+     "slot": "tier0",
+     "model_ids_in_cell": [
+      "tier0"
+     ],
+     "claimed_f1": 0.897,
+     "claimed_size_mb": 2.1,
+     "shipped_f1": 0.9579,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    },
+    {
+     "line": 158,
+     "label": "极速CNN",
+     "slot": "cnn",
+     "model_ids_in_cell": [
+      "cnn_full"
+     ],
+     "claimed_f1": 0.954,
+     "claimed_size_mb": 5.1,
+     "shipped_f1": 0.9709,
+     "matches_shipped_f1": false,
+     "matches_shipped_model_id": false
+    }
+   ]
+  }
+ ],
+ "archive_claims": [
+  {
+   "claimant": "docs/运行报告_2026-11-20.md",
+   "line": 208,
+   "line_text": "- **旧的 `运行报告_终版.md` 归档**并加说明（其指标早于泄漏修复）",
+   "target": "docs/运行报告_终版.md"
+  }
+ ],
+ "relative_time_wording": [],
+ "orphans_no_nav": [],
+ "defects": [
+  {
+   "id": "unbacked_archive_claim",
+   "detail": "文档声称「<历史报告> 归档并加说明」，被指的目标文档前 20 行没有任何历史归档说明",
+   "evidence": [],
+   "present_now": false
+  },
+  {
+   "id": "stale_deliverable_table_without_banner",
+   "detail": "历史文档里有「交付清单」表（模型名+F1），与当前发出去的权重不符，却没有归档说明",
+   "evidence": [],
+   "present_now": false
+  },
+  {
+   "id": "relative_recency_wording",
+   "detail": "README 目录树用「最近一次」/「Latest」描述 2026-11-20 的旧报告 —— 相对时间会随日期失效",
+   "evidence": [],
+   "present_now": false
+  }
+ ],
+ "defects_still_present": [],
+ "not_a_claim": "文档对账产物：不发布任何新能力数字、不改 ckpt / 指标 JSON / 切分 / 训练数据。结论只是「这 5 份历史叙述文档此前不在任何审计名单里；其中一份的交付清单是泄漏修复前的读数且没加归档说明，另一份文档却写着它已经加了」。",
+ "reads_only": true
+}

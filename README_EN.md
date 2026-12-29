@@ -317,7 +317,7 @@ aigc-detector/
 └── docs/
     ├── 使用指南.md          Usage guide (Chinese)
     ├── MODEL_CARD.md       Metrics, limitations, use boundaries
-    ├── 运行报告_2026-11-20.md  Latest overnight session
+    ├── 运行报告_2026-11-20.md  Overnight session 2026-11-20 (historical)
     └── 运行报告_2026-11-17.md  First session (historical)
 ```
 
