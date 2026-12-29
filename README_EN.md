@@ -449,6 +449,14 @@ Measured on data the model **never saw during training**:
 | English GPT-3.5 | 294 | **100% flagged** (mean 0.986) |
 | English Qwen-1.5B (modern) | 56 | **100% flagged** (mean 0.953) |
 
+> **Footnote (re-audited 2026-12-29, `docs/ext_val_audit.json`)**: this table was measured on
+> **2026-11-20** (commit `881e903`), one revision before the shipped Chinese weights
+> (`zh_v12_short_aug`, commit `6efbd9a`, same day 23:05). Only one of the seven rows still has
+> its raw data on disk — Chinese Qwen3-VL-30B, 23 samples (`ai_zh_vl30b.jsonl`); re-scored with
+> the shipped tier1 it is **100% (23/23, mean 0.965)**, not the 95.7% / mean 0.867 in the table.
+> The other six rows cannot be re-measured (raw data no longer on disk). Script:
+> `scripts/ext_val_audit.py` (read-only).
+
 Recall is not uniform across registers when measured on a larger, unfiltered
 sample. Chinese AI text, 720 passages from six sources: **94.2%**. Broken down:
 

@@ -40,8 +40,6 @@ DOCS = ["README.md", "README_EN.md", "CHANGELOG.md", "docs/MODEL_CARD.md",
 
 # 例外：不是 P2 的 leave-one-generator-out 数字，不适用 n_keep_ai 这一口径
 EXEMPT = [
-    ("docs/MODEL_CARD.md", "跨生成器样本（召回 100%）",
-     "通用模型（detector_en_v10）的外部验证集，不是 P2 specialist 的 leave-one-generator-out"),
     ("scripts/README.md", "跨生成器迁移",
      "冻结模型对暂存 66 条 colloquial 行的迁移口径，没有拟合动作 → 无 n_keep_ai"),
 ]

@@ -1,0 +1,185 @@
+{
+  "audited_at": "2026-12-29 18:00 回检#69",
+  "source_docs": [
+    "README.md",
+    "README_EN.md",
+    "docs/MODEL_CARD.md"
+  ],
+  "data_dir": "D:/ai_train/data",
+  "rows": [
+    {
+      "label": "中文人类文本",
+      "lang": "zh",
+      "doc": {
+        "n": 2500,
+        "pct": 0.52,
+        "mean": null,
+        "hit": 13,
+        "kind": "误判"
+      },
+      "en_doc_present": true,
+      "en_doc_same_numbers": true,
+      "on_disk": false,
+      "data_file": null,
+      "data_model": null,
+      "tier": null,
+      "measured": null,
+      "reproduces": null,
+      "note": "人类文本行：盘上没有可判定为该外部人类集的文件"
+    },
+    {
+      "label": "中文 GPT-3.5",
+      "lang": "zh",
+      "doc": {
+        "n": 500,
+        "pct": 99.6,
+        "mean": 0.967,
+        "hit": null,
+        "kind": "判高"
+      },
+      "en_doc_present": true,
+      "en_doc_same_numbers": true,
+      "on_disk": false,
+      "data_file": null,
+      "data_model": null,
+      "tier": null,
+      "measured": null,
+      "reproduces": null,
+      "note": "盘上找不到 500 行、model 命中 GPT-3.5 的文件（no_file_with_matching_model_and_row_count）"
+    },
+    {
+      "label": "中文 Qwen-1.5B（当代）",
+      "lang": "zh",
+      "doc": {
+        "n": 80,
+        "pct": 100.0,
+        "mean": 0.969,
+        "hit": null,
+        "kind": "判高"
+      },
+      "en_doc_present": true,
+      "en_doc_same_numbers": true,
+      "on_disk": false,
+      "data_file": null,
+      "data_model": null,
+      "tier": null,
+      "measured": null,
+      "reproduces": null,
+      "note": "盘上找不到 80 行、model 命中 Qwen-1.5B 的文件（no_file_with_matching_model_and_row_count）"
+    },
+    {
+      "label": "中文 Qwen3-VL-30B（跨模型）",
+      "lang": "zh",
+      "doc": {
+        "n": 23,
+        "pct": 95.7,
+        "mean": 0.867,
+        "hit": null,
+        "kind": "判高"
+      },
+      "en_doc_present": true,
+      "en_doc_same_numbers": true,
+      "on_disk": true,
+      "data_file": "ai_zh_vl30b.jsonl",
+      "data_model": "qwen3-vl-30b-a3b",
+      "tier": "tier1",
+      "measured": {
+        "n": 23,
+        "n_flagged": 23,
+        "recall_pct": 100.0,
+        "mean": 0.965,
+        "min": 0.642,
+        "max": 0.998
+      },
+      "reproduces": false,
+      "note": "**不一致**：文档 95.7% / 均分 0.867，当前发布权重 tier1 实测 100.00%（23/23）/ 均分 0.965"
+    },
+    {
+      "label": "英文人类文本",
+      "lang": "en",
+      "doc": {
+        "n": 2500,
+        "pct": 0.56,
+        "mean": null,
+        "hit": 14,
+        "kind": "误判"
+      },
+      "en_doc_present": true,
+      "en_doc_same_numbers": true,
+      "on_disk": false,
+      "data_file": null,
+      "data_model": null,
+      "tier": null,
+      "measured": null,
+      "reproduces": null,
+      "note": "人类文本行：盘上没有可判定为该外部人类集的文件"
+    },
+    {
+      "label": "英文 GPT-3.5",
+      "lang": "en",
+      "doc": {
+        "n": 294,
+        "pct": 100.0,
+        "mean": 0.986,
+        "hit": null,
+        "kind": "判高"
+      },
+      "en_doc_present": true,
+      "en_doc_same_numbers": true,
+      "on_disk": false,
+      "data_file": null,
+      "data_model": null,
+      "tier": null,
+      "measured": null,
+      "reproduces": null,
+      "note": "盘上找不到 294 行、model 命中 GPT-3.5 的文件（no_file_with_matching_model_and_row_count）"
+    },
+    {
+      "label": "英文 Qwen-1.5B（当代）",
+      "lang": "en",
+      "doc": {
+        "n": 56,
+        "pct": 100.0,
+        "mean": 0.953,
+        "hit": null,
+        "kind": "判高"
+      },
+      "en_doc_present": true,
+      "en_doc_same_numbers": true,
+      "on_disk": false,
+      "data_file": null,
+      "data_model": null,
+      "tier": null,
+      "measured": null,
+      "reproduces": null,
+      "note": "盘上找不到 56 行、model 命中 Qwen-1.5B 的文件（no_file_with_matching_model_and_row_count）"
+    }
+  ],
+  "summary": {
+    "n_rows_doc": 7,
+    "n_on_disk": 1,
+    "n_reproduced": 0,
+    "n_mismatched": 1,
+    "mismatched": [
+      "中文 Qwen3-VL-30B（跨模型）"
+    ],
+    "verdict": "文档表与当前发布权重不一致的行：中文 Qwen3-VL-30B（跨模型）（1 行）；其余 6 行原始数据不在盘上、不可复测"
+  },
+  "provenance": {
+    "readme_table_commit": "881e903 2026-11-20 05:11:04 +0800",
+    "readme_table_date": "2026-11-20 05:11:04",
+    "shipped_zh_report_commit": "6efbd9a 2026-11-20 23:05:02 +0800",
+    "shipped_zh_report_date": "2026-11-20 23:05:02",
+    "shipped_zh_model": "zh_v12_short_aug",
+    "shipped_zh_f1": 0.9823,
+    "table_predates_shipped_weights": true,
+    "rule": "README「外部验证」表的数字必须写清是哪一版权重测的；表早于发布权重时，引用要带版本口径"
+  },
+  "model_card_flattening": {
+    "old_text": "跨生成器样本（召回 100%）",
+    "problem": "README 自己的外部验证表里非满分的行：中文 GPT-3.5 99.6%、中文 Qwen3-VL-30B（跨模型） 95.7% —— MODEL_CARD 拍平成「召回 100%」把最弱的那一行抹掉了",
+    "fixed_in": "docs/MODEL_CARD.md 改为指向 README 表 + 本 JSON"
+  },
+  "not_a_claim": "本 JSON 是文档对账产物：不发布任何新能力数字，不改 ckpt / 指标 JSON / 切分 / 训练数据。唯一结论是「README 外部验证表是 2026-11-20 旧权重读数、且只有 1 行可复测」。",
+  "reads_only": true
+}
