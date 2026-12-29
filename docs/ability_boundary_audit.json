@@ -1,0 +1,236 @@
+{
+  "audited_at": "2026-12-30 00:00 回检#70",
+  "doc": "docs/能力边界说明.md",
+  "n_lines": 47,
+  "doc_commit": "e7a617e 2026-12-12 18:10:16 +0800",
+  "claimed_tier_a": [
+    {
+      "lang": "zh",
+      "n": 6105,
+      "f1": 0.9941,
+      "fpr_pct": 0.36,
+      "recall_pct": 99.18
+    },
+    {
+      "lang": "en",
+      "n": 11160,
+      "f1": 0.991,
+      "fpr_pct": 0.32,
+      "recall_pct": 98.87
+    }
+  ],
+  "claimed_tier_b": [
+    {
+      "file": "ai_zh_modern2.jsonl",
+      "label": "ai_zh_modern2",
+      "note": "qwen25gpu",
+      "acc_pct": 100.0
+    },
+    {
+      "file": "ai_zh_short2.jsonl",
+      "label": "ai_zh_short2",
+      "note": "qwen15, 短文本",
+      "acc_pct": 85.2
+    },
+    {
+      "file": "ai_zh_vl30b2.jsonl",
+      "label": "ai_zh_vl30b2",
+      "note": "vl30b",
+      "acc_pct": 98.0
+    },
+    {
+      "file": "ai_en_npu2.jsonl",
+      "label": "ai_en_npu2",
+      "note": "npu",
+      "acc_pct": 100.0
+    }
+  ],
+  "readme_comparison": [
+    {
+      "lang": "zh",
+      "doc": {
+        "lang": "zh",
+        "n": 6105,
+        "f1": 0.9941,
+        "fpr_pct": 0.36,
+        "recall_pct": 99.18
+      },
+      "readme_row": {
+        "recall_pct": 97.42,
+        "hit": 2950,
+        "n_ai": 3028,
+        "fpr_pct": 1.17,
+        "fp": 35,
+        "n_human": 3003,
+        "n_total": 6031,
+        "f1_implied": 0.9812,
+        "note": "分组防泄漏独立集 6031 条（v12 实测 F1 0.9823 / 误报 0.00%，口径见 report.json）"
+      },
+      "matches_readme": false,
+      "readme_f1_implied": 0.9812,
+      "derived": {
+        "assumed_n_ai": 3028,
+        "n_human": 3077,
+        "tp": 3003,
+        "fp": 11,
+        "recall_check_pct": 99.17,
+        "fpr_check_pct": 0.36,
+        "f1_from_counts": 0.994
+      },
+      "f1_reconstructable": true,
+      "readme_f1_gap": 0.0129
+    },
+    {
+      "lang": "en",
+      "doc": {
+        "lang": "en",
+        "n": 11160,
+        "f1": 0.991,
+        "fpr_pct": 0.32,
+        "recall_pct": 98.87
+      },
+      "readme_row": {
+        "recall_pct": 98.87,
+        "hit": 3578,
+        "n_ai": 3619,
+        "fpr_pct": 0.32,
+        "fp": 24,
+        "n_human": 7541,
+        "n_total": 11160,
+        "f1_implied": 0.991,
+        "note": "分组防泄漏独立集 11160 条"
+      },
+      "matches_readme": true,
+      "readme_f1_implied": 0.991,
+      "derived": {
+        "assumed_n_ai": 3619,
+        "n_human": 7541,
+        "tp": 3578,
+        "fp": 24,
+        "recall_check_pct": 98.87,
+        "fpr_check_pct": 0.32,
+        "f1_from_counts": 0.991
+      },
+      "f1_reconstructable": true,
+      "readme_f1_gap": 0.0
+    }
+  ],
+  "readme_rows_parsed": {
+    "tier1": {
+      "recall_pct": 97.42,
+      "hit": 2950,
+      "n_ai": 3028,
+      "fpr_pct": 1.17,
+      "fp": 35,
+      "n_human": 3003,
+      "n_total": 6031,
+      "f1_implied": 0.9812,
+      "note": "分组防泄漏独立集 6031 条（v12 实测 F1 0.9823 / 误报 0.00%，口径见 report.json）"
+    },
+    "en": {
+      "recall_pct": 98.87,
+      "hit": 3578,
+      "n_ai": 3619,
+      "fpr_pct": 0.32,
+      "fp": 24,
+      "n_human": 7541,
+      "n_total": 11160,
+      "f1_implied": 0.991,
+      "note": "分组防泄漏独立集 11160 条"
+    }
+  },
+  "readme_refs": [
+    {
+      "line": 13,
+      "text": "- **中文检测 F1 = 0.982（v12）**（分组防泄漏独立集，HC3 人类误报 0.00%；v12 新增 340 条话题外短样本，严格 3 折话题外短文本召回 54.7%→72.3%，见 `ckpt/detector_zh_final/report.json`；`docs/能力边界说明.md` 有二分类/来源归因两个口径的诚实对比）"
+    },
+    {
+      "line": 147,
+      "text": "二分类准确率见 `docs/能力边界说明.md`：85–100%（该表是 2026-11 期研究脚本"
+    }
+  ],
+  "scripts_referenced": [
+    {
+      "name": "binary_filehold.py",
+      "tracked": [
+        "scripts/binary_filehold.py"
+      ],
+      "on_disk": [
+        "scripts/binary_filehold.py"
+      ],
+      "exists": true,
+      "ref": "scripts/binary_filehold.py"
+    },
+    {
+      "name": "source_filehold.py",
+      "tracked": [],
+      "on_disk": [],
+      "exists": false,
+      "ref": "source_filehold.py"
+    }
+  ],
+  "tier_b_harness": {
+    "doc_files": [
+      "ai_zh_modern2.jsonl",
+      "ai_zh_short2.jsonl",
+      "ai_zh_vl30b2.jsonl",
+      "ai_en_npu2.jsonl"
+    ],
+    "script_files": [
+      "ai_zh_modern2.jsonl",
+      "ai_zh_short2.jsonl",
+      "ai_zh_vl30b2.jsonl",
+      "ai_en_npu2.jsonl"
+    ],
+    "same_file_list": true,
+    "retrains_per_file": true,
+    "is_shipped_weights": false,
+    "data_files_present": {
+      "ai_zh_modern2.jsonl": true,
+      "ai_zh_short2.jsonl": true,
+      "ai_zh_vl30b2.jsonl": true,
+      "ai_en_npu2.jsonl": true
+    },
+    "note": "`scripts/binary_filehold.py` 的 holdout() 每次排除一个 AI 文件后**重训** TF-IDF(2,5)+LR(C=30, balanced)，用它单独测该文件 —— 所以口径B 是「每次重训的研究读数」，不是 ckpt/ 里那套发布权重；文档点名的 source_filehold.py 已不在仓库"
+  },
+  "artifacts": {
+    "signatures": {
+      "tier_a_zh": [
+        "6105",
+        "0.9941"
+      ],
+      "tier_b_short": [
+        "ai_zh_short2",
+        "ai_zh_vl30b2"
+      ]
+    },
+    "hits": {},
+    "zh_artifact_in_repo": false,
+    "tier_b_artifact_in_repo": false
+  },
+  "shipped_zh": {
+    "report": "ckpt/detector_zh_final/report.json",
+    "commit": "6efbd9a 2026-11-20 23:05:02 +0800",
+    "model": "zh_v12_short_aug",
+    "f1": 0.9823,
+    "ind_n": 6108,
+    "fpr": 0.0017
+  },
+  "summary": {
+    "tier_a_rows": 2,
+    "tier_b_rows": 4,
+    "tier_a_en_matches_readme": true,
+    "tier_a_zh_matches_readme": false,
+    "tier_a_en_f1_reconstructable": true,
+    "tier_a_zh_f1_reconstructable": true,
+    "tier_a_zh_artifact_in_repo": false,
+    "tier_b_artifact_in_repo": false,
+    "tier_b_files_match_binary_filehold": true,
+    "dead_script_refs": [
+      "source_filehold.py"
+    ],
+    "verdict": "口径A 英文行与 README 当前表一致；口径A 中文行与 README 当前表不一致（文档 6105 条 / 召回 99.18% / 误报 0.36% vs README 6031 条 / 97.42% / 1.17%）；口径A 中文那组数字全仓无机读产物；口径B 四行无机读产物；文档点名的脚本已不在仓库：source_filehold.py"
+  },
+  "not_a_claim": "本 JSON 是文档对账产物：不发布任何新能力数字，不改 ckpt / 指标 JSON / 切分 / 训练数据。唯一结论是「能力边界说明.md 是 2026-11 期口径、其口径A中文行与 README 当前表不一致且无盘上产物、口径B 是研究脚本每次重训的读数、点名脚本已不在仓库」。",
+  "reads_only": true
+}
