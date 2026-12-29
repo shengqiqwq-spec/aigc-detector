@@ -156,7 +156,9 @@ def scan_history_docs(gt, files):
         out.append({
             "file": rel,
             "lines": len(text.splitlines()),
-            "bytes": os.path.getsize(os.path.join(DOCS, name)),
+            # LF 归一后的字节数：autocrlf 让工作区 CRLF、CI ubuntu 是 LF，
+            # os.path.getsize 会在两个平台给出不同数字（回检#71 CI 第二次红就是这个）
+            "bytes": len(text.replace("\r\n", "\n").encode("utf-8")),
             "first_commit": git("log", "--diff-filter=A", "--format=%h %ad", "--date=short", "--", rel).splitlines()[:1],
             "has_archive_banner": banner,
             "banner_line": next((l.strip() for l in head.splitlines() if l.strip().startswith(">")), None),

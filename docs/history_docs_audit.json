@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T06:14:23+08:00",
+ "generated_at": "2026-12-30T06:22:58+08:00",
  "round": "回检#71 (§1.61)",
  "snapshot_before": false,
  "scope": [
@@ -62,7 +62,7 @@
   {
    "file": "docs/训练日志_2026-11-20.md",
    "lines": 115,
-   "bytes": 5441,
+   "bytes": 5326,
    "first_commit": [
     "b1a7c72 2026-11-20"
    ],
@@ -80,7 +80,7 @@
   {
    "file": "docs/训练日志_2026-11-21.md",
    "lines": 77,
-   "bytes": 4237,
+   "bytes": 4160,
    "first_commit": [
     "cf53815 2026-11-20"
    ],
@@ -95,7 +95,7 @@
   {
    "file": "docs/运行报告_2026-11-17.md",
    "lines": 164,
-   "bytes": 5260,
+   "bytes": 5096,
    "first_commit": [
     "caab2cc 2026-11-20"
    ],
@@ -167,7 +167,7 @@
   {
    "file": "docs/运行报告_2026-11-20.md",
    "lines": 321,
-   "bytes": 14762,
+   "bytes": 14441,
    "first_commit": [
     "3ec0a43 2026-11-20"
    ],
@@ -187,7 +187,7 @@
   {
    "file": "docs/运行报告_终版.md",
    "lines": 165,
-   "bytes": 5477,
+   "bytes": 5312,
    "first_commit": [
     "3ac50dc 2026-11-17"
    ],

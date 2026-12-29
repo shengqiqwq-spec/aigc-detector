@@ -2614,6 +2614,13 @@ scope 恰是那 5 份；`not_a_claim` + `reads_only` 在场；**重跑 `build()`
   `git init && git add -A && git commit` 成**单提交**仓库，再跑这条守卫 → **15 passed**；全量本地 **828 passed / 6 skipped**、
   ruff `All checks passed!`。
 
+**推第二次还是红一半 → 第四个易变字段（平台换行）**：run **`52625826740`**（commit `44fa009e`）windows 3 个 job **转绿**、
+ubuntu 3 个仍红，还是同一条守卫。原因是 `bytes` 当初用 `os.path.getsize()` 数**工作区字节**：
+本机 `core.autocrlf=true` → CRLF，ubuntu checkout → LF，同一份 md 的字节数不同（`运行报告_终版.md` 165 行 → CRLF 5477B vs LF 5312B，差 165 字节）。
+`docs/训练日志_2026-11-20.md` 5326 / `-11-21` 4160 / `运行报告_2026-11-17` 5096 / `-11-20` 14441 / `终版` 5312（全是 LF 归一后的数）。
+修法：`bytes` 改成 **LF 归一后的长度**（`text` 本来就是 universal-newline 读进来的），再把 113 个文本文件转成 LF + 单提交仓库跑一遍
+（ubuntu 条件）→ **15 passed**。教训一句话：**写进守卫的期望值里不许有平台/历史/工作区状态**，本机全绿不代表 CI 全绿（§1.43 已经吃过一次）。
+
 **这轮没做的**：未改任何能力数字、未改 ckpt / 指标 JSON / `genre_v8` / `genre_v9_zh` / 切分 / 训练 / 采集 / 规则 /
 `claim_gate`；`docs/训练日志_2026-11-21.md` 仍是孤儿（**未引用、也没有交付清单表 → 只记进 `orphans_no_nav`，不是缺陷**）；
 待拍板六项 D1–D6 不变（一页清单 §1.54）；#69 的「README 外部验证表 6 行旧数字删不删」仍在等拍板。
