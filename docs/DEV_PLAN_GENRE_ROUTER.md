@@ -2592,6 +2592,28 @@ scope 恰是那 5 份；`not_a_claim` + `reads_only` 在场；**重跑 `build()`
 逐项一致、无新失败；`ruff check src scripts --select F,E9` → `All checks passed!`；
 `docs/p4_docs_audit.json` 重生成**只有 `ground_truth.tests_files` 55→56 一个键变**（`defects_still_present=[]`）。
 
+**F. 第一次推上去 CI 6/6 红 —— 本轮的守卫在 CI 上跑不了（同 §1.43 的教训重演一次）**
+
+提交 `4f069aea` 的 run **`52624155992`**：`numpy-only` 绿，**6 个 test job 全红**（ubuntu 3.13/3.14、windows 3.11/3.13/3.14），
+唯一失败就是本轮的 `test_history_docs_audit.py::test_recompute_matches_disk`（1 failed / 798 passed / 35 skipped）。
+本地 828 绿，是因为这条断言把**本机才有的东西**写进了期望值：
+
+1. `history_docs[].first_commit` —— CI 是全新 clone，**没有 11 月的历史**（5 份文档的 `first_commit` 全落成当前 commit `4f069ae`）；
+2. `ground_truth._ckpt_dirs` —— `ckpt/genre_zh*` 是 gitignore 的实验产物，CI 上不存在；
+3. `referenced_by` —— **审计自己的产物在提交前是 untracked**（`git ls-files` 里没有），提交后才有 →
+   同一份文档的引用者在「提交前/提交后」差 4 个条目（`docs/history_docs_audit*.json` / 本测试 / 本脚本）。
+
+修法（两层，都落在仓库里）：
+
+- 脚本：新增 `REF_SKIP`（审计产物 + 本脚本 + 本测试 + `docs/DEV_PLAN_GENRE_ROUTER.md` 不参与「谁引用它」的扫描）
+  → `referenced_by` 变成**只数给读者的导航引用**，与本文件是否已提交无关；
+  `generated_at` 从 subprocess 调 `date -Iseconds` 改成 `datetime.datetime.now()`（windows runner 没有 `date` 命令）；
+- 守卫：`test_recompute_matches_disk` 先把三个易变字段（`generated_at` / `first_commit` / `_ckpt_dirs`）剥掉再比，
+  并把「为什么这三个不能进断言」写在 docstring 里。
+- **本地复现 CI 条件**（照 §1.43 的做法）：把工作区拷到 scratch、剥掉 `.git` 与 `ckpt/genre_zh*`、
+  `git init && git add -A && git commit` 成**单提交**仓库，再跑这条守卫 → **15 passed**；全量本地 **828 passed / 6 skipped**、
+  ruff `All checks passed!`。
+
 **这轮没做的**：未改任何能力数字、未改 ckpt / 指标 JSON / `genre_v8` / `genre_v9_zh` / 切分 / 训练 / 采集 / 规则 /
 `claim_gate`；`docs/训练日志_2026-11-21.md` 仍是孤儿（**未引用、也没有交付清单表 → 只记进 `orphans_no_nav`，不是缺陷**）；
 待拍板六项 D1–D6 不变（一页清单 §1.54）；#69 的「README 外部验证表 6 行旧数字删不删」仍在等拍板。

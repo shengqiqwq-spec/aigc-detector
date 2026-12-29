@@ -25,6 +25,7 @@ F1 多少、多大** 这类会被 GitHib 搜索/目录浏览直接读到的「�
 输出:
     docs/history_docs_audit.json（现状） / docs/history_docs_audit_found.json（缺陷快照，可选）
 """
+import datetime
 import json
 import os
 import re
@@ -50,6 +51,11 @@ RELATIVE_TIME_RE = re.compile(r"最近一次通宵调试|Latest overnight sessio
 SLOTS = (("中文", "zh"), ("英文", "en"), ("手机", "tier0"), ("极速", "cnn"))
 # 这两类文件是对账记录本身（不是给读者的对文档声明），不参与「谁声称谁已归档」的扫描
 CLAIM_SKIP = ("docs/DEV_PLAN_GENRE_ROUTER.md",)
+# 也不参与「谁引用了这份历史文档」的扫描：本轮的审计产物 + 工作日志 —— 否则
+# 「这份 JSON 提交前/提交后」会让 referenced_by 在 CI（全新 clone）与本机之间漂移
+REF_SKIP = ("docs/DEV_PLAN_GENRE_ROUTER.md", "docs/history_docs_audit.json",
+            "docs/history_docs_audit_found.json", "scripts/history_docs_audit.py",
+            "tests/test_history_docs_audit.py")
 TEXT_EXT = (".md", ".py", ".json", ".txt", ".yml", ".yaml", ".toml", ".bat")
 SHIPPED_READERS = (
     ("zh", ("ckpt/detector_zh_final/report.json", "f1")),
@@ -142,7 +148,8 @@ def scan_history_docs(gt, files):
         rel = "docs/" + name
         text = read(os.path.join(DOCS, name))
         stem = name[:-3]
-        refs = sorted(n for n in files if n != rel and stem in contents.get(n, ""))
+        refs = sorted(n for n in files
+                      if n != rel and n not in REF_SKIP and stem in contents.get(n, ""))
         head = "\n".join(text.splitlines()[:20])
         banner = any(x in head for x in BANNER_MARKERS)
         claims = parse_claims(text, gt)
@@ -211,7 +218,7 @@ def build(snapshot_before=False):
     })
 
     out = {
-        "generated_at": subprocess.run(["date", "-Iseconds"], capture_output=True, text=True).stdout.strip(),
+        "generated_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
         "round": "回检#71 (§1.61)",
         "snapshot_before": snapshot_before,
         "scope": [d["file"] for d in docs],

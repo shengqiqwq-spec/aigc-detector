@@ -148,12 +148,24 @@ class TestScopeAndShape:
         assert "not_a_claim" in rep and "文档对账产物" in rep["not_a_claim"]
 
     def test_recompute_matches_disk(self, rep):
-        """重跑 build() 必须与磁盘一致（generated_at 除外）—— 文档一改，守卫先红。"""
-        fresh = _script().build(snapshot_before=False)
-        fresh.pop("generated_at", None)
-        disk = dict(rep)
-        disk.pop("generated_at", None)
-        assert fresh == disk
+        """重跑 build() 必须与磁盘一致（易变字段除外）—— 文档一改，守卫先红。
+
+        易变字段（CI 上是全新 clone，与本机不同，不能进断言）：
+          * `generated_at` —— 时间戳；
+          * `history_docs[].first_commit` —— CI 的 checkout 没有 11 月的历史（全落成当前 commit）；
+          * `ground_truth._ckpt_dirs` —— `ckpt/genre_zh*` 是 gitignore 的实验产物，CI 没有。
+        """
+        import copy
+
+        def _stable(d):
+            d = copy.deepcopy(d)
+            d.pop("generated_at", None)
+            d["ground_truth"].pop("_ckpt_dirs", None)
+            for h in d["history_docs"]:
+                h.pop("first_commit", None)
+            return d
+
+        assert _stable(_script().build(snapshot_before=False)) == _stable(rep)
 
 
 class TestScriptHygiene:

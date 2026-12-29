@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T06:05:38+08:00",
+ "generated_at": "2026-12-30T06:14:23+08:00",
  "round": "回检#71 (§1.61)",
  "snapshot_before": false,
  "scope": [
@@ -69,7 +69,6 @@
    "has_archive_banner": false,
    "banner_line": null,
    "referenced_by": [
-    "docs/DEV_PLAN_GENRE_ROUTER.md",
     "docs/新手跑起来.md",
     "docs/运行报告_2026-11-20.md"
    ],
@@ -87,9 +86,7 @@
    ],
    "has_archive_banner": false,
    "banner_line": null,
-   "referenced_by": [
-    "docs/DEV_PLAN_GENRE_ROUTER.md"
-   ],
+   "referenced_by": [],
    "in_readme_tree": false,
    "n_claims": 0,
    "n_stale_claims": 0,
@@ -107,7 +104,6 @@
    "referenced_by": [
     "README.md",
     "README_EN.md",
-    "docs/DEV_PLAN_GENRE_ROUTER.md",
     "docs/运行报告_终版.md"
    ],
    "in_readme_tree": true,
@@ -180,7 +176,6 @@
    "referenced_by": [
     "README.md",
     "README_EN.md",
-    "docs/DEV_PLAN_GENRE_ROUTER.md",
     "docs/运行报告_2026-11-17.md",
     "docs/运行报告_终版.md"
    ],
@@ -199,7 +194,6 @@
    "has_archive_banner": true,
    "banner_line": "> **历史归档（2026-11-17 第一夜，随机切分时期）。** 第十一节「最终交付清单」里那四个模型名与指标",
    "referenced_by": [
-    "docs/DEV_PLAN_GENRE_ROUTER.md",
     "docs/运行报告_2026-11-20.md"
    ],
    "in_readme_tree": false,
@@ -270,7 +264,9 @@
   }
  ],
  "relative_time_wording": [],
- "orphans_no_nav": [],
+ "orphans_no_nav": [
+  "docs/训练日志_2026-11-21.md"
+ ],
  "defects": [
   {
    "id": "unbacked_archive_claim",
