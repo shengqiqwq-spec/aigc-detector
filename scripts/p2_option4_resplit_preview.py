@@ -27,6 +27,7 @@ import numpy as np  # noqa: E402
 
 import genre_router  # noqa: E402
 import p2_clean_eval as pe  # noqa: E402
+import p2_cross_generator_thr_preview as thrprev  # noqa: E402
 import p2_descriptive_human_sim as sim  # noqa: E402
 import p2_pool_supply_audit as sup  # noqa: E402
 
@@ -122,9 +123,34 @@ def genre_eval(g, tr, va, te, te_all):
             cprobs = pe.fit_predict([r["text"] for r in keep],
                                     np.array([r["is_ai"] for r in keep]),
                                     [r["text"] for r in held_rows])
+            # §1.57 / 回检#68：拟合侧规模 + 阈值口径（同 p2_clean_eval 的披露规则）
+            keep_ai = [r for r in keep if r["is_ai"] == 1]
+            oof_k, ys_k, _ = thrprev.oof_probs(keep)
+            cthr_oof = pe.pick_threshold(list(zip([float(p) for p in oof_k], ys_k)))
+            oof_neg = [float(p) for p, y in zip(oof_k, ys_k) if y == 0]
+            recall_oof = sum(1 for p in cprobs if p >= cthr_oof) / len(held_rows)
             cross = dict(held_out_generator=held, n=len(held_rows),
                          recall=round(sum(1 for p in cprobs if p >= cthr) / len(held_rows), 4),
-                         valid=held not in PLACEHOLDER_GENS)
+                         valid=held not in PLACEHOLDER_GENS,
+                         n_keep=len(keep), n_keep_ai=len(keep_ai),
+                         n_keep_human=len(keep) - len(keep_ai),
+                         n_keep_ai_by_gen=dict(sorted(collections.Counter(
+                             r["gkey"].split("|")[-1] for r in keep_ai).items())),
+                         threshold_method="in_sample_pick_threshold",
+                         cthr_in_sample=round(float(cthr), 3),
+                         cthr_oof=round(float(cthr_oof), 3),
+                         recall_oof=round(recall_oof, 4),
+                         recall_drop_pp_oof_minus_in=round(
+                             100 * (recall_oof - sum(1 for p in cprobs if p >= cthr) / len(held_rows)), 2),
+                         oof_human_fpr_at_cthr_in=round(
+                             sum(1 for p in oof_neg if p >= cthr) / len(oof_neg), 4) if oof_neg else None,
+                         threshold_caveat={
+                             "issue": ("§1.50: cthr 是 pick_threshold(拟合内预测) 的 in-sample 阈值，"
+                                       "系统性偏松；换 5 折 oof 阈值后 recall 见 recall_oof"),
+                             "rule": ("引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数，"
+                                      "并同写拟合侧 AI 条数 n_keep_ai"),
+                             "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改 recall/n/valid",
+                         })
             if not cross["valid"]:
                 cross["reason"] = "held_out_generator 是占位符，不是真实生成器"
 
@@ -237,6 +263,12 @@ def main():
             "cv_saturated_genres": [g for g in GENRES if spec[g]["cv_saturated"]],
         },
         "frozen_v8_reference": frozen_ref,
+        "cross_generator_note": {
+            "what": ("cross_generator = leave-one-generator-out；本预览的这格现在带拟合侧规模 "
+                     "(n_keep_ai / n_keep_ai_by_gen) 与阈值口径 (cthr_in_sample / cthr_oof / recall_oof)"),
+            "rule": "引用 cross_generator.recall 必须同写 n_keep_ai 与 in-sample / oof 两个数（§1.50 / §1.57）",
+            "annotated_at": "2026-12-29 12:00 回检#68（§1.58）",
+        },
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:

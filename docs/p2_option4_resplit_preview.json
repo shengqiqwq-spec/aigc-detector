@@ -122,7 +122,25 @@
         "held_out_generator": "qwen2.5-1.5b",
         "n": 38,
         "recall": 1.0,
-        "valid": true
+        "valid": true,
+        "n_keep": 411,
+        "n_keep_ai": 40,
+        "n_keep_human": 371,
+        "n_keep_ai_by_gen": {
+          "Qwen3-VL-30B-A3B": 23,
+          "qwen15": 17
+        },
+        "threshold_method": "in_sample_pick_threshold",
+        "cthr_in_sample": 0.14,
+        "cthr_oof": 0.2,
+        "recall_oof": 0.9737,
+        "recall_drop_pp_oof_minus_in": -2.63,
+        "oof_human_fpr_at_cthr_in": 0.0189,
+        "threshold_caveat": {
+          "issue": "§1.50: cthr 是 pick_threshold(拟合内预测) 的 in-sample 阈值，系统性偏松；换 5 折 oof 阈值后 recall 见 recall_oof",
+          "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数，并同写拟合侧 AI 条数 n_keep_ai",
+          "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改 recall/n/valid"
+        }
       }
     },
     "instructional": {
@@ -232,7 +250,24 @@
         "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
         "n": 85,
         "recall": 0.9059,
-        "valid": true
+        "valid": true,
+        "n_keep": 357,
+        "n_keep_ai": 28,
+        "n_keep_human": 329,
+        "n_keep_ai_by_gen": {
+          "Qwen3-VL-30B-A3B": 28
+        },
+        "threshold_method": "in_sample_pick_threshold",
+        "cthr_in_sample": 0.12,
+        "cthr_oof": 0.18,
+        "recall_oof": 0.6588,
+        "recall_drop_pp_oof_minus_in": -24.71,
+        "oof_human_fpr_at_cthr_in": 0.0243,
+        "threshold_caveat": {
+          "issue": "§1.50: cthr 是 pick_threshold(拟合内预测) 的 in-sample 阈值，系统性偏松；换 5 折 oof 阈值后 recall 见 recall_oof",
+          "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数，并同写拟合侧 AI 条数 n_keep_ai",
+          "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改 recall/n/valid"
+        }
       }
     },
     "colloquial": {
@@ -342,5 +377,10 @@
       "acc_human": 0.9683,
       "gap": 0.0195
     }
+  },
+  "cross_generator_note": {
+    "what": "cross_generator = leave-one-generator-out；本预览的这格现在带拟合侧规模 (n_keep_ai / n_keep_ai_by_gen) 与阈值口径 (cthr_in_sample / cthr_oof / recall_oof)",
+    "rule": "引用 cross_generator.recall 必须同写 n_keep_ai 与 in-sample / oof 两个数（§1.50 / §1.57）",
+    "annotated_at": "2026-12-29 12:00 回检#68（§1.58）"
   }
 }

@@ -7,8 +7,10 @@
   只返回文体标签，不改变 `ai_probability`
 - **跨生成器召回必须带阈值口径**：descriptive 跨生成器 96.00%（75 条）是 in-sample 阈值
   `cthr` 0.12 下的数；同一批留出行换 5 折 oof 阈值（0.17）后是 **82.67%（75）**（−13.33 pp），
-  in-sample 阈值在 oof 真人上放过 5.56%。引用时两个数一起写
-  （`docs/p2_clean_eval.json` 的 `cross_generator.threshold_caveat`、指标卡第三节）
+  in-sample 阈值在 oof 真人上放过 5.56%。**拟合侧 AI 只有 27 条**（`n_keep_ai`，
+  leave-one-generator-out 后）。引用时两个数＋拟合侧条数一起写
+  （`docs/p2_clean_eval.json` 的 `cross_generator.threshold_caveat` /
+  `cross_generator.n_keep_ai`、指标卡第三节）
 - **未过门禁、不得立项**：formal 专用模型 ΔF1 +0.0192（`❌F1不足`，CV 饱和判例下判死）；
   instructional / colloquial 的 AI 测试样本只有 13 / 16 条（<30，只记观察）
 - **CLI 入口补 `--help` / `-h`**：`src/model_zoo.py` / `src/humanize2.py` / `src/evasion_engine.py` /

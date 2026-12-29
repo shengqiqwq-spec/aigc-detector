@@ -111,7 +111,8 @@ def build(f):
     A("> `ckpt/p2_descriptive/report.json`。")
     A("> 口径版本：2026-12-27 12:00 回检#60（同一口径也落进机读产物：`p2_clean_eval.json` 的 "
       "`cross_generator.threshold_caveat`，§1.52）＋ 2026-12-29 06:00 回检#67（加拟合侧 AI 条数 "
-      "`n_keep_ai` 披露，§1.57）。")
+      "`n_keep_ai` 披露，§1.57）＋ 2026-12-29 12:00 回检#68（引用跨生成器 recall 的每一处都同写 "
+      "`n_keep_ai` 与 in-sample/oof 两个数；选项④预览那格同补，§1.58）。")
     A("")
     A("## 一、它是什么")
     A("")
@@ -150,8 +151,9 @@ def build(f):
       % (100.0 * d["delta_fpr"], pct(sp["fpr"]), pct(gen["fpr"])))
     A("- 样本量闸门：n_ai = %d ≥ 30 → ✅ 可宣称；verdict = **%s**" % (d["n_ai"], d["verdict"]))
     A("- 跨生成器（留出 `%s`）：**%s (%d)**，valid=%s；**阈值口径 = in-sample `cthr` %s**"
+      "；**拟合侧 AI 仅 %d 条**（`n_keep_ai`，见本节末「拟合侧规模」）"
       % (cg["held_out_generator"], pct(cg["recall"]), cg["n"], str(cg["valid"]).lower(),
-         pv["cthr_in_sample"]))
+         pv["cthr_in_sample"], cg["n_keep_ai"]))
     A("- ⚠️ **这一格是「阈值口径产物」，不是稳态能力**（§1.50 / `docs/p2_cross_generator_thr_preview.json`）："
       "同 keep 拟合、同 held %d 行，只把 `cthr` 换成 5 折 oof（%s → %s）→ 召回 **%s (%d)**（%+.2f pp）；"
       "且 in-sample 阈值 %s 在 oof 真人上放过 **%s**（>5%% 目标线），oof 阈值下 %s。"
@@ -228,13 +230,22 @@ def build(f):
     A("")
     A("**选项④（145 条入池重切）的预览**（同一 ckpt 不重训、新考卷对称重定阈）："
       "descriptive test %d 条（%d/%d）、thr %s、召回 %s / 误报 %d/%d / F1 %s、"
-      "误报 Wilson 上界 %s、oof F1 %s / 误报 %s（**未饱和**）、ΔF1 +%s、跨生成器 %s (%d)。"
+      "误报 Wilson 上界 %s、oof F1 %s / 误报 %s（**未饱和**）、ΔF1 +%s、跨生成器 %s (%d)"
+      "（**阈值口径 in-sample `cthr` %s → oof %s 是 %s (%d)（%+.2f pp）**；"
+      "**拟合侧 AI 仅 %d 条**）。"
       % (o4["test_n"], o4["n_ai"], o4["n_human"], o4_thr, pct(o4["specialist"]["recall"]),
          o4_fp_n, o4["n_human"], f4(o4["specialist"]["f1"]), pct1(o4_wilson_fpr[1]),
          f4(o4["oof_f1"]), pct(o4["oof_fpr"]), f4(o4["delta_f1"]),
-         pct(o4["cross_generator"]["recall"]), o4["cross_generator"]["n"]))
+         pct(o4["cross_generator"]["recall"]), o4["cross_generator"]["n"],
+         o4["cross_generator"]["cthr_in_sample"], o4["cross_generator"]["cthr_oof"],
+         pct(o4["cross_generator"]["recall_oof"]), o4["cross_generator"]["n"],
+         o4["cross_generator"]["recall_drop_pp_oof_minus_in"],
+         o4["cross_generator"]["n_keep_ai"]))
     A("**这一行是预览，不是当前发布数字**：考卷换了不能与冻结值相减当能力提升；"
-      "且走④也换不到第二个达标子项目（eligible 仍只有 `descriptive`）。")
+      "且走④也换不到第二个达标子项目（eligible 仍只有 `descriptive`）。"
+      "跨生成器那一格同样带 §1.50 阈值口径：in-sample 口径下 %s，换 oof 只剩 %s（%+.2f pp）。"
+      % (pct(o4["cross_generator"]["recall"]), pct(o4["cross_generator"]["recall_oof"]),
+         o4["cross_generator"]["recall_drop_pp_oof_minus_in"]))
     A("")
     hd = hsh["genres"]["descriptive"]
     hlp = hd["loso_pooled"]
@@ -269,9 +280,10 @@ def build(f):
     A("- **短文本**是信息量上限：40 字级文本哪怕人来判也有歧义，建议 150 字以上再信分数。")
     A("- **机器翻译文本**在通用模型上测过 score 0.000，本项没有针对它做过任何验证。")
     A("- **跨生成器那格是阈值口径产物**：in-sample `cthr` %s 偏松 → 换 oof %s 是 %s (%d)，"
-      "套发布阈值 %s 只剩 %s；引用 96%% 必须带 in-sample 口径（§1.50）。"
+      "套发布阈值 %s 只剩 %s；引用 96%% 必须带 in-sample 口径（§1.50），"
+      "且同写拟合侧 AI 条数 %d（§1.57）。"
       % (pv["cthr_in_sample"], pv["cthr_oof"], pct(pv["recall_oof"]), pv["n_held"],
-         pv["specialist_thr_frozen"], pct(pv["recall_frozen_specialist_thr"])))
+         pv["specialist_thr_frozen"], pct(pv["recall_frozen_specialist_thr"]), cg["n_keep_ai"]))
     A("- **换一个没见过的真人来源，误报会上升**：见过来源 %s → 留出来源 **%s**（最坏 %s）。"
       "人类侧只有 3 个 SE 站点撑着，跨来源的误报还没压回 ≤5%% 线内（`docs/p2_human_source_holdout.json`）。"
       % (pct(sp["fpr"]), pct(hd["loso_pooled"]["frozen"]["fpr"]),
