@@ -1,7 +1,7 @@
 # 文体路由 + 分文体检测器 — 长期研发计划（活文档）
 
 > **⚠️ 生命周期约束：本文件为长期文档，直到本计划全部任务执行完毕（见 §8 完成定义）方可归档删除。在此之前禁止删除。**
-> 制定日期：2026-11-22 ｜ 最近更新：2026-12-31 00:00 ｜ 状态：🔄 开发中
+> 制定日期：2026-11-22 ｜ 最近更新：2026-12-31 07:18 ｜ 状态：🔄 开发中
 > 架构目标：`文体识别AI（前置路由）` → `按文体选择专用AIGC检测器`
 > 原则：每个分项独立可验证、独立发布；任一环节不达标即回滚，不硬上。
 
@@ -2474,7 +2474,10 @@ CHANGELOG 与 scripts/README 的条数字面量。
 provenance 两条 commit 与先后顺序 / 两份 README 的 caveat 必须坐在表行下方窗口里 / MODEL_CARD 不得再有拍平句 /
 脚本无字面量且只有一个写 open / 有数据时**现场重算**再对一遍 JSON（CI 无数据 skip）。
 
-**E. 不退化核对**：回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **783 passed / 6 skipped**（148.9s），
+**E. 三个自指假缺陷（写进正文就复发，已按 §1.62 E 的教训处理）**：正文里若用反引号写多后缀表列
+（`.jsonl/.json/.txt/.csv/.npz`）、裸文件名（「DEV_PLAN_GENRE_ROUTER_DONE.md」）、或被修掉的死名（`stats.json`），
+审计下一次跑就把它们当引用抓出来 → 分别加 `PATH_RE` 的 `(?!.*/\.)` 排除、正文改回全路径、豁免表补 `fixed_historical` 一条。
+**E2. 不退化核对**：回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **783 passed / 6 skipped**（148.9s），
 与 §7 基线 783/6 逐项一致、无新失败；加完本轮守卫后 **796 passed / 6 skipped**（87.8s）；
 `ruff check src scripts --select F,E9` → `All checks passed!`；自回检#68 之后无新提交 ——
 本地 HEAD `8823464`（树 `5131c88e`）**与远端 HEAD `e3fdae22` 的 tree sha 逐位相同（同一棵树，免逐 blob 比）**；
@@ -2705,6 +2708,71 @@ ubuntu 3 个仍红，还是同一条守卫。原因是 `bytes` 当初用 `os.pat
 
 ---
 
+### 1.63 活文档自己的 272 个路径引用从没对过账：查出 1 条死引用（2026-12-31 07:18 回检#75）
+
+**为什么查**：`docs/DEV_PLAN_GENRE_ROUTER.md` 是每 6h 回检都要读的活文档（3300+ 行、**272** 个反引号路径引用，
+其中 4 个是本节自己引的审计脚本/JSON/守卫 —— 加完本节后重跑得 272，所以下表数字是**加完本节**的口径），
+但它从来没进过任何路径审计 —— `p4_docs_audit` 的 scope 只有 README / README_EN / MODEL_CARD，
+`p4_walkthrough_verify` 只扫 5 份入门文档，`history_docs_audit` 只扫 5 份历史叙述文档。
+§1.45 在 `docs/使用指南.md` 里抓出过 3 条死引用（`humanize_llm.py` / `humanize_auto.py` /
+`start_llama_server.bat`，都在 `63d83d1` 删了），同一个坑在计划文档里还埋没埋着，此前没人知道。
+
+**做法**（`scripts/dev_plan_refs_audit.py` → `docs/dev_plan_refs_audit.json`，只读）：
+抓所有反引号内的「像路径」的串（**含中文文件名**），逐个解析成 5 类，
+缺的必须有一条**写明理由的豁免**，没有豁免的进 `live_missing`（即真缺陷）。
+
+| 类别 | n | 说明 |
+|---|---|---|
+| `tracked`（在仓） | **240** | `git ls-files` 命中（含 `scripts/`/`docs/`/`tests/`/`src/`/`ckpt/` 前缀补全、按文件名补全） |
+| `data_artifact` | **19** | 仓外数据产物（`D:/ai_train/data/…`） |
+| `external_artifact` | **1** | `night_plan.json`（§6 说回检读它；盘上在 `D:/ai_train/`，仓外、2026-11 的夜间计划） |
+| `missing` | **12** | 全部在 `EXEMPT` 表里带理由，见下 |
+
+**A. 查出的真缺陷（已修，只改文档）**：§5 P0 SOP 第 6 步写着
+「输出 `data/genre/{zh,en}/` 下 `train.jsonl`/`val.jsonl`/`test.jsonl` + `label_map.json` + `stats.json`」，
+但 `scripts/build_genre_dataset.py` 第 106 行是把统计**内嵌进 `label_map.json`**
+（`{"fine2top":…, "stats":{"zh":{"train":1782,"val":266,"test":510,"by_top":…,"ai_vs_human":{…}}, "en":…}}`），
+**从没写过单独的 `stats.json`**（全盘 `D:/ai_train/**/stats.json` 0 个）→ P0 已 ✅ 却挂着一条永不存在的产物名。
+修法：那行改成「`label_map.json`（`fine2top` 映射 + **内嵌 `stats`**：train/val/test 条数、`by_top`、`ai_vs_human`
+—— 构建脚本不单独写统计文件，见回检#75/§1.63）」。**数字一个没改**，改完 `live_missing` 0（该名随后以 `fixed_historical` 进豁免表）。
+
+**B. 12 条豁免（都带理由，逐条核过行号）**：`deleted_historical` 6（`humanize_llm.py` /
+`humanize_auto.py` / `start_llama_server.bat` = §1.45 记的 63d83d1 删除；`src/style_features.py` /
+`style_features.py` = §1.44 D5 与守卫断言里的禁用词；`source_filehold.py` = §1.60 已标「已不在仓库」）·
+`never_committed` 3（`p0_probe.py` / `p0_leak_check.py` / `p0_rule_probe.py` = §1.4–1.6 的 P0 前探索脚本，
+当时在临时目录跑、从未入仓）· `outside_repo` 1（`ai_train/gen_en_short.py`，§1.25 记的是它写死的
+`D:\models\ov_qwen1.5b` 已断）· `future_target` 1（`docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md`，§8 完成定义里的
+归档目标，计划没完成就不该存在）· `fixed_historical` 1（`stats.json` = 本轮修掉的那条死引用，现在只剩记录里出现）。**豁免表不许有死行**（`exempt_unused` 必须空），
+文件若被加回仓库则测试要求删掉那条豁免。
+
+**C. 建这个审计踩到的三个坑（都写死进守卫）**
+1. **`git ls-files` 默认把中文路径转义**（`docs/\350\203\275…`）→ 6 份中文文档（使用指南 / 能力边界说明 /
+   训练日志×2 / 运行报告×2）被判成「不在仓」，凭空多出 6 条假缺陷。加 `-c core.quotepath=false` 才对。
+2. **`D:/ai_train` 里有 63d83d1 删掉的老脚本副本**（`humanize_llm.py` 等）→ 仓外索引若不限扩展名，
+   6 条已删引用会被当「文件还在」而漏报。仓外只认数据类后缀（`.jsonl/.json/.txt/.csv/.npz`）。
+3. **同名文件让 `os.walk` 顺序变成产物的一部分**：`train.jsonl` 在 `genre/{zh,en}`、`genre_v9_zh`、
+   `genre_v10_zh_v2/v3` 都有 → `--check` 首跑就红（两次跑到不同的 `genre_v9_zh`/`genre_v10_zh_v3`）。
+   改成 `sorted` 取最小那条 + 记 `n_same_name`（歧义如实披露），连跑 3 次逐位一致。
+
+**D. 守卫**：`tests/test_dev_plan_refs_audit.py` **19 条** —— 计数自洽（各类之和 = 272）/ `live_missing` 空且
+`verdict=ok` / 每条豁免有理由且行号仍对得上 / 豁免的文件不在 `git ls-files`（加回仓就得删豁免）/
+豁免表无死行 / **§7 硬门禁 与 §5 SOP（`### P0`–`### P4`）引用的东西不许是豁免项** / 正则没被改窄
+（`n_refs ≥ 250`、`tracked ≥ 220`）/ `--check` rc0·`--help` 不写盘·cp1252 下 rc0 / 脚本只写自己的 JSON /
+无数据根时 `build()` 一致地 skip。测试 **843 → 862 passed / 6 skipped**。
+
+
+
+**E. 不退化核对**：回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **843 passed / 6 skipped**（66.5s），
+与 §7 基线 843/6 逐项一致、无新失败；`ruff check src scripts --select F,E9` 全过；
+`scripts/cross_generator_json_disclosure_audit.py --check` **CHECK OK**；远端 HEAD 的 tree
+与本地 HEAD（`c16f810`）tree 逐位相同。
+
+**这轮没做的**：未改任何能力数字、未改 `p2_clean_eval.json` / ckpt / `genre_v8` / `genre_v9_zh` /
+切分 / 训练 / 采集 / 规则 / `claim_gate`；待拍板六项 D1–D6 不变（一页清单 §1.54）；
+P2 第二子项目仍缺（§1.17 的「+79/+56 条 AI + 重建切分」包等拍板）；中文 A/B/C 与 `cthr` 改 oof 仍等拍板。
+
+---
+
 ## §2 总体架构
 
 ```
@@ -2789,7 +2857,8 @@ descriptive 是领域（domain）**——两条轴混在一个单标签列表里
    用启发式（关键词+句式）按文体采样；每类目标 ≥150 条 AI + ≥150 条人类
 5. 按 source/model 分组切分 train/val/test（防泄漏：同一生成器/来源不跨集）
 6. 输出 `data/genre/{zh,en}/` 下 `train.jsonl`/`val.jsonl`/`test.jsonl` +
-   `label_map.json` + `stats.json`
+   `label_map.json`（`fine2top` 映射 + **内嵌 `stats`**：train/val/test 条数、
+   `by_top`、`ai_vs_human` —— 构建脚本不单独写统计文件，见回检#75/§1.63）
 **验收**：每类 ≥150 条且 AI/人类配平；分组无泄漏（脚本自检）
 **回退**：人类样本不足的文体降级为"细粒度类，不进顶层训练"
 **回检点**：P0-S1 映射覆盖率、P0-S2 配平比例、P0-S3 泄漏检查
@@ -2959,7 +3028,7 @@ test 从不参与任何选择。对照方是**通用模型在同一 train∪val 
 3. 文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据
 4. 第二批同类数据无泛化（历史教训）→ 立即回滚，不加数据
 5. 任一阶段导致现有测试失败 → 立即修复或回退，不得带病发布。
-   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → 208 → 218 → 221 → 235 → 242 → 248 → 257 → 263 → 268 → 275 → 284 → 292 → 318 → 338 → **379 passed / 6 skipped**（2026-12-18 12:00）→ **389 passed / 6 skipped**（2026-12-18 18:00）→ **416 passed / 6 skipped**（2026-12-19 00:00）→ **431 passed / 6 skipped**（2026-12-19 06:00）→ **436 passed / 6 skipped**（2026-12-19 12:00）→ **447 passed / 6 skipped**（2026-12-19 18:00）→ **461 passed / 6 skipped**（2026-12-20 00:00）→ **478 passed / 6 skipped**（2026-12-20 06:00）→ **493 passed / 6 skipped**（2026-12-20 12:00）→ **512 passed / 6 skipped**（2026-12-20 18:00）→ **535 passed / 6 skipped**（2026-12-21 00:00）→ **555 passed / 6 skipped**（2026-12-21 06:00）→ **575 passed / 6 skipped**（2026-12-21 12:00）→ **576 passed / 6 skipped**（2026-12-21 18:00，+lint 守卫 1 条）→ **593 passed / 6 skipped**（2026-12-22 00:00，+p4 文档一致性守卫 17 条）→ **609 passed / 6 skipped**（2026-12-22 06:00，+p4 文档命令实测守卫 16 条）→ **612 passed / 6 skipped**（2026-12-25 18:00，+§9 表格结构守卫 3 条）→ **615 passed / 6 skipped**（2026-12-26 00:00，+跨切分近重复守卫 3 条，§1.46）→ **629 passed / 6 skipped**（2026-12-26 06:00，+中文切分重建预演守卫 14 条，§1.47）→ **643 passed / 6 skipped**（2026-12-26 12:00，+中文人类侧留出来源预演守卫 14 条，§1.48）→ **664 passed / 6 skipped**（2026-12-26 18:00，+中文 AI provenance 审计守卫 21 条，§1.49）→ **665 passed / 6 skipped**（2026-12-26 18:00，+cp1252 控制台守卫 1 条，修 CI run `51932840454` 的 windows 红线）→ **684 passed / 6 skipped**（2026-12-27 00:00，+cross_generator 阈值口径预演守卫 19 条，§1.50）→ **692 passed / 6 skipped**（2026-12-27 06:00，+descriptive 指标卡跨生成器阈值口径守卫 8 条，§1.51）→ **710 passed / 6 skipped**（2026-12-27 12:00，+机读产物阈值口径守卫 18 条，§1.52）→ **724 passed / 6 skipped**（2026-12-28 00:00，+中英 README 声明对账守卫 14 条，§1.53）→ **734 passed / 6 skipped**（2026-12-28 06:00，+§1.54 待拍板决策清单守卫 10 条）→ **739 passed / 6 skipped**（2026-12-28 18:00，+CHANGELOG P2 条目守卫 5 条，§1.55）→ **762 passed / 6 skipped**（2026-12-29 00:00，+中文 provenance 修复投影守卫 23 条，§1.56）→ **771 passed / 6 skipped**（2026-12-29 06:00，+cross_generator 拟合侧披露守卫 9 条，§1.57）→ **783 passed / 6 skipped**（2026-12-29 12:00，+跨生成器披露全仓扫漏守卫 12 条，§1.58）→ **796 passed / 6 skipped**（2026-12-29 18:00，+外部验证表对账守卫 13 条，§1.59）→ **813 passed / 6 skipped**（2026-12-30 00:00，+「能力边界说明」对账守卫 17 条，§1.60）→ **828 passed / 6 skipped**（2026-12-30 06:00，+历史叙述文档对账守卫 15 条，§1.61）→ **843 passed / 6 skipped**（2026-12-30 12:00，+跨生成器披露机读产物守卫 15 条，§1.62）
+   基线（随阶段上调，只许升不许降）：174 → 178 → 180 → 196 → 199 → 203 → 208 → 218 → 221 → 235 → 242 → 248 → 257 → 263 → 268 → 275 → 284 → 292 → 318 → 338 → **379 passed / 6 skipped**（2026-12-18 12:00）→ **389 passed / 6 skipped**（2026-12-18 18:00）→ **416 passed / 6 skipped**（2026-12-19 00:00）→ **431 passed / 6 skipped**（2026-12-19 06:00）→ **436 passed / 6 skipped**（2026-12-19 12:00）→ **447 passed / 6 skipped**（2026-12-19 18:00）→ **461 passed / 6 skipped**（2026-12-20 00:00）→ **478 passed / 6 skipped**（2026-12-20 06:00）→ **493 passed / 6 skipped**（2026-12-20 12:00）→ **512 passed / 6 skipped**（2026-12-20 18:00）→ **535 passed / 6 skipped**（2026-12-21 00:00）→ **555 passed / 6 skipped**（2026-12-21 06:00）→ **575 passed / 6 skipped**（2026-12-21 12:00）→ **576 passed / 6 skipped**（2026-12-21 18:00，+lint 守卫 1 条）→ **593 passed / 6 skipped**（2026-12-22 00:00，+p4 文档一致性守卫 17 条）→ **609 passed / 6 skipped**（2026-12-22 06:00，+p4 文档命令实测守卫 16 条）→ **612 passed / 6 skipped**（2026-12-25 18:00，+§9 表格结构守卫 3 条）→ **615 passed / 6 skipped**（2026-12-26 00:00，+跨切分近重复守卫 3 条，§1.46）→ **629 passed / 6 skipped**（2026-12-26 06:00，+中文切分重建预演守卫 14 条，§1.47）→ **643 passed / 6 skipped**（2026-12-26 12:00，+中文人类侧留出来源预演守卫 14 条，§1.48）→ **664 passed / 6 skipped**（2026-12-26 18:00，+中文 AI provenance 审计守卫 21 条，§1.49）→ **665 passed / 6 skipped**（2026-12-26 18:00，+cp1252 控制台守卫 1 条，修 CI run `51932840454` 的 windows 红线）→ **684 passed / 6 skipped**（2026-12-27 00:00，+cross_generator 阈值口径预演守卫 19 条，§1.50）→ **692 passed / 6 skipped**（2026-12-27 06:00，+descriptive 指标卡跨生成器阈值口径守卫 8 条，§1.51）→ **710 passed / 6 skipped**（2026-12-27 12:00，+机读产物阈值口径守卫 18 条，§1.52）→ **724 passed / 6 skipped**（2026-12-28 00:00，+中英 README 声明对账守卫 14 条，§1.53）→ **734 passed / 6 skipped**（2026-12-28 06:00，+§1.54 待拍板决策清单守卫 10 条）→ **739 passed / 6 skipped**（2026-12-28 18:00，+CHANGELOG P2 条目守卫 5 条，§1.55）→ **762 passed / 6 skipped**（2026-12-29 00:00，+中文 provenance 修复投影守卫 23 条，§1.56）→ **771 passed / 6 skipped**（2026-12-29 06:00，+cross_generator 拟合侧披露守卫 9 条，§1.57）→ **783 passed / 6 skipped**（2026-12-29 12:00，+跨生成器披露全仓扫漏守卫 12 条，§1.58）→ **796 passed / 6 skipped**（2026-12-29 18:00，+外部验证表对账守卫 13 条，§1.59）→ **813 passed / 6 skipped**（2026-12-30 00:00，+「能力边界说明」对账守卫 17 条，§1.60）→ **828 passed / 6 skipped**（2026-12-30 06:00，+历史叙述文档对账守卫 15 条，§1.61）→ **843 passed / 6 skipped**（2026-12-30 12:00，+跨生成器披露机读产物守卫 15 条，§1.62）→ **862 passed / 6 skipped**（2026-12-31 07:18，+活文档路径引用对账守卫 19 条，§1.63）
 
 > 门禁 2 的比较基准（2026-12-12 18:00 起）：英文通用模型在 `genre_v7/test` 上的人类误报为
 > 16.4%（formal 28.1% / descriptive 33.3% / instructional 17.3% / colloquial 0.0%）。
@@ -3296,3 +3365,4 @@ tree sha 逐位相同（同一棵树，免逐 blob 比）**；回检开始 `D:/a
 | 2026-12-30 18:10 | cron回检#73 推送后 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **推送后核对**：#73 行（本文档 1 个 blob）经 gh api blob→tree→commit→ref 推上去（远端 commit `a45acc4d`，blob `4466ec7ae4` 回读逐字节一致）；CI run **`52727118090` success**（@ `a45acc4d`，6×test + numpy-only） | 无新增卡点（卡点同 #73 行：P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / D1–D6 待拍板）| 仅追加本节一行；未改 `src/`/`ckpt`/指标 JSON/切分/规则 |
 | 2026-12-31 00:00 | cron回检#74 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **无变更回检**：自回检#73 之后无新提交 —— 本地 HEAD `c53318d`（树 `87824613`）**与远端 HEAD `d5ff3492` 的 tree sha 逐位相同（同一棵树，免逐 blob 比）**；`D:/ai_train/venv` 跑 `-m pytest -q` **843 passed / 6 skipped**（94.1s）与 §7 基线 843/6 逐项一致、无新失败；`ruff check src scripts --select F,E9` **All checks passed!**；`gh run list --limit 3` **3 次 CI 全 success**（最近 `52727533103` @ `d5ff3492`，2026-12-30 10:07 UTC）；`scripts/cross_generator_json_disclosure_audit.py --check` **CHECK OK**（15 块 / 8 已披露 / 7 例外 / 0 裸奔，与 #72 逐块一致）；机读产物未变：`p2_clean_eval.json` 的 `claim_gate` 仍 `eligible_genres=[descriptive]` / `observation_only=[formal,instructional,colloquial]` / `min_ai_for_claim=30` / `p3_precondition=1/2`；`gate6_openness.json` overall **13/550=2.36%**（<30% PASS）、in-domain 误拒 val 0.35% / test 0.17%；`p4_docs_audit.json` `defects_still_present=[]`、`p4_walkthrough_verify.json` `ok=true`、`history_docs_audit.json` `defects_still_present=[]`、`ability_boundary_audit.json` 摘要未变（tier A 英文对得上 README / 中文行仍对不上并已标口径：缺同批机读产物）；盘上输入未动：`genre_v8/{train,val,test}.jsonl` mtime 2026-12-15 12:04、`genre_v9_zh/*` 2026-12-13 12:02、`p2_gap_candidates/` colloquial 66 行 + instructional 5 行（12-17）、`zh_gap_candidates/` douban_short 150 + notice_formal 163（12-19）、`D:/models/ov_qwen1.5b` 在、`ckpt/p2_descriptive/desc.npz`(617127B, 12-14) 在 | 卡点不变：P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16 且 colloquial 单生成器，§1.17「+79/+56 条 AI + 重建切分」包等拍板）；中文 A/B/C 待拍板；口语/书面轴按 §1.42 已停投；待拍板六项 D1–D6 不变（一页清单 §1.54）；#69「README 外部验证表 6 行旧数字删不删」仍等拍板；**本轮无新增待拍板** | 仅追加本节一行 + 头部时间；未动 `src/`/`ckpt/`/指标 JSON/`genre_v8`/`genre_v9_zh`/切分/训练/采集/规则；本轮无新增脚本与测试（843 不变） |
 | 2026-12-31 00:07 | cron回检#74 推送后 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **推送后核对**：#74 行（本文档 1 个 blob）经 gh api blob→tree→commit→ref 推上去（远端 commit `9d70fd82`，blob `8be11d43e6` 回读逐字节一致，远端 tree `f3bbce1a` == 本地 HEAD tree 逐位相同）；CI run **`52787372375` 7/7 success**（@ `9d70fd82`，6×test + numpy-only，2m21s） | 无新增卡点（卡点同 #74 行：P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / D1–D6 待拍板）| 仅追加本节一行；未改 `src/`/`ckpt`/指标 JSON/切分/规则 |
+| 2026-12-31 07:18 | cron回检#75 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **活文档自己的 272 个路径引用从没对过账（§1.63）**：`scripts/dev_plan_refs_audit.py` → `docs/dev_plan_refs_audit.json`（只读，唯一写 = 自己的 JSON）：`docs/DEV_PLAN_GENRE_ROUTER.md` 3300+ 行 / **272** 个反引号路径引用（含中文文件名）全部解析 → **240 在仓**（`git ls-files`）/ **19** 仓外数据产物（`D:/ai_train/data/…`）/**1** 仓外（`night_plan.json`，§6 说回检读它，盘上在 `D:/ai_train/`）/ **12 缺**（全在 `EXEMPT` 表里带理由：已删 6 = `humanize_llm.py`/`humanize_auto.py`/`start_llama_server.bat`/`src/style_features.py`/`style_features.py`/`source_filehold.py`；从未入仓 3 = `p0_probe.py`/`p0_leak_check.py`/`p0_rule_probe.py`；仓外 1 = `ai_train/gen_en_short.py`；归档目标 1 = §8 的 `docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md`）；①**查出 1 条真死引用**：§5 P0 SOP 第 6 步写「+ `label_map.json` + `stats.json`」，但 `scripts/build_genre_dataset.py:106` 是把统计**内嵌进 `label_map.json`**（`{fine2top, stats}`：zh train 1782/val 266/test 510、`by_top`、`ai_vs_human`），全盘 0 个 `stats.json` → 那行改成「`label_map.json`（`fine2top` + 内嵌 `stats`）」（数字一个没改，改完 `live_missing` **0**）；②**建审计踩的三个坑**：`git ls-files` 默认转义中文路径（6 份中文文档误判不在仓，需 `-c core.quotepath=false`）/ `D:/ai_train` 里有删掉的老脚本副本（仓外索引只认数据后缀，否则 6 条已删引用漏报）/ 同名数据文件让 `os.walk` 顺序成为产物一部分（`train.jsonl` 多目录同名 → `--check` 首跑红 → 改 sorted + 记 `n_same_name`，连跑 3 次一致）；③新增 `tests/test_dev_plan_refs_audit.py` **19 条**守卫（计数自洽 / `live_missing` 空 / 豁免有理由且行号对得上 / 豁免项不得在 `git ls-files` / 表无死行 / **§7 硬门禁与 §5 SOP 的引用不许是豁免项** / `--check` rc0·`--help` 不写盘·cp1252 rc0 / 只写自己的 JSON）→ 测试 **843→862 passed / 6 skipped**；自回检#74 之后无新提交 —— 本地 HEAD `c16f810`（树 `3f06b347`）**与远端 HEAD `34e09db0` 的 tree sha 逐位相同**；回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **843 passed / 6 skipped**（66.5s）与 §7 基线一致、无新失败；`ruff check src scripts --select F,E9` 全过；`gh run list --limit 4` **4 次 CI 全 success**（最近 `52788003512` @ `34e09db0`）；`cross_generator_json_disclosure_audit.py --check` **CHECK OK**（15 块/8 披露/7 例外/0 裸奔）；机读产物未变：`p2_clean_eval.json` 的 `claim_gate` 仍 eligible=[descriptive] / observation_only=[formal,instructional,colloquial] / p3_precondition=1/2；`gate6_openness.json` 13/550=**2.36%**（<30% PASS） | 卡点不变：P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16 且 colloquial 单生成器，§1.17「+79/+56 条 AI + 重建切分」包等拍板）；中文 A/B/C 待拍板；口语/书面轴按 §1.42 已停投；待拍板六项 D1–D6 不变（一页清单 §1.54）；#69「README 外部验证表 6 行旧数字删不删」仍等拍板 | 仅追加 §1.63 + 本节一行 + 头部时间 + 修 §5 P0 SOP 那行；未动 `src/`/`ckpt`/指标 JSON/切分/规则 |

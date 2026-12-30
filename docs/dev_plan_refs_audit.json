@@ -1,0 +1,697 @@
+{
+  "generated_at": "2026-12-31T07:26:47",
+  "round": "回检#75",
+  "doc": "docs/DEV_PLAN_GENRE_ROUTER.md",
+  "doc_lines": 3369,
+  "n_refs": 272,
+  "by_class": {
+    "tracked": 240,
+    "repo_untracked": 0,
+    "data_artifact": 19,
+    "external_artifact": 1,
+    "missing": 12
+  },
+  "per_section": {
+    "§0": {
+      "refs": 45,
+      "missing": 3
+    },
+    "§1": {
+      "refs": 2,
+      "missing": 0
+    },
+    "§1.12": {
+      "refs": 2,
+      "missing": 0
+    },
+    "§1.13": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.14": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.15": {
+      "refs": 10,
+      "missing": 0
+    },
+    "§1.16": {
+      "refs": 4,
+      "missing": 0
+    },
+    "§1.18": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.19": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.20": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.21": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.22": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.23": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.24": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.25": {
+      "refs": 6,
+      "missing": 1
+    },
+    "§1.26": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.28": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.29": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.30": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.31": {
+      "refs": 4,
+      "missing": 0
+    },
+    "§1.32": {
+      "refs": 5,
+      "missing": 0
+    },
+    "§1.33": {
+      "refs": 2,
+      "missing": 0
+    },
+    "§1.35": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.36": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.37": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.38": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.39": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.4": {
+      "refs": 2,
+      "missing": 1
+    },
+    "§1.40": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.41": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.42": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.43": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.44": {
+      "refs": 4,
+      "missing": 2
+    },
+    "§1.45": {
+      "refs": 8,
+      "missing": 0
+    },
+    "§1.46": {
+      "refs": 5,
+      "missing": 0
+    },
+    "§1.47": {
+      "refs": 4,
+      "missing": 0
+    },
+    "§1.48": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.49": {
+      "refs": 7,
+      "missing": 0
+    },
+    "§1.5": {
+      "refs": 1,
+      "missing": 1
+    },
+    "§1.50": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.51": {
+      "refs": 2,
+      "missing": 0
+    },
+    "§1.52": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.53": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.54": {
+      "refs": 2,
+      "missing": 0
+    },
+    "§1.55": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.56": {
+      "refs": 3,
+      "missing": 0
+    },
+    "§1.57": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.58": {
+      "refs": 7,
+      "missing": 0
+    },
+    "§1.59": {
+      "refs": 10,
+      "missing": 1
+    },
+    "§1.6": {
+      "refs": 1,
+      "missing": 1
+    },
+    "§1.60": {
+      "refs": 6,
+      "missing": 1
+    },
+    "§1.61": {
+      "refs": 15,
+      "missing": 0
+    },
+    "§1.62": {
+      "refs": 4,
+      "missing": 0
+    },
+    "§1.63": {
+      "refs": 10,
+      "missing": 1
+    },
+    "§1.7": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§1.8": {
+      "refs": 2,
+      "missing": 0
+    },
+    "§1.9": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§7": {
+      "refs": 1,
+      "missing": 0
+    },
+    "§9": {
+      "refs": 28,
+      "missing": 0
+    },
+    "§P1": {
+      "refs": 2,
+      "missing": 0
+    },
+    "§P2": {
+      "refs": 4,
+      "missing": 0
+    }
+  },
+  "missing": [
+    {
+      "ref": "ai_train/gen_en_short.py",
+      "lines": [
+        990,
+        2743,
+        3368
+      ],
+      "section": "§1.25",
+      "in_review_log": false
+    },
+    {
+      "ref": "docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md",
+      "lines": [
+        2744,
+        3261,
+        3368
+      ],
+      "section": "§1.63",
+      "in_review_log": false
+    },
+    {
+      "ref": "humanize_auto.py",
+      "lines": [
+        18,
+        2717,
+        2740,
+        3326,
+        3368
+      ],
+      "section": "§0",
+      "in_review_log": false
+    },
+    {
+      "ref": "humanize_llm.py",
+      "lines": [
+        18,
+        2717,
+        2739,
+        2751,
+        3326,
+        3368
+      ],
+      "section": "§0",
+      "in_review_log": false
+    },
+    {
+      "ref": "p0_leak_check.py",
+      "lines": [
+        83,
+        2742,
+        3368
+      ],
+      "section": "§1.5",
+      "in_review_log": false
+    },
+    {
+      "ref": "p0_probe.py",
+      "lines": [
+        67,
+        2742,
+        3368
+      ],
+      "section": "§1.4",
+      "in_review_log": false
+    },
+    {
+      "ref": "p0_rule_probe.py",
+      "lines": [
+        102,
+        2742,
+        3368
+      ],
+      "section": "§1.6",
+      "in_review_log": false
+    },
+    {
+      "ref": "source_filehold.py",
+      "lines": [
+        2523,
+        2530,
+        2741,
+        3358,
+        3358,
+        3368
+      ],
+      "section": "§1.60",
+      "in_review_log": false
+    },
+    {
+      "ref": "src/style_features.py",
+      "lines": [
+        2096,
+        2740,
+        3325,
+        3368
+      ],
+      "section": "§1.44",
+      "in_review_log": false
+    },
+    {
+      "ref": "start_llama_server.bat",
+      "lines": [
+        18,
+        2718,
+        2740,
+        3326,
+        3368
+      ],
+      "section": "§0",
+      "in_review_log": false
+    },
+    {
+      "ref": "stats.json",
+      "lines": [
+        2478,
+        2732,
+        2735,
+        2745,
+        3368,
+        3368
+      ],
+      "section": "§1.59",
+      "in_review_log": false
+    },
+    {
+      "ref": "style_features.py",
+      "lines": [
+        2107,
+        2741,
+        3368
+      ],
+      "section": "§1.44",
+      "in_review_log": false
+    }
+  ],
+  "exempt": [
+    {
+      "ref": "ai_train/gen_en_short.py",
+      "reason": "§1.25 记的是它写死的绝对路径 D:\\models\\ov_qwen1.5b 已断；脚本在 D:/ai_train 侧、不在仓",
+      "kind": "outside_repo",
+      "lines": [
+        990,
+        2743,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md",
+      "reason": "§8 完成定义的归档目标路径；计划未完成所以它本来就不该存在",
+      "kind": "future_target",
+      "lines": [
+        2744,
+        3261,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "humanize_auto.py",
+      "reason": "§1.45 已记录：63d83d1 删除；同上，只在叙述里出现",
+      "kind": "deleted_historical",
+      "lines": [
+        18,
+        2717,
+        2740,
+        3326,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "humanize_llm.py",
+      "reason": "§1.45 已记录：63d83d1 删除；本文档只在 §0 进度行与 §9 回检记录里叙述这条删除",
+      "kind": "deleted_historical",
+      "lines": [
+        18,
+        2717,
+        2739,
+        2751,
+        3326,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "p0_leak_check.py",
+      "reason": "§1.5 的门禁 3 实测记录：同上，P0 前探索脚本，从未入仓",
+      "kind": "never_committed",
+      "lines": [
+        83,
+        2742,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "p0_probe.py",
+      "reason": "§1.4 的首次实测记录：当时在临时目录跑、从未入仓（P0 前的探索脚本）",
+      "kind": "never_committed",
+      "lines": [
+        67,
+        2742,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "p0_rule_probe.py",
+      "reason": "§1.6 的规则式路由实测记录：同上，从未入仓",
+      "kind": "never_committed",
+      "lines": [
+        102,
+        2742,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "source_filehold.py",
+      "reason": "§1.60 已标「已不在仓库」，现存同链路脚本是 scripts/binary_filehold.py",
+      "kind": "deleted_historical",
+      "lines": [
+        2523,
+        2530,
+        2741,
+        3358,
+        3358,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "src/style_features.py",
+      "reason": "§1.44 D5/§1.44 守卫：该文件不存在，且要求 README 目录树不得再列它",
+      "kind": "deleted_historical",
+      "lines": [
+        2096,
+        2740,
+        3325,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "start_llama_server.bat",
+      "reason": "§1.45 已记录：63d83d1 删除；同上，只在叙述里出现",
+      "kind": "deleted_historical",
+      "lines": [
+        18,
+        2718,
+        2740,
+        3326,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "stats.json",
+      "reason": "§1.63 已修的死引用：P0 SOP 原要求单独出这个文件，但 scripts/build_genre_dataset.py 把 stats 内嵌进 label_map.json；该名现在只出现在 §1.63 的缺陷记录与本轮 §9 行里",
+      "kind": "fixed_historical",
+      "lines": [
+        2478,
+        2732,
+        2735,
+        2745,
+        3368,
+        3368
+      ],
+      "line_check_ok": true
+    },
+    {
+      "ref": "style_features.py",
+      "reason": "§1.44 守卫断言里的禁用词（「不再出现 style_features.py」）",
+      "kind": "deleted_historical",
+      "lines": [
+        2107,
+        2741,
+        3368
+      ],
+      "line_check_ok": true
+    }
+  ],
+  "live_missing": [],
+  "non_tracked": [
+    {
+      "ref": "academic.jsonl",
+      "class": "data_artifact",
+      "path": "academic.jsonl",
+      "n_same_name": 1,
+      "section": "§1.4"
+    },
+    {
+      "ref": "ai_en_func_fresh.jsonl",
+      "class": "data_artifact",
+      "path": "ai_en_func_fresh.jsonl",
+      "n_same_name": 1,
+      "section": "§1.16"
+    },
+    {
+      "ref": "ai_en_functional.jsonl",
+      "class": "data_artifact",
+      "path": "ai_en_functional.jsonl",
+      "n_same_name": 1,
+      "section": "§1.15"
+    },
+    {
+      "ref": "ai_zh_big.jsonl",
+      "class": "data_artifact",
+      "path": "ai_zh_big.jsonl",
+      "n_same_name": 1,
+      "section": "§1.49"
+    },
+    {
+      "ref": "ai_zh_blindspots.jsonl",
+      "class": "data_artifact",
+      "path": "ai_zh_blindspots.jsonl",
+      "n_same_name": 1,
+      "section": "§1.46"
+    },
+    {
+      "ref": "ai_zh_blindspots_clean.jsonl",
+      "class": "data_artifact",
+      "path": "ai_zh_blindspots_clean.jsonl",
+      "n_same_name": 1,
+      "section": "§1.46"
+    },
+    {
+      "ref": "ai_zh_styles.jsonl",
+      "class": "data_artifact",
+      "path": "ai_zh_styles.jsonl",
+      "n_same_name": 1,
+      "section": "§1.49"
+    },
+    {
+      "ref": "ai_zh_styles2.jsonl",
+      "class": "data_artifact",
+      "path": "ai_zh_styles2.jsonl",
+      "n_same_name": 1,
+      "section": "§1.49"
+    },
+    {
+      "ref": "ai_zh_vl30b.jsonl",
+      "class": "data_artifact",
+      "path": "ai_zh_vl30b.jsonl",
+      "n_same_name": 1,
+      "section": "§1.59"
+    },
+    {
+      "ref": "genre_bal/zh/test.jsonl",
+      "class": "data_artifact",
+      "path": "genre/en/test.jsonl",
+      "n_same_name": 11,
+      "section": "§P2"
+    },
+    {
+      "ref": "genre_v7/test.jsonl",
+      "class": "data_artifact",
+      "path": "genre/en/test.jsonl",
+      "n_same_name": 11,
+      "section": "§P2"
+    },
+    {
+      "ref": "label_map.json",
+      "class": "data_artifact",
+      "path": "genre/label_map.json",
+      "n_same_name": 1,
+      "section": "§1.63"
+    },
+    {
+      "ref": "night_plan.json",
+      "class": "external_artifact",
+      "path": "night_plan.json",
+      "n_same_name": 1,
+      "section": "§1.63"
+    },
+    {
+      "ref": "notice_formal.jsonl",
+      "class": "data_artifact",
+      "path": "zh_gap_candidates/notice_formal.jsonl",
+      "n_same_name": 1,
+      "section": "§1.32"
+    },
+    {
+      "ref": "p2_gap_candidates/colloquial.jsonl",
+      "class": "data_artifact",
+      "path": "p2_gap_candidates/colloquial.jsonl",
+      "n_same_name": 1,
+      "section": "§9"
+    },
+    {
+      "ref": "split_report.json",
+      "class": "data_artifact",
+      "path": "genre_v10_zh_v2/split_report.json",
+      "n_same_name": 5,
+      "section": "§1.8"
+    },
+    {
+      "ref": "test.jsonl",
+      "class": "data_artifact",
+      "path": "genre/en/test.jsonl",
+      "n_same_name": 11,
+      "section": "§1.63"
+    },
+    {
+      "ref": "train.jsonl",
+      "class": "data_artifact",
+      "path": "genre/en/train.jsonl",
+      "n_same_name": 11,
+      "section": "§1.63"
+    },
+    {
+      "ref": "val.jsonl",
+      "class": "data_artifact",
+      "path": "genre/en/val.jsonl",
+      "n_same_name": 11,
+      "section": "§1.63"
+    },
+    {
+      "ref": "zh_gap_candidates/douban_short.jsonl",
+      "class": "data_artifact",
+      "path": "zh_gap_candidates/douban_short.jsonl",
+      "n_same_name": 1,
+      "section": "§1.32"
+    }
+  ],
+  "exempt_unused": [],
+  "repo_untracked_refs": [],
+  "env": {
+    "data_root": "D:/ai_train/data",
+    "data_root_present": true,
+    "train_root_present": true
+  },
+  "verdict": "ok",
+  "not_a_claim": "本 JSON 是文档对账产物：不发布任何能力数字，不改 ckpt / 指标 JSON / 切分 / 训练数据 / 记录。唯一结论是「活文档的路径引用里没有未豁免的死引用」。",
+  "reads_only": true
+}
