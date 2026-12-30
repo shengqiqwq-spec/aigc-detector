@@ -1,15 +1,25 @@
 {
-  "generated_at": "2026-12-31T07:26:47",
+  "generated_at": "2026-12-31T07:35:13",
   "round": "回检#75",
   "doc": "docs/DEV_PLAN_GENRE_ROUTER.md",
-  "doc_lines": 3369,
-  "n_refs": 272,
+  "doc_lines": 3374,
+  "n_refs": 273,
   "by_class": {
-    "tracked": 240,
+    "tracked": 241,
     "repo_untracked": 0,
     "data_artifact": 19,
     "external_artifact": 1,
     "missing": 12
+  },
+  "body_only": {
+    "refs": 244,
+    "by_class": {
+      "tracked": 213,
+      "repo_untracked": 0,
+      "data_artifact": 18,
+      "external_artifact": 1,
+      "missing": 12
+    }
   },
   "per_section": {
     "§0": {
@@ -245,7 +255,7 @@
       "missing": 0
     },
     "§9": {
-      "refs": 28,
+      "refs": 29,
       "missing": 0
     },
     "§P1": {
@@ -262,8 +272,8 @@
       "ref": "ai_train/gen_en_short.py",
       "lines": [
         990,
-        2743,
-        3368
+        2747,
+        3372
       ],
       "section": "§1.25",
       "in_review_log": false
@@ -271,9 +281,9 @@
     {
       "ref": "docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md",
       "lines": [
-        2744,
-        3261,
-        3368
+        2748,
+        3265,
+        3372
       ],
       "section": "§1.63",
       "in_review_log": false
@@ -282,10 +292,10 @@
       "ref": "humanize_auto.py",
       "lines": [
         18,
-        2717,
-        2740,
-        3326,
-        3368
+        2721,
+        2744,
+        3330,
+        3372
       ],
       "section": "§0",
       "in_review_log": false
@@ -294,11 +304,11 @@
       "ref": "humanize_llm.py",
       "lines": [
         18,
-        2717,
-        2739,
-        2751,
-        3326,
-        3368
+        2721,
+        2743,
+        2755,
+        3330,
+        3372
       ],
       "section": "§0",
       "in_review_log": false
@@ -307,8 +317,8 @@
       "ref": "p0_leak_check.py",
       "lines": [
         83,
-        2742,
-        3368
+        2746,
+        3372
       ],
       "section": "§1.5",
       "in_review_log": false
@@ -317,8 +327,8 @@
       "ref": "p0_probe.py",
       "lines": [
         67,
-        2742,
-        3368
+        2746,
+        3372
       ],
       "section": "§1.4",
       "in_review_log": false
@@ -327,8 +337,8 @@
       "ref": "p0_rule_probe.py",
       "lines": [
         102,
-        2742,
-        3368
+        2746,
+        3372
       ],
       "section": "§1.6",
       "in_review_log": false
@@ -336,12 +346,12 @@
     {
       "ref": "source_filehold.py",
       "lines": [
-        2523,
-        2530,
-        2741,
-        3358,
-        3358,
-        3368
+        2527,
+        2534,
+        2745,
+        3362,
+        3362,
+        3372
       ],
       "section": "§1.60",
       "in_review_log": false
@@ -350,9 +360,9 @@
       "ref": "src/style_features.py",
       "lines": [
         2096,
-        2740,
-        3325,
-        3368
+        2744,
+        3329,
+        3372
       ],
       "section": "§1.44",
       "in_review_log": false
@@ -361,10 +371,10 @@
       "ref": "start_llama_server.bat",
       "lines": [
         18,
-        2718,
-        2740,
-        3326,
-        3368
+        2722,
+        2744,
+        3330,
+        3372
       ],
       "section": "§0",
       "in_review_log": false
@@ -372,12 +382,12 @@
     {
       "ref": "stats.json",
       "lines": [
-        2478,
-        2732,
-        2735,
-        2745,
-        3368,
-        3368
+        2482,
+        2736,
+        2739,
+        2749,
+        3372,
+        3372
       ],
       "section": "§1.59",
       "in_review_log": false
@@ -386,8 +396,8 @@
       "ref": "style_features.py",
       "lines": [
         2107,
-        2741,
-        3368
+        2745,
+        3372
       ],
       "section": "§1.44",
       "in_review_log": false
@@ -400,8 +410,8 @@
       "kind": "outside_repo",
       "lines": [
         990,
-        2743,
-        3368
+        2747,
+        3372
       ],
       "line_check_ok": true
     },
@@ -410,9 +420,9 @@
       "reason": "§8 完成定义的归档目标路径；计划未完成所以它本来就不该存在",
       "kind": "future_target",
       "lines": [
-        2744,
-        3261,
-        3368
+        2748,
+        3265,
+        3372
       ],
       "line_check_ok": true
     },
@@ -422,10 +432,10 @@
       "kind": "deleted_historical",
       "lines": [
         18,
-        2717,
-        2740,
-        3326,
-        3368
+        2721,
+        2744,
+        3330,
+        3372
       ],
       "line_check_ok": true
     },
@@ -435,11 +445,11 @@
       "kind": "deleted_historical",
       "lines": [
         18,
-        2717,
-        2739,
-        2751,
-        3326,
-        3368
+        2721,
+        2743,
+        2755,
+        3330,
+        3372
       ],
       "line_check_ok": true
     },
@@ -449,8 +459,8 @@
       "kind": "never_committed",
       "lines": [
         83,
-        2742,
-        3368
+        2746,
+        3372
       ],
       "line_check_ok": true
     },
@@ -460,8 +470,8 @@
       "kind": "never_committed",
       "lines": [
         67,
-        2742,
-        3368
+        2746,
+        3372
       ],
       "line_check_ok": true
     },
@@ -471,8 +481,8 @@
       "kind": "never_committed",
       "lines": [
         102,
-        2742,
-        3368
+        2746,
+        3372
       ],
       "line_check_ok": true
     },
@@ -481,12 +491,12 @@
       "reason": "§1.60 已标「已不在仓库」，现存同链路脚本是 scripts/binary_filehold.py",
       "kind": "deleted_historical",
       "lines": [
-        2523,
-        2530,
-        2741,
-        3358,
-        3358,
-        3368
+        2527,
+        2534,
+        2745,
+        3362,
+        3362,
+        3372
       ],
       "line_check_ok": true
     },
@@ -496,9 +506,9 @@
       "kind": "deleted_historical",
       "lines": [
         2096,
-        2740,
-        3325,
-        3368
+        2744,
+        3329,
+        3372
       ],
       "line_check_ok": true
     },
@@ -508,10 +518,10 @@
       "kind": "deleted_historical",
       "lines": [
         18,
-        2718,
-        2740,
-        3326,
-        3368
+        2722,
+        2744,
+        3330,
+        3372
       ],
       "line_check_ok": true
     },
@@ -520,12 +530,12 @@
       "reason": "§1.63 已修的死引用：P0 SOP 原要求单独出这个文件，但 scripts/build_genre_dataset.py 把 stats 内嵌进 label_map.json；该名现在只出现在 §1.63 的缺陷记录与本轮 §9 行里",
       "kind": "fixed_historical",
       "lines": [
-        2478,
-        2732,
-        2735,
-        2745,
-        3368,
-        3368
+        2482,
+        2736,
+        2739,
+        2749,
+        3372,
+        3372
       ],
       "line_check_ok": true
     },
@@ -535,8 +545,8 @@
       "kind": "deleted_historical",
       "lines": [
         2107,
-        2741,
-        3368
+        2745,
+        3372
       ],
       "line_check_ok": true
     }

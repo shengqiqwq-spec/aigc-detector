@@ -213,11 +213,19 @@ def build(check=False):
 
     by_class = {"tracked": 0, "repo_untracked": 0, "data_artifact": 0,
                 "external_artifact": 0, "missing": 0}
+    # 「正文口径」：只在 §9 回检记录行里出现的引用不计 —— 每轮都会往 §9 追加行，
+    # 只有把日志行剔掉，文档里写死的数字才不会每 6h 过期一次（回检#75 自指教训）。
+    body = {"refs": 0, "by_class": {"tracked": 0, "repo_untracked": 0,
+                                    "data_artifact": 0, "external_artifact": 0,
+                                    "missing": 0}}
     per_sec = {}
     missing, exempt_hits, live_missing, non_tracked = [], [], [], []
     for ref, locs in sorted(spans.items()):
         cls, how = resolve(ref, tracked, untracked, data_rels, train_rels)
         by_class[cls] += 1
+        if any(not LOGTIME_RE.match(lines[l - 1]) for l in locs):
+            body["refs"] += 1
+            body["by_class"][cls] += 1
         sect = section_of(locs[0], secs)
         if cls not in ("tracked", "missing"):
             non_tracked.append({"ref": ref, "class": cls, "path": how.get("path") or how.get("via"),
@@ -248,6 +256,7 @@ def build(check=False):
         "doc_lines": len(lines),
         "n_refs": len(spans),
         "by_class": by_class,
+        "body_only": body,
         "per_section": dict(sorted(per_sec.items())),
         "missing": missing,
         "exempt": exempt_hits,

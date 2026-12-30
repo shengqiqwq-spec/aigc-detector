@@ -90,6 +90,7 @@ class TestShape:
 
     def test_counts_add_up(self, rep):
         assert sum(rep["by_class"].values()) == rep["n_refs"]
+        assert sum(rep["body_only"]["by_class"].values()) == rep["body_only"]["refs"]
         assert sum(v["refs"] for v in rep["per_section"].values()) == rep["n_refs"]
         assert len(rep["missing"]) <= rep["by_class"]["missing"]
 
@@ -187,8 +188,8 @@ class TestScriptContract:
             pytest.skip("本地数据根不在")
         mod = _script()
         out, verdict = mod.build()
-        for k in ("n_refs", "by_class", "per_section", "live_missing", "exempt",
-                  "non_tracked", "verdict"):
+        for k in ("n_refs", "by_class", "body_only", "per_section", "live_missing",
+                  "exempt", "non_tracked", "verdict"):
             assert out[k] == rep[k], k
         assert "live_missing=0" in verdict
 
@@ -200,10 +201,13 @@ class TestDocStatesCurrentNumbers:
         return "\n".join(_sec_lines(text, r"^### 1\.63 ", r"^### |^## "))
 
     def test_section_63_quotes_current_counts(self, rep):
+        # 正文口径（body_only）：剔掉只在 §9 回检记录行出现的引用 —— 否则每轮追加一行数字就过期
+        body = rep["body_only"]
         sec = self._sec()
-        assert "**%d** 个反引号路径引用" % rep["n_refs"] in sec
-        assert "| **%d** |" % rep["by_class"]["tracked"] in sec
-        assert "| **%d** |" % rep["by_class"]["missing"] in sec
+        assert "**正文口径 %d 个**反引号路径引用" % body["refs"] in sec
+        assert "| **%d** |" % body["by_class"]["tracked"] in sec
+        assert "| **%d** |" % body["by_class"]["missing"] in sec
+        assert body["refs"] <= rep["n_refs"]
 
     def test_section_63_records_the_fixed_ref_and_p0_sop_drops_it(self, rep):
         sec = self._sec()

@@ -2474,10 +2474,14 @@ CHANGELOG 与 scripts/README 的条数字面量。
 provenance 两条 commit 与先后顺序 / 两份 README 的 caveat 必须坐在表行下方窗口里 / MODEL_CARD 不得再有拍平句 /
 脚本无字面量且只有一个写 open / 有数据时**现场重算**再对一遍 JSON（CI 无数据 skip）。
 
-**E. 三个自指假缺陷（写进正文就复发，已按 §1.62 E 的教训处理）**：正文里若用反引号写多后缀表列
+**E1. 自指数字：口径改成「正文」** —— n_refs 是全量（273），文档里引用的数字改成 `body_only`（244：
+剔掉只在 §9 行出现的引用），并加守卫「§1.63 写的数字必须等于 JSON 现算的 `body_only`」；
+以后每轮往 §9 追加行都不会把它顶红。
+
+**E2. 三个自指假缺陷（写进正文就复发，已按 §1.62 E 的教训处理）**：正文里若用反引号写多后缀表列
 （`.jsonl/.json/.txt/.csv/.npz`）、裸文件名（「DEV_PLAN_GENRE_ROUTER_DONE.md」）、或被修掉的死名（`stats.json`），
 审计下一次跑就把它们当引用抓出来 → 分别加 `PATH_RE` 的 `(?!.*/\.)` 排除、正文改回全路径、豁免表补 `fixed_historical` 一条。
-**E2. 不退化核对**：回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **783 passed / 6 skipped**（148.9s），
+**E3. 不退化核对**：回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **783 passed / 6 skipped**（148.9s），
 与 §7 基线 783/6 逐项一致、无新失败；加完本轮守卫后 **796 passed / 6 skipped**（87.8s）；
 `ruff check src scripts --select F,E9` → `All checks passed!`；自回检#68 之后无新提交 ——
 本地 HEAD `8823464`（树 `5131c88e`）**与远端 HEAD `e3fdae22` 的 tree sha 逐位相同（同一棵树，免逐 blob 比）**；
@@ -2708,10 +2712,10 @@ ubuntu 3 个仍红，还是同一条守卫。原因是 `bytes` 当初用 `os.pat
 
 ---
 
-### 1.63 活文档自己的 272 个路径引用从没对过账：查出 1 条死引用（2026-12-31 07:18 回检#75）
+### 1.63 活文档正文的 244 个路径引用从没对过账：查出 1 条死引用（2026-12-31 07:18 回检#75）
 
-**为什么查**：`docs/DEV_PLAN_GENRE_ROUTER.md` 是每 6h 回检都要读的活文档（3300+ 行、**272** 个反引号路径引用，
-其中 4 个是本节自己引的审计脚本/JSON/守卫 —— 加完本节后重跑得 272，所以下表数字是**加完本节**的口径），
+**为什么查**：`docs/DEV_PLAN_GENRE_ROUTER.md` 是每 6h 回检都要读的活文档（3300+ 行；**正文口径 244 个**反引号路径引用 —— 剔掉只在 §9 回检记录行里出现的那些，
+含 §9 全量是 273 个：每轮都要往 §9 追加一行，数字若取全量就每 6h 过期一次），
 但它从来没进过任何路径审计 —— `p4_docs_audit` 的 scope 只有 README / README_EN / MODEL_CARD，
 `p4_walkthrough_verify` 只扫 5 份入门文档，`history_docs_audit` 只扫 5 份历史叙述文档。
 §1.45 在 `docs/使用指南.md` 里抓出过 3 条死引用（`humanize_llm.py` / `humanize_auto.py` /
@@ -2723,8 +2727,8 @@ ubuntu 3 个仍红，还是同一条守卫。原因是 `bytes` 当初用 `os.pat
 
 | 类别 | n | 说明 |
 |---|---|---|
-| `tracked`（在仓） | **240** | `git ls-files` 命中（含 `scripts/`/`docs/`/`tests/`/`src/`/`ckpt/` 前缀补全、按文件名补全） |
-| `data_artifact` | **19** | 仓外数据产物（`D:/ai_train/data/…`） |
+| `tracked`（在仓） | **213** | `git ls-files` 命中（含 `scripts/`/`docs/`/`tests/`/`src/`/`ckpt/` 前缀补全、按文件名补全） |
+| `data_artifact` | **18** | 仓外数据产物（`D:/ai_train/data/…`） |
 | `external_artifact` | **1** | `night_plan.json`（§6 说回检读它；盘上在 `D:/ai_train/`，仓外、2026-11 的夜间计划） |
 | `missing` | **12** | 全部在 `EXEMPT` 表里带理由，见下 |
 
@@ -2754,7 +2758,7 @@ ubuntu 3 个仍红，还是同一条守卫。原因是 `bytes` 当初用 `os.pat
    `genre_v10_zh_v2/v3` 都有 → `--check` 首跑就红（两次跑到不同的 `genre_v9_zh`/`genre_v10_zh_v3`）。
    改成 `sorted` 取最小那条 + 记 `n_same_name`（歧义如实披露），连跑 3 次逐位一致。
 
-**D. 守卫**：`tests/test_dev_plan_refs_audit.py` **19 条** —— 计数自洽（各类之和 = 272）/ `live_missing` 空且
+**D. 守卫**：`tests/test_dev_plan_refs_audit.py` **19 条** —— 计数自洽（各类之和 = `n_refs`）/ `live_missing` 空且
 `verdict=ok` / 每条豁免有理由且行号仍对得上 / 豁免的文件不在 `git ls-files`（加回仓就得删豁免）/
 豁免表无死行 / **§7 硬门禁 与 §5 SOP（`### P0`–`### P4`）引用的东西不许是豁免项** / 正则没被改窄
 （`n_refs ≥ 250`、`tracked ≥ 220`）/ `--check` rc0·`--help` 不写盘·cp1252 下 rc0 / 脚本只写自己的 JSON /
@@ -3365,4 +3369,5 @@ tree sha 逐位相同（同一棵树，免逐 blob 比）**；回检开始 `D:/a
 | 2026-12-30 18:10 | cron回检#73 推送后 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **推送后核对**：#73 行（本文档 1 个 blob）经 gh api blob→tree→commit→ref 推上去（远端 commit `a45acc4d`，blob `4466ec7ae4` 回读逐字节一致）；CI run **`52727118090` success**（@ `a45acc4d`，6×test + numpy-only） | 无新增卡点（卡点同 #73 行：P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / D1–D6 待拍板）| 仅追加本节一行；未改 `src/`/`ckpt`/指标 JSON/切分/规则 |
 | 2026-12-31 00:00 | cron回检#74 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **无变更回检**：自回检#73 之后无新提交 —— 本地 HEAD `c53318d`（树 `87824613`）**与远端 HEAD `d5ff3492` 的 tree sha 逐位相同（同一棵树，免逐 blob 比）**；`D:/ai_train/venv` 跑 `-m pytest -q` **843 passed / 6 skipped**（94.1s）与 §7 基线 843/6 逐项一致、无新失败；`ruff check src scripts --select F,E9` **All checks passed!**；`gh run list --limit 3` **3 次 CI 全 success**（最近 `52727533103` @ `d5ff3492`，2026-12-30 10:07 UTC）；`scripts/cross_generator_json_disclosure_audit.py --check` **CHECK OK**（15 块 / 8 已披露 / 7 例外 / 0 裸奔，与 #72 逐块一致）；机读产物未变：`p2_clean_eval.json` 的 `claim_gate` 仍 `eligible_genres=[descriptive]` / `observation_only=[formal,instructional,colloquial]` / `min_ai_for_claim=30` / `p3_precondition=1/2`；`gate6_openness.json` overall **13/550=2.36%**（<30% PASS）、in-domain 误拒 val 0.35% / test 0.17%；`p4_docs_audit.json` `defects_still_present=[]`、`p4_walkthrough_verify.json` `ok=true`、`history_docs_audit.json` `defects_still_present=[]`、`ability_boundary_audit.json` 摘要未变（tier A 英文对得上 README / 中文行仍对不上并已标口径：缺同批机读产物）；盘上输入未动：`genre_v8/{train,val,test}.jsonl` mtime 2026-12-15 12:04、`genre_v9_zh/*` 2026-12-13 12:02、`p2_gap_candidates/` colloquial 66 行 + instructional 5 行（12-17）、`zh_gap_candidates/` douban_short 150 + notice_formal 163（12-19）、`D:/models/ov_qwen1.5b` 在、`ckpt/p2_descriptive/desc.npz`(617127B, 12-14) 在 | 卡点不变：P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16 且 colloquial 单生成器，§1.17「+79/+56 条 AI + 重建切分」包等拍板）；中文 A/B/C 待拍板；口语/书面轴按 §1.42 已停投；待拍板六项 D1–D6 不变（一页清单 §1.54）；#69「README 外部验证表 6 行旧数字删不删」仍等拍板；**本轮无新增待拍板** | 仅追加本节一行 + 头部时间；未动 `src/`/`ckpt/`/指标 JSON/`genre_v8`/`genre_v9_zh`/切分/训练/采集/规则；本轮无新增脚本与测试（843 不变） |
 | 2026-12-31 00:07 | cron回检#74 推送后 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **推送后核对**：#74 行（本文档 1 个 blob）经 gh api blob→tree→commit→ref 推上去（远端 commit `9d70fd82`，blob `8be11d43e6` 回读逐字节一致，远端 tree `f3bbce1a` == 本地 HEAD tree 逐位相同）；CI run **`52787372375` 7/7 success**（@ `9d70fd82`，6×test + numpy-only，2m21s） | 无新增卡点（卡点同 #74 行：P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / D1–D6 待拍板）| 仅追加本节一行；未改 `src/`/`ckpt`/指标 JSON/切分/规则 |
-| 2026-12-31 07:18 | cron回检#75 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **活文档自己的 272 个路径引用从没对过账（§1.63）**：`scripts/dev_plan_refs_audit.py` → `docs/dev_plan_refs_audit.json`（只读，唯一写 = 自己的 JSON）：`docs/DEV_PLAN_GENRE_ROUTER.md` 3300+ 行 / **272** 个反引号路径引用（含中文文件名）全部解析 → **240 在仓**（`git ls-files`）/ **19** 仓外数据产物（`D:/ai_train/data/…`）/**1** 仓外（`night_plan.json`，§6 说回检读它，盘上在 `D:/ai_train/`）/ **12 缺**（全在 `EXEMPT` 表里带理由：已删 6 = `humanize_llm.py`/`humanize_auto.py`/`start_llama_server.bat`/`src/style_features.py`/`style_features.py`/`source_filehold.py`；从未入仓 3 = `p0_probe.py`/`p0_leak_check.py`/`p0_rule_probe.py`；仓外 1 = `ai_train/gen_en_short.py`；归档目标 1 = §8 的 `docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md`）；①**查出 1 条真死引用**：§5 P0 SOP 第 6 步写「+ `label_map.json` + `stats.json`」，但 `scripts/build_genre_dataset.py:106` 是把统计**内嵌进 `label_map.json`**（`{fine2top, stats}`：zh train 1782/val 266/test 510、`by_top`、`ai_vs_human`），全盘 0 个 `stats.json` → 那行改成「`label_map.json`（`fine2top` + 内嵌 `stats`）」（数字一个没改，改完 `live_missing` **0**）；②**建审计踩的三个坑**：`git ls-files` 默认转义中文路径（6 份中文文档误判不在仓，需 `-c core.quotepath=false`）/ `D:/ai_train` 里有删掉的老脚本副本（仓外索引只认数据后缀，否则 6 条已删引用漏报）/ 同名数据文件让 `os.walk` 顺序成为产物一部分（`train.jsonl` 多目录同名 → `--check` 首跑红 → 改 sorted + 记 `n_same_name`，连跑 3 次一致）；③新增 `tests/test_dev_plan_refs_audit.py` **19 条**守卫（计数自洽 / `live_missing` 空 / 豁免有理由且行号对得上 / 豁免项不得在 `git ls-files` / 表无死行 / **§7 硬门禁与 §5 SOP 的引用不许是豁免项** / `--check` rc0·`--help` 不写盘·cp1252 rc0 / 只写自己的 JSON）→ 测试 **843→862 passed / 6 skipped**；自回检#74 之后无新提交 —— 本地 HEAD `c16f810`（树 `3f06b347`）**与远端 HEAD `34e09db0` 的 tree sha 逐位相同**；回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **843 passed / 6 skipped**（66.5s）与 §7 基线一致、无新失败；`ruff check src scripts --select F,E9` 全过；`gh run list --limit 4` **4 次 CI 全 success**（最近 `52788003512` @ `34e09db0`）；`cross_generator_json_disclosure_audit.py --check` **CHECK OK**（15 块/8 披露/7 例外/0 裸奔）；机读产物未变：`p2_clean_eval.json` 的 `claim_gate` 仍 eligible=[descriptive] / observation_only=[formal,instructional,colloquial] / p3_precondition=1/2；`gate6_openness.json` 13/550=**2.36%**（<30% PASS） | 卡点不变：P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16 且 colloquial 单生成器，§1.17「+79/+56 条 AI + 重建切分」包等拍板）；中文 A/B/C 待拍板；口语/书面轴按 §1.42 已停投；待拍板六项 D1–D6 不变（一页清单 §1.54）；#69「README 外部验证表 6 行旧数字删不删」仍等拍板 | 仅追加 §1.63 + 本节一行 + 头部时间 + 修 §5 P0 SOP 那行；未动 `src/`/`ckpt`/指标 JSON/切分/规则 |
+| 2026-12-31 07:18 | cron回检#75 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **活文档正文的 244 个路径引用从没对过账（§1.63）**：`scripts/dev_plan_refs_audit.py` → `docs/dev_plan_refs_audit.json`（只读，唯一写 = 自己的 JSON）：`docs/DEV_PLAN_GENRE_ROUTER.md` 3300+ 行 / **正文 244** 个反引号路径引用（含中文文件名；含 §9 全量 273）全部解析 → **213 在仓**（`git ls-files`）/ **18** 仓外数据产物（`D:/ai_train/data/…`）/**1** 仓外（`night_plan.json`，§6 说回检读它，盘上在 `D:/ai_train/`）/ **12 缺**（全在 `EXEMPT` 表里带理由：已删 6 = `humanize_llm.py`/`humanize_auto.py`/`start_llama_server.bat`/`src/style_features.py`/`style_features.py`/`source_filehold.py`；从未入仓 3 = `p0_probe.py`/`p0_leak_check.py`/`p0_rule_probe.py`；仓外 1 = `ai_train/gen_en_short.py`；归档目标 1 = §8 的 `docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md`）；①**查出 1 条真死引用**：§5 P0 SOP 第 6 步写「+ `label_map.json` + `stats.json`」，但 `scripts/build_genre_dataset.py:106` 是把统计**内嵌进 `label_map.json`**（`{fine2top, stats}`：zh train 1782/val 266/test 510、`by_top`、`ai_vs_human`），全盘 0 个 `stats.json` → 那行改成「`label_map.json`（`fine2top` + 内嵌 `stats`）」（数字一个没改，改完 `live_missing` **0**）；②**建审计踩的三个坑**：`git ls-files` 默认转义中文路径（6 份中文文档误判不在仓，需 `-c core.quotepath=false`）/ `D:/ai_train` 里有删掉的老脚本副本（仓外索引只认数据后缀，否则 6 条已删引用漏报）/ 同名数据文件让 `os.walk` 顺序成为产物一部分（`train.jsonl` 多目录同名 → `--check` 首跑红 → 改 sorted + 记 `n_same_name`，连跑 3 次一致）；③新增 `tests/test_dev_plan_refs_audit.py` **19 条**守卫（计数自洽 / `live_missing` 空 / 豁免有理由且行号对得上 / 豁免项不得在 `git ls-files` / 表无死行 / **§7 硬门禁与 §5 SOP 的引用不许是豁免项** / `--check` rc0·`--help` 不写盘·cp1252 rc0 / 只写自己的 JSON）→ 测试 **843→862 passed / 6 skipped**；自回检#74 之后无新提交 —— 本地 HEAD `c16f810`（树 `3f06b347`）**与远端 HEAD `34e09db0` 的 tree sha 逐位相同**；回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **843 passed / 6 skipped**（66.5s）与 §7 基线一致、无新失败；`ruff check src scripts --select F,E9` 全过；`gh run list --limit 4` **4 次 CI 全 success**（最近 `52788003512` @ `34e09db0`）；`cross_generator_json_disclosure_audit.py --check` **CHECK OK**（15 块/8 披露/7 例外/0 裸奔）；机读产物未变：`p2_clean_eval.json` 的 `claim_gate` 仍 eligible=[descriptive] / observation_only=[formal,instructional,colloquial] / p3_precondition=1/2；`gate6_openness.json` 13/550=**2.36%**（<30% PASS） | 卡点不变：P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16 且 colloquial 单生成器，§1.17「+79/+56 条 AI + 重建切分」包等拍板）；中文 A/B/C 待拍板；口语/书面轴按 §1.42 已停投；待拍板六项 D1–D6 不变（一页清单 §1.54）；#69「README 外部验证表 6 行旧数字删不删」仍等拍板 | 仅追加 §1.63 + 本节一行 + 头部时间 + 修 §5 P0 SOP 那行；未动 `src/`/`ckpt`/指标 JSON/切分/规则 |
+| 2026-12-31 07:20 | cron回检#75 推送后 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **推送后核对**：6 个 changed blob（§1.63 的审计脚本 + `docs/dev_plan_refs_audit.json` + 19 条守卫 + 本文档 + `cross_generator_json_disclosure_audit.json` 的 `json_files_scanned` 46→47 + `p4_docs_audit.json` 的 `tests_files` 57→58，后两者重跑后**只各变 1 个计数字段**）经 gh api blob→tree→commit→ref 推上去（远端 commit `59425e21`，远端 tree `3d344fd1` == 本地 HEAD `0dabeec` tree 逐位相同，push 脚本逐个回读 6 个 blob 一致）；CI run **`52862587039` 7/7 success**（@ `59425e21`，2m21s） | 无新增卡点（卡点同 #75 行：P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / D1–D6 待拍板）| 仅追加本节一行；未改 `src/`/`ckpt`/指标 JSON/切分/规则 |
