@@ -1,0 +1,239 @@
+{
+ "what": "跨生成器披露规则（引用 cross_generator.recall 必须同写 n_keep_ai + 阈值口径）在 docs/*.json 机读产物上的落地审计",
+ "rule_source": "docs/p2_clean_eval.json → cross_generator_fit_side_note.rule（回检#67）",
+ "why": "回检#68 的披露扫描是**逐行窗口扫描六份 prose 文档**，机读产物从未被扫；本轮扫出 p2_colloquial_merge_preview.json 的 4 个 specialists_new_split.cross_generator 块是 2026-12-16 旧形状（共用的 genre_eval 在 #68 升级为带披露，option4 重跑了、合并预演没重跑）",
+ "read_only": true,
+ "not_a_claim": "本文件是披露口径审计，不是能力数字；引用任何 recall 仍须带 n_keep_ai 与 in-sample/oof 双口径",
+ "scope": {
+  "json_files_scanned": 46,
+  "blocks": 15
+ },
+ "counts": {
+  "disclosed": 8,
+  "exempt": 7,
+  "bare": 0
+ },
+ "bare": [],
+ "exempt": [
+  {
+   "file": "p2_colloquial_merge_preview.json",
+   "path": "/cross_generator_transfer",
+   "reason": "冻结模型对暂存 66 条的迁移口径（无拟合动作），拟合侧与阈值写在自有字段里：fit_ai 48 / fit_generators / threshold 0.18 / caveat，等价披露、只是不叫 n_keep_ai"
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/genres/formal/frozen_claim",
+   "reason": "被比较的「冻结声明」副本；同一文件 genres.formal 父块自带 n_keep_ai / n_keep_human / cthr_in_sample / cthr_oof / recall_oof"
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/genres/descriptive/frozen_claim",
+   "reason": "同上：父块 genres.descriptive 自带 n_keep_ai / cthr_in_sample / cthr_oof / recall_oof"
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/summary/published_claims/formal",
+   "reason": "summary 副本（脚本里就是 {g: genres[g]['frozen_claim']}）；披露在同文件 genres.formal"
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/summary/published_claims/descriptive",
+   "reason": "同上：披露在同文件 genres.descriptive"
+  },
+  {
+   "file": "p2_provenance_preview.json",
+   "path": "/cross_generator_after_fix/formal",
+   "reason": "修复前预演快照（§1.18 C 明确保留原样，重跑它已无意义：数据已修好）。该数字已被 p2_clean_eval.json 正式字段取代并与之一致，n_keep_ai 36 记在那里"
+  },
+  {
+   "file": "p2_provenance_preview.json",
+   "path": "/cross_generator_after_fix/descriptive",
+   "reason": "同上：修复前预演快照；正式字段在 p2_clean_eval.json，n_keep_ai 27"
+  }
+ ],
+ "blocks": [
+  {
+   "file": "p2_clean_eval.json",
+   "path": "/sections/specialist/formal/cross_generator",
+   "held_out_generator": "qwen2.5-1.5b",
+   "n": 42,
+   "recall": 1.0,
+   "status": "disclosed",
+   "n_keep_ai": 36,
+   "n_keep": 395,
+   "n_keep_human": 359,
+   "threshold_method": "in_sample_pick_threshold"
+  },
+  {
+   "file": "p2_clean_eval.json",
+   "path": "/sections/specialist/descriptive/cross_generator",
+   "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+   "n": 75,
+   "recall": 0.96,
+   "status": "disclosed",
+   "n_keep_ai": 27,
+   "n_keep": 243,
+   "n_keep_human": 216,
+   "threshold_method": "in_sample_pick_threshold"
+  },
+  {
+   "file": "p2_colloquial_merge_preview.json",
+   "path": "/cross_generator_transfer",
+   "held_out_generator": "Qwen2.5-1.5B-Instruct-int4-ov",
+   "n": 66,
+   "recall": 0.803,
+   "status": "exempt",
+   "reason": "冻结模型对暂存 66 条的迁移口径（无拟合动作），拟合侧与阈值写在自有字段里：fit_ai 48 / fit_generators / threshold 0.18 / caveat，等价披露、只是不叫 n_keep_ai"
+  },
+  {
+   "file": "p2_colloquial_merge_preview.json",
+   "path": "/specialists_new_split/formal/cross_generator",
+   "held_out_generator": "qwen2.5-1.5b",
+   "n": 41,
+   "recall": 1.0,
+   "status": "disclosed",
+   "n_keep_ai": 37,
+   "n_keep": 395,
+   "n_keep_human": 358,
+   "threshold_method": "in_sample_pick_threshold",
+   "cthr_in_sample": 0.13,
+   "cthr_oof": 0.23,
+   "recall_oof": 1.0,
+   "recall_drop_pp_oof_minus_in": 0.0
+  },
+  {
+   "file": "p2_colloquial_merge_preview.json",
+   "path": "/specialists_new_split/instructional/cross_generator",
+   "held_out_generator": "qwen2.5-1.5b",
+   "n": 10,
+   "recall": 1.0,
+   "status": "disclosed",
+   "n_keep_ai": 24,
+   "n_keep": 444,
+   "n_keep_human": 420,
+   "threshold_method": "in_sample_pick_threshold",
+   "cthr_in_sample": 0.1,
+   "cthr_oof": 0.14,
+   "recall_oof": 1.0,
+   "recall_drop_pp_oof_minus_in": 0.0
+  },
+  {
+   "file": "p2_colloquial_merge_preview.json",
+   "path": "/specialists_new_split/descriptive/cross_generator",
+   "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+   "n": 76,
+   "recall": 0.9868,
+   "status": "disclosed",
+   "n_keep_ai": 31,
+   "n_keep": 249,
+   "n_keep_human": 218,
+   "threshold_method": "in_sample_pick_threshold",
+   "cthr_in_sample": 0.11,
+   "cthr_oof": 0.18,
+   "recall_oof": 0.7895,
+   "recall_drop_pp_oof_minus_in": -19.74
+  },
+  {
+   "file": "p2_colloquial_merge_preview.json",
+   "path": "/specialists_new_split/colloquial/cross_generator",
+   "held_out_generator": "Qwen3-VL-30B-A3B",
+   "n": 13,
+   "recall": 0.6923,
+   "status": "disclosed",
+   "n_keep_ai": 54,
+   "n_keep": 696,
+   "n_keep_human": 642,
+   "threshold_method": "in_sample_pick_threshold",
+   "cthr_in_sample": 0.2,
+   "cthr_oof": 0.37,
+   "recall_oof": 0.4615,
+   "recall_drop_pp_oof_minus_in": -23.08
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/genres/formal/frozen_claim",
+   "held_out_generator": "qwen2.5-1.5b",
+   "n": 42,
+   "recall": 1.0,
+   "status": "exempt",
+   "reason": "被比较的「冻结声明」副本；同一文件 genres.formal 父块自带 n_keep_ai / n_keep_human / cthr_in_sample / cthr_oof / recall_oof"
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/genres/descriptive/frozen_claim",
+   "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+   "n": 75,
+   "recall": 0.96,
+   "status": "exempt",
+   "reason": "同上：父块 genres.descriptive 自带 n_keep_ai / cthr_in_sample / cthr_oof / recall_oof"
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/summary/published_claims/formal",
+   "held_out_generator": "qwen2.5-1.5b",
+   "n": 42,
+   "recall": 1.0,
+   "status": "exempt",
+   "reason": "summary 副本（脚本里就是 {g: genres[g]['frozen_claim']}）；披露在同文件 genres.formal"
+  },
+  {
+   "file": "p2_cross_generator_thr_preview.json",
+   "path": "/summary/published_claims/descriptive",
+   "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+   "n": 75,
+   "recall": 0.96,
+   "status": "exempt",
+   "reason": "同上：披露在同文件 genres.descriptive"
+  },
+  {
+   "file": "p2_option4_resplit_preview.json",
+   "path": "/specialists_new_split/formal/cross_generator",
+   "held_out_generator": "qwen2.5-1.5b",
+   "n": 38,
+   "recall": 1.0,
+   "status": "disclosed",
+   "n_keep_ai": 40,
+   "n_keep": 411,
+   "n_keep_human": 371,
+   "threshold_method": "in_sample_pick_threshold",
+   "cthr_in_sample": 0.14,
+   "cthr_oof": 0.2,
+   "recall_oof": 0.9737,
+   "recall_drop_pp_oof_minus_in": -2.63
+  },
+  {
+   "file": "p2_option4_resplit_preview.json",
+   "path": "/specialists_new_split/descriptive/cross_generator",
+   "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+   "n": 85,
+   "recall": 0.9059,
+   "status": "disclosed",
+   "n_keep_ai": 28,
+   "n_keep": 357,
+   "n_keep_human": 329,
+   "threshold_method": "in_sample_pick_threshold",
+   "cthr_in_sample": 0.12,
+   "cthr_oof": 0.18,
+   "recall_oof": 0.6588,
+   "recall_drop_pp_oof_minus_in": -24.71
+  },
+  {
+   "file": "p2_provenance_preview.json",
+   "path": "/cross_generator_after_fix/formal",
+   "held_out_generator": "qwen2.5-1.5b",
+   "n": 42,
+   "recall": 1.0,
+   "status": "exempt",
+   "reason": "修复前预演快照（§1.18 C 明确保留原样，重跑它已无意义：数据已修好）。该数字已被 p2_clean_eval.json 正式字段取代并与之一致，n_keep_ai 36 记在那里"
+  },
+  {
+   "file": "p2_provenance_preview.json",
+   "path": "/cross_generator_after_fix/descriptive",
+   "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
+   "n": 75,
+   "recall": 0.96,
+   "status": "exempt",
+   "reason": "同上：修复前预演快照；正式字段在 p2_clean_eval.json，n_keep_ai 27"
+  }
+ ]
+}

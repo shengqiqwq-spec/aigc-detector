@@ -165,7 +165,25 @@
         "held_out_generator": "qwen2.5-1.5b",
         "n": 41,
         "recall": 1.0,
-        "valid": true
+        "valid": true,
+        "n_keep": 395,
+        "n_keep_ai": 37,
+        "n_keep_human": 358,
+        "n_keep_ai_by_gen": {
+          "Qwen3-VL-30B-A3B": 23,
+          "qwen15": 14
+        },
+        "threshold_method": "in_sample_pick_threshold",
+        "cthr_in_sample": 0.13,
+        "cthr_oof": 0.23,
+        "recall_oof": 1.0,
+        "recall_drop_pp_oof_minus_in": 0.0,
+        "oof_human_fpr_at_cthr_in": 0.0196,
+        "threshold_caveat": {
+          "issue": "§1.50: cthr 是 pick_threshold(拟合内预测) 的 in-sample 阈值，系统性偏松；换 5 折 oof 阈值后 recall 见 recall_oof",
+          "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数，并同写拟合侧 AI 条数 n_keep_ai",
+          "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改 recall/n/valid"
+        }
       },
       "score_spread": {
         "min_ai_p": 0.7199,
@@ -230,7 +248,25 @@
         "held_out_generator": "qwen2.5-1.5b",
         "n": 10,
         "recall": 1.0,
-        "valid": true
+        "valid": true,
+        "n_keep": 444,
+        "n_keep_ai": 24,
+        "n_keep_human": 420,
+        "n_keep_ai_by_gen": {
+          "Qwen3-VL-30B-A3B": 16,
+          "qwen15": 8
+        },
+        "threshold_method": "in_sample_pick_threshold",
+        "cthr_in_sample": 0.1,
+        "cthr_oof": 0.14,
+        "recall_oof": 1.0,
+        "recall_drop_pp_oof_minus_in": 0.0,
+        "oof_human_fpr_at_cthr_in": 0.0238,
+        "threshold_caveat": {
+          "issue": "§1.50: cthr 是 pick_threshold(拟合内预测) 的 in-sample 阈值，系统性偏松；换 5 折 oof 阈值后 recall 见 recall_oof",
+          "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数，并同写拟合侧 AI 条数 n_keep_ai",
+          "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改 recall/n/valid"
+        }
       },
       "score_spread": {
         "min_ai_p": 0.4597,
@@ -294,7 +330,24 @@
         "held_out_generator": "Qwen2.5-1.5B-OV-GPU",
         "n": 76,
         "recall": 0.9868,
-        "valid": true
+        "valid": true,
+        "n_keep": 249,
+        "n_keep_ai": 31,
+        "n_keep_human": 218,
+        "n_keep_ai_by_gen": {
+          "Qwen3-VL-30B-A3B": 31
+        },
+        "threshold_method": "in_sample_pick_threshold",
+        "cthr_in_sample": 0.11,
+        "cthr_oof": 0.18,
+        "recall_oof": 0.7895,
+        "recall_drop_pp_oof_minus_in": -19.74,
+        "oof_human_fpr_at_cthr_in": 0.0917,
+        "threshold_caveat": {
+          "issue": "§1.50: cthr 是 pick_threshold(拟合内预测) 的 in-sample 阈值，系统性偏松；换 5 折 oof 阈值后 recall 见 recall_oof",
+          "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数，并同写拟合侧 AI 条数 n_keep_ai",
+          "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改 recall/n/valid"
+        }
       },
       "score_spread": {
         "min_ai_p": 0.5691,
@@ -358,7 +411,24 @@
         "held_out_generator": "Qwen3-VL-30B-A3B",
         "n": 13,
         "recall": 0.6923,
-        "valid": true
+        "valid": true,
+        "n_keep": 696,
+        "n_keep_ai": 54,
+        "n_keep_human": 642,
+        "n_keep_ai_by_gen": {
+          "Qwen2.5-1.5B-Instruct-int4-ov": 54
+        },
+        "threshold_method": "in_sample_pick_threshold",
+        "cthr_in_sample": 0.2,
+        "cthr_oof": 0.37,
+        "recall_oof": 0.4615,
+        "recall_drop_pp_oof_minus_in": -23.08,
+        "oof_human_fpr_at_cthr_in": 0.0062,
+        "threshold_caveat": {
+          "issue": "§1.50: cthr 是 pick_threshold(拟合内预测) 的 in-sample 阈值，系统性偏松；换 5 折 oof 阈值后 recall 见 recall_oof",
+          "rule": "引用 cross_generator.recall 必须同时写出 in-sample 与 oof 两个数，并同写拟合侧 AI 条数 n_keep_ai",
+          "decision_pending": "cthr 是否改 oof 等主人拍板；本字段只标注口径，未改 recall/n/valid"
+        }
       },
       "score_spread": {
         "min_ai_p": 0.6905,
