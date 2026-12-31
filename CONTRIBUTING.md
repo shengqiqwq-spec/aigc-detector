@@ -55,14 +55,14 @@ git push origin feat/your-feature
 
 - **Python 3.11+**，遵循 PEP 8（CI 覆盖 3.11 / 3.13 / 3.14）
 - 新增功能**必须**带测试
-- 保持零可选依赖的原则（核心功能只用 sklearn）
+- 保持核心零重依赖的原则：核心功能只需要 numpy（sklearn 只是可选回退路径，仅重训/导出时用）
 - 中文注释优先（项目主要面向中文用户）
 
 ### 🎯 特别欢迎的贡献
 
 | 方向 | 说明 |
 |---|---|
-| **新模型风格数据** | 用 GPT-4 / 文心 / 豆包生成的 AI 文本，帮助提升泛化 |
+| **新模型风格数据** | 用 GPT-4 / Claude / Gemini / 文心 / 豆包生成的 AI 文本，帮助提升泛化 |
 | **新语言支持** | 日语、韩语等检测器 |
 | **降AI 优化** | 更好的改写策略 |
 | **文档翻译** | 更多语言版本的 README |
@@ -119,14 +119,14 @@ git push origin feat/your-feature
 
 - **Python 3.11+**, PEP 8 (CI covers 3.11 / 3.13 / 3.14)
 - New features **must** have tests
-- Keep core dependency-free (only sklearn for detect)
+- Keep the core dependency-free (only numpy for detect; sklearn is an optional fallback)
 - Chinese comments preferred (primary audience)
 
 ### 🎯 Especially Welcome
 
 | Area | Description |
 |---|---|
-| **New model-style data** | AI texts from GPT-4 / Claude / Gemini to improve generalization |
+| **New model-style data** | AI texts from GPT-4 / Claude / Gemini / 文心 / 豆包 to improve generalization |
 | **New language support** | Japanese, Korean detectors |
 | **Humanizer improvements** | Better rewriting strategies |
 | **Doc translations** | More README languages |

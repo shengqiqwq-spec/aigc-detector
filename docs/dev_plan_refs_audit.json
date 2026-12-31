@@ -1,20 +1,20 @@
 {
-  "generated_at": "2026-12-31T07:35:13",
+  "generated_at": "2026-12-31T12:10:36",
   "round": "回检#75",
   "doc": "docs/DEV_PLAN_GENRE_ROUTER.md",
-  "doc_lines": 3374,
-  "n_refs": 273,
+  "doc_lines": 3433,
+  "n_refs": 281,
   "by_class": {
-    "tracked": 241,
+    "tracked": 249,
     "repo_untracked": 0,
     "data_artifact": 19,
     "external_artifact": 1,
     "missing": 12
   },
   "body_only": {
-    "refs": 244,
+    "refs": 252,
     "by_class": {
-      "tracked": 213,
+      "tracked": 221,
       "repo_untracked": 0,
       "data_artifact": 18,
       "external_artifact": 1,
@@ -23,8 +23,8 @@
   },
   "per_section": {
     "§0": {
-      "refs": 45,
-      "missing": 3
+      "refs": 54,
+      "missing": 4
     },
     "§1": {
       "refs": 2,
@@ -215,8 +215,8 @@
       "missing": 0
     },
     "§1.59": {
-      "refs": 10,
-      "missing": 1
+      "refs": 9,
+      "missing": 0
     },
     "§1.6": {
       "refs": 1,
@@ -235,8 +235,12 @@
       "missing": 0
     },
     "§1.63": {
-      "refs": 10,
+      "refs": 8,
       "missing": 1
+    },
+    "§1.64": {
+      "refs": 3,
+      "missing": 0
     },
     "§1.7": {
       "refs": 1,
@@ -259,7 +263,7 @@
       "missing": 0
     },
     "§P1": {
-      "refs": 2,
+      "refs": 1,
       "missing": 0
     },
     "§P2": {
@@ -273,7 +277,7 @@
       "lines": [
         990,
         2747,
-        3372
+        3430
       ],
       "section": "§1.25",
       "in_review_log": false
@@ -282,8 +286,8 @@
       "ref": "docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md",
       "lines": [
         2748,
-        3265,
-        3372
+        3323,
+        3430
       ],
       "section": "§1.63",
       "in_review_log": false
@@ -294,8 +298,8 @@
         18,
         2721,
         2744,
-        3330,
-        3372
+        3388,
+        3430
       ],
       "section": "§0",
       "in_review_log": false
@@ -307,8 +311,8 @@
         2721,
         2743,
         2755,
-        3330,
-        3372
+        3388,
+        3430
       ],
       "section": "§0",
       "in_review_log": false
@@ -318,7 +322,7 @@
       "lines": [
         83,
         2746,
-        3372
+        3430
       ],
       "section": "§1.5",
       "in_review_log": false
@@ -328,7 +332,7 @@
       "lines": [
         67,
         2746,
-        3372
+        3430
       ],
       "section": "§1.4",
       "in_review_log": false
@@ -338,7 +342,7 @@
       "lines": [
         102,
         2746,
-        3372
+        3430
       ],
       "section": "§1.6",
       "in_review_log": false
@@ -349,9 +353,9 @@
         2527,
         2534,
         2745,
-        3362,
-        3362,
-        3372
+        3420,
+        3420,
+        3430
       ],
       "section": "§1.60",
       "in_review_log": false
@@ -361,8 +365,8 @@
       "lines": [
         2096,
         2744,
-        3329,
-        3372
+        3387,
+        3430
       ],
       "section": "§1.44",
       "in_review_log": false
@@ -373,8 +377,8 @@
         18,
         2722,
         2744,
-        3330,
-        3372
+        3388,
+        3430
       ],
       "section": "§0",
       "in_review_log": false
@@ -382,14 +386,14 @@
     {
       "ref": "stats.json",
       "lines": [
+        18,
         2482,
         2736,
         2739,
         2749,
-        3372,
-        3372
+        3430
       ],
-      "section": "§1.59",
+      "section": "§0",
       "in_review_log": false
     },
     {
@@ -397,7 +401,7 @@
       "lines": [
         2107,
         2745,
-        3372
+        3430
       ],
       "section": "§1.44",
       "in_review_log": false
@@ -411,7 +415,7 @@
       "lines": [
         990,
         2747,
-        3372
+        3430
       ],
       "line_check_ok": true
     },
@@ -421,8 +425,8 @@
       "kind": "future_target",
       "lines": [
         2748,
-        3265,
-        3372
+        3323,
+        3430
       ],
       "line_check_ok": true
     },
@@ -434,8 +438,8 @@
         18,
         2721,
         2744,
-        3330,
-        3372
+        3388,
+        3430
       ],
       "line_check_ok": true
     },
@@ -448,8 +452,8 @@
         2721,
         2743,
         2755,
-        3330,
-        3372
+        3388,
+        3430
       ],
       "line_check_ok": true
     },
@@ -460,7 +464,7 @@
       "lines": [
         83,
         2746,
-        3372
+        3430
       ],
       "line_check_ok": true
     },
@@ -471,7 +475,7 @@
       "lines": [
         67,
         2746,
-        3372
+        3430
       ],
       "line_check_ok": true
     },
@@ -482,7 +486,7 @@
       "lines": [
         102,
         2746,
-        3372
+        3430
       ],
       "line_check_ok": true
     },
@@ -494,9 +498,9 @@
         2527,
         2534,
         2745,
-        3362,
-        3362,
-        3372
+        3420,
+        3420,
+        3430
       ],
       "line_check_ok": true
     },
@@ -507,8 +511,8 @@
       "lines": [
         2096,
         2744,
-        3329,
-        3372
+        3387,
+        3430
       ],
       "line_check_ok": true
     },
@@ -520,8 +524,8 @@
         18,
         2722,
         2744,
-        3330,
-        3372
+        3388,
+        3430
       ],
       "line_check_ok": true
     },
@@ -530,12 +534,12 @@
       "reason": "§1.63 已修的死引用：P0 SOP 原要求单独出这个文件，但 scripts/build_genre_dataset.py 把 stats 内嵌进 label_map.json；该名现在只出现在 §1.63 的缺陷记录与本轮 §9 行里",
       "kind": "fixed_historical",
       "lines": [
+        18,
         2482,
         2736,
         2739,
         2749,
-        3372,
-        3372
+        3430
       ],
       "line_check_ok": true
     },
@@ -546,7 +550,7 @@
       "lines": [
         2107,
         2745,
-        3372
+        3430
       ],
       "line_check_ok": true
     }

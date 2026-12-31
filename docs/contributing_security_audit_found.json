@@ -1,0 +1,181 @@
+{
+  "generated_at": "2026-12-31T12:06:28",
+  "round": "回检#76",
+  "scope": [
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ],
+  "doc_lines": {
+    "CONTRIBUTING.md": 144,
+    "SECURITY.md": 62
+  },
+  "env": {
+    "ci_matrix": {
+      "os": [
+        "ubuntu-latest",
+        "windows-latest"
+      ],
+      "python": [
+        "3.11",
+        "3.13",
+        "3.14"
+      ]
+    },
+    "doc_ci_py_zh": [
+      "3.11",
+      "3.13",
+      "3.14"
+    ],
+    "doc_ci_py_en": [
+      "3.11",
+      "3.13",
+      "3.14"
+    ],
+    "doc_floor_zh": "3.11",
+    "doc_floor_en": "3.11",
+    "floor_is_ci_min": true,
+    "matrix_matches_zh": true,
+    "matrix_matches_en": true
+  },
+  "license": {
+    "license_file_is_apache2": true,
+    "doc_zh_apache2": true,
+    "doc_en_apache2": true
+  },
+  "commands": {
+    "info_cmd_in_doc": true,
+    "pytest_cmd_in_doc": true,
+    "devreq_cmd_in_doc": true,
+    "paths_exist": {
+      "src/model_zoo.py": true,
+      "tests": true,
+      "requirements-dev.txt": true
+    },
+    "clone_slug": "aigc-detector",
+    "repo_name": "aigc-detector"
+  },
+  "core_dep": {
+    "requirements_active": [
+      "numpy"
+    ],
+    "readme_claim": "numpy",
+    "doc_zh_claim": "sklearn",
+    "doc_en_claim": "sklearn",
+    "match": false,
+    "numpy_only_proven": true
+  },
+  "welcome_table": {
+    "zh_labels": [
+      "性能优化",
+      "文档翻译",
+      "新模型风格数据",
+      "新语言支持",
+      "降AI 优化"
+    ],
+    "en_labels": [
+      "Doc translations",
+      "Humanizer improvements",
+      "New language support",
+      "New model-style data",
+      "Performance"
+    ],
+    "rows": true,
+    "pairs": [
+      {
+        "zh": "新模型风格数据",
+        "en": "New model-style data",
+        "zh_cell": "用 GPT-4 / 文心 / 豆包生成的 AI 文本，帮助提升泛化",
+        "en_cell": "AI texts from GPT-4 / Claude / Gemini to improve generalization",
+        "zh_generators": [
+          "GPT-4",
+          "文心",
+          "豆包"
+        ],
+        "en_generators": [
+          "Claude",
+          "GPT-4",
+          "Gemini"
+        ],
+        "generators_match": false
+      },
+      {
+        "zh": "新语言支持",
+        "en": "New language support",
+        "zh_cell": "日语、韩语等检测器",
+        "en_cell": "Japanese, Korean detectors"
+      },
+      {
+        "zh": "降AI 优化",
+        "en": "Humanizer improvements",
+        "zh_cell": "更好的改写策略",
+        "en_cell": "Better rewriting strategies"
+      },
+      {
+        "zh": "文档翻译",
+        "en": "Doc translations",
+        "zh_cell": "更多语言版本的 README",
+        "en_cell": "More README languages"
+      },
+      {
+        "zh": "性能优化",
+        "en": "Performance",
+        "zh_cell": "推理速度、内存占用",
+        "en_cell": "Inference speed, memory footprint"
+      }
+    ],
+    "ok": false
+  },
+  "security": {
+    "advisory_url_slug": [
+      "shengqiqwq-spec",
+      "aigc-detector"
+    ],
+    "advisory_slug_matches_repo": true,
+    "export_fast_exists": true,
+    "export_fast_reads_pkl": true,
+    "serve_default_host": "127.0.0.1",
+    "serve_defaults_loopback": true,
+    "shipped_pkl_joblib": [],
+    "ships_no_pickle": true,
+    "errors_instead_of_guessing": {
+      "ran": true,
+      "probes": {
+        "json": {
+          "error": "not_natural_language",
+          "ai_probability": 0.0
+        },
+        "html": {
+          "error": "not_natural_language",
+          "ai_probability": 0.0
+        },
+        "code": {
+          "error": "not_natural_language",
+          "ai_probability": 0.0
+        },
+        "repeat": {
+          "error": "repetitive_content",
+          "ai_probability": 0.0
+        }
+      },
+      "all_error": true
+    },
+    "readme_has_known_limits": true,
+    "readme_has_genre_coverage": true,
+    "ok": true
+  },
+  "defects": [
+    {
+      "id": "core_dep_contradicts_numpy_only",
+      "summary": "CONTRIBUTING 的中英文都把核心依赖写成 sklearn，而 requirements.txt 生效依赖只有 numpy",
+      "present_now": true
+    },
+    {
+      "id": "welcome_table_zh_en_mismatch",
+      "summary": "「特别欢迎的贡献」表第一行的生成器清单中英不一致（GPT-4/文心/豆包 vs GPT-4/Claude/Gemini）",
+      "present_now": true
+    }
+  ],
+  "verdict": "defects",
+  "not_a_claim": "本 JSON 是仓库级文档对账产物：不发布任何检测能力数字，不改 ckpt / 指标 JSON / 切分 / 训练数据。唯一结论是「贡献指南与安全策略里的可机检声明与仓内事实一致」。",
+  "reads_only": true
+}
