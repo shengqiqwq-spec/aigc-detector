@@ -102,7 +102,8 @@ def _parse_sections(text):
 def _tracked():
     try:
         r = subprocess.run(["git", "-c", "core.quotepath=false", "ls-files"],
-                           cwd=ROOT, capture_output=True, text=True, timeout=60)
+                           cwd=ROOT, capture_output=True, text=True, timeout=60,
+                           encoding="utf-8", errors="replace")
         if r.returncode == 0:
             return set(x for x in r.stdout.split("\n") if x)
     except Exception:  # noqa: BLE001
@@ -113,7 +114,8 @@ def _tracked():
 def _git_commit_dates():
     try:
         r = subprocess.run(["git", "log", "--format=%ad", "--date=short"],
-                           cwd=ROOT, capture_output=True, text=True, timeout=60)
+                           cwd=ROOT, capture_output=True, text=True, timeout=60,
+                           encoding="utf-8", errors="replace")
         if r.returncode == 0:
             return sorted(set(x for x in r.stdout.split("\n") if x))
     except Exception:  # noqa: BLE001
@@ -394,6 +396,23 @@ def build():
     return out, f"defects={out['defects_still_present']} sections={len(sections)} refs={refs['n_refs']} verdict={out['verdict']}"
 
 
+def _strip_volatile(o):
+    """`--check` 比对前剥掉随环境变的字段。
+
+    - `generated_at`：时间戳。
+    - `dates.git_commit_dates` / `dates.section_dates_without_git_commit`：
+      依赖 clone 深度（CI 是单提交浅克隆、历史被压平），跨环境必然不同 ——
+      #71 的教训：把这些写进 `--check` 的比对范围，CI 一定红。
+    """
+    o = dict(o)
+    o.pop("generated_at", None)
+    d = dict(o.get("dates", {}))
+    d["git_commit_dates"] = None
+    d["section_dates_without_git_commit"] = None
+    o["dates"] = d
+    return o
+
+
 def main():
     ap = argparse.ArgumentParser(description="CHANGELOG.md 对账（只读）")
     ap.add_argument("--check", action="store_true", help="只校验磁盘 JSON 是否等于现算结果，不写盘")
@@ -407,8 +426,8 @@ def main():
         except Exception as exc:  # noqa: BLE001
             print("CHECK FAIL: cannot read", OUT, exc)
             sys.exit(1)
-        vol = {"generated_at"}
-        diff = sorted(k for k in set(out) | set(old) if k not in vol and out.get(k) != old.get(k))
+        a, b = _strip_volatile(out), _strip_volatile(old)
+        diff = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
         if diff:
             print("CHECK FAIL keys:", diff)
             sys.exit(1)

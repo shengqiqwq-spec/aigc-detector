@@ -184,6 +184,25 @@ class TestScriptDiscipline:
         assert "CHANGELOG" in r.stdout
         assert "wrote" not in r.stdout
 
+    def test_tracked_uses_utf8_decoding(self):
+        # CI 的 Windows runner locale 是 cp1252：`git ls-files` 的 UTF-8 中文路径
+        # 若不用 encoding="utf-8" 解码，整份 tracked 集合会变空 → 26 条引用全判 unresolved
+        mod = _script()
+        tracked = mod._tracked()
+        if not tracked:
+            pytest.skip("本环境没有 git")
+        assert "docs/能力边界说明.md" in tracked
+        assert "scripts/changelog_audit.py" in tracked
+
+    def test_check_ignores_git_dependent_dates(self):
+        mod = _script()
+        cur = json.load(open(AUDIT, encoding="utf-8"))
+        other = copy.deepcopy(cur)
+        other["dates"]["git_commit_dates"] = ["1999-01-01"]
+        other["dates"]["section_dates_without_git_commit"] = []
+        other["generated_at"] = "1999-01-01T00:00:00"
+        assert mod._strip_volatile(cur) == mod._strip_volatile(other)
+
     def test_help_survives_cp1252_console(self):
         env = dict(os.environ, PYTHONIOENCODING="cp1252")
         r = subprocess.run([sys.executable, SRC, "--help"], cwd=ROOT, capture_output=True,
