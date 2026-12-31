@@ -1,0 +1,375 @@
+{
+  "generated_at": "2027-01-01T06:11:23",
+  "round": "回检#79",
+  "scope": {
+    "file": "CHANGELOG.md",
+    "lines": 367,
+    "n_sections": 21,
+    "n_released": 20,
+    "why_this_file": "21 份受跟踪 md 里唯一既没有脚本解析、也没有机读产物的一份（#77 对账 .github 后剩下的最后一个）"
+  },
+  "sections": [
+    {
+      "version": "未发布",
+      "date": "2026-12-28",
+      "line": 1,
+      "n_lines": 24,
+      "n_bullets": 6
+    },
+    {
+      "version": "v0.5.1",
+      "date": "2026-12-12",
+      "line": 26,
+      "n_lines": 16,
+      "n_bullets": 6
+    },
+    {
+      "version": "v0.5.0",
+      "date": "2026-12-12",
+      "line": 43,
+      "n_lines": 17,
+      "n_bullets": 3
+    },
+    {
+      "version": "v0.4.6",
+      "date": "2026-11-21",
+      "line": 61,
+      "n_lines": 7,
+      "n_bullets": 1
+    },
+    {
+      "version": "v0.4.5",
+      "date": "2026-11-21",
+      "line": 69,
+      "n_lines": 6,
+      "n_bullets": 1
+    },
+    {
+      "version": "v0.4.4",
+      "date": "2026-11-21",
+      "line": 76,
+      "n_lines": 6,
+      "n_bullets": 1
+    },
+    {
+      "version": "v0.4.3",
+      "date": "2026-11-21",
+      "line": 83,
+      "n_lines": 8,
+      "n_bullets": 2
+    },
+    {
+      "version": "v0.4.2",
+      "date": "2026-11-21",
+      "line": 92,
+      "n_lines": 9,
+      "n_bullets": 5
+    },
+    {
+      "version": "v0.4.1",
+      "date": "2026-11-20",
+      "line": 102,
+      "n_lines": 10,
+      "n_bullets": 3
+    },
+    {
+      "version": "0.3.1",
+      "date": "2026-11-20",
+      "line": 113,
+      "n_lines": 32,
+      "n_bullets": 4
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-11-20",
+      "line": 146,
+      "n_lines": 36,
+      "n_bullets": 5
+    },
+    {
+      "version": "0.2.8",
+      "date": "2026-11-20",
+      "line": 183,
+      "n_lines": 14,
+      "n_bullets": 1
+    },
+    {
+      "version": "0.2.7",
+      "date": "2026-11-20",
+      "line": 198,
+      "n_lines": 20,
+      "n_bullets": 3
+    },
+    {
+      "version": "0.2.6",
+      "date": "2026-11-20",
+      "line": 219,
+      "n_lines": 23,
+      "n_bullets": 3
+    },
+    {
+      "version": "0.2.5",
+      "date": "2026-11-20",
+      "line": 243,
+      "n_lines": 13,
+      "n_bullets": 0
+    },
+    {
+      "version": "0.2.4",
+      "date": "2026-11-20",
+      "line": 257,
+      "n_lines": 14,
+      "n_bullets": 7
+    },
+    {
+      "version": "0.2.3",
+      "date": "2026-11-19",
+      "line": 272,
+      "n_lines": 12,
+      "n_bullets": 3
+    },
+    {
+      "version": "0.2.2",
+      "date": "2026-11-19",
+      "line": 285,
+      "n_lines": 9,
+      "n_bullets": 3
+    },
+    {
+      "version": "0.2.1",
+      "date": "2026-11-19",
+      "line": 295,
+      "n_lines": 10,
+      "n_bullets": 4
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-11-19",
+      "line": 306,
+      "n_lines": 55,
+      "n_bullets": 20
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-11-17",
+      "line": 362,
+      "n_lines": 5,
+      "n_bullets": 0
+    }
+  ],
+  "version_order_ok": true,
+  "dates": {
+    "section_dates": [
+      "2026-11-17",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-21",
+      "2026-12-12",
+      "2026-12-28"
+    ],
+    "git_commit_dates": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+      "2026-12-19",
+      "2026-12-20",
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01"
+    ],
+    "section_dates_without_git_commit": [
+      "2026-11-21"
+    ],
+    "note": "历史条目日期没有对应 git 提交 = 开源整理（63d83d1）压平了历史，不是缺陷、也不能改写历史条目；此处只记观察"
+  },
+  "path_refs_summary": {
+    "n_refs": 30,
+    "by_how": {
+      "exact": 17,
+      "src_prefix": 5,
+      "exempt_deleted_history": 4,
+      "backslash_normalized": 1,
+      "dir_prefix": 2,
+      "basename_any": 1
+    },
+    "n_unresolved": 0,
+    "n_exempt": 4
+  },
+  "path_refs_exempt": [
+    {
+      "ref": "humanize_llm.py",
+      "reason": "63d83d1 开源整理时删除（被 humanize_pro.py 取代）"
+    },
+    {
+      "ref": "humanize_auto.py",
+      "reason": "63d83d1 开源整理时删除（被 humanize_pro.py --batch 取代）"
+    },
+    {
+      "ref": "start_llama_server.bat",
+      "reason": "63d83d1 开源整理时删除（llama-server 需自备）"
+    },
+    {
+      "ref": "style_features.py",
+      "reason": "63d83d1 开源整理时删除（从未进 src/）"
+    }
+  ],
+  "test_count_claims": [
+    {
+      "version": "v0.5.1",
+      "date": "2026-12-12",
+      "count": 14,
+      "kind": "added"
+    },
+    {
+      "version": "v0.5.0",
+      "date": "2026-12-12",
+      "count": 178,
+      "kind": "passed"
+    },
+    {
+      "version": "v0.4.6",
+      "date": "2026-11-21",
+      "count": 174,
+      "kind": "项测试"
+    },
+    {
+      "version": "v0.4.5",
+      "date": "2026-11-21",
+      "count": 173,
+      "kind": "项测试"
+    },
+    {
+      "version": "v0.4.4",
+      "date": "2026-11-21",
+      "count": 173,
+      "kind": "项测试"
+    },
+    {
+      "version": "v0.4.3",
+      "date": "2026-11-21",
+      "count": 172,
+      "kind": "项测试"
+    },
+    {
+      "version": "v0.4.2",
+      "date": "2026-11-21",
+      "count": 171,
+      "kind": "项测试"
+    }
+  ],
+  "test_counts_monotonic": true,
+  "test_counts_by_version": {
+    "v0.4.2": 171,
+    "v0.4.3": 172,
+    "v0.4.4": 173,
+    "v0.4.5": 173,
+    "v0.4.6": 174,
+    "v0.5.0": 178
+  },
+  "current_baseline": 915,
+  "unreleased_number_checks": {
+    "desc_f1": {
+      "artifact_value": "0.9878",
+      "in_text": true,
+      "anchor": "F1",
+      "anchor_in_text": true
+    },
+    "desc_recall_frac": {
+      "artifact_value": "81/82",
+      "in_text": true,
+      "anchor": "召回",
+      "anchor_in_text": true
+    },
+    "desc_fpr_frac": {
+      "artifact_value": "1/59",
+      "in_text": true,
+      "anchor": "误报",
+      "anchor_in_text": true
+    },
+    "generic_f1": {
+      "artifact_value": "0.9375",
+      "in_text": true,
+      "anchor": "通用模型",
+      "anchor_in_text": true
+    },
+    "generic_fpr_pct": {
+      "artifact_value": "5.08%",
+      "in_text": true,
+      "anchor": "通用",
+      "anchor_in_text": true
+    },
+    "delta_f1_desc": {
+      "artifact_value": "+0.0503",
+      "in_text": true,
+      "anchor": "ΔF1",
+      "anchor_in_text": true
+    },
+    "cg_in_sample": {
+      "artifact_value": "96.00%",
+      "in_text": true,
+      "anchor": "跨生成器",
+      "anchor_in_text": true
+    },
+    "cg_oof": {
+      "artifact_value": "82.67%",
+      "in_text": true,
+      "anchor": "oof",
+      "anchor_in_text": true
+    },
+    "n_keep_ai": {
+      "artifact_value": "27",
+      "in_text": true,
+      "anchor": "拟合侧 AI 只有",
+      "anchor_in_text": true
+    },
+    "formal_delta": {
+      "artifact_value": "+0.0192",
+      "in_text": true,
+      "anchor": "formal",
+      "anchor_in_text": true
+    },
+    "n_ai_instr_colloq": {
+      "artifact_value": "13 / 16",
+      "in_text": true,
+      "anchor": "AI 测试样本只有",
+      "anchor_in_text": true
+    },
+    "cg_together_with_n": {
+      "in_sample_with_n": true,
+      "oof_with_n": true,
+      "in_sample_pct": "96.00",
+      "oof_pct": "82.67",
+      "n": 75
+    }
+  },
+  "router_accuracy": {
+    "changelog_line": 48,
+    "changelog_value": "0.9535",
+    "readme_current": "0.9524",
+    "readme_notes_old_value": true,
+    "changelog_notes_current": true,
+    "present_now": false
+  },
+  "defects": [],
+  "defects_still_present": [],
+  "verdict": "ok",
+  "not_a_claim": "本产物只对 CHANGELOG 的历史声明做对账，不得当能力数字引用；历史版本里的旧口径不代表当前模型",
+  "reads_only": true
+}
