@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-31T18:04:30",
+  "round": "回检#77",
+  "scope": [
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/bug_report.md",
+    ".github/ISSUE_TEMPLATE/feature_request.md"
+  ],
+  "file_lines": {
+    "PULL_REQUEST_TEMPLATE.md": 23,
+    "bug_report.md": 31,
+    "feature_request.md": 19
+  },
+  "ci_commands": {
+    "lint": "ruff check src scripts --select F,E9 --line-length 120",
+    "pytest": "pytest tests/ -v"
+  },
+  "requirements_active": [
+    "numpy"
+  ],
+  "pr_template": {
+    "n_checklist": 9,
+    "checklist": [
+      "Bug 修复",
+      "新功能",
+      "文档",
+      "性能优化",
+      "重构",
+      "已运行 `pytest tests/ -v`，全部通过",
+      "新增功能附带测试",
+      "已更新相关文档",
+      "没有引入必选的新依赖（核心功能保持零依赖）"
+    ],
+    "dep_line": "- [ ] 没有引入必选的新依赖（核心功能保持零依赖）",
+    "dep_flags": {
+      "zero_dep_claim": true,
+      "mentions_core_dep": false
+    },
+    "pytest_cmd": "pytest tests/ -v",
+    "pytest_cmd_matches_ci": true,
+    "lint_step_present": false,
+    "lint_cmd_expected": "ruff check src scripts --select F,E9 --line-length 120"
+  },
+  "bug_report": {
+    "python_list": [
+      "3.11",
+      "3.13",
+      "3.14"
+    ],
+    "ci_matrix_python": [
+      "3.11",
+      "3.13",
+      "3.14"
+    ],
+    "python_list_matches_ci": true,
+    "os_list": [
+      "Windows 11",
+      "macOS",
+      "Ubuntu"
+    ],
+    "ci_matrix_os": [
+      "ubuntu-latest",
+      "windows-latest"
+    ],
+    "os_is_user_env_not_matrix": true,
+    "numpy_probe": {
+      "ran": true,
+      "rc": 0,
+      "out": "2.4.6"
+    },
+    "numpy_probe_ok": true,
+    "asks_torch": true,
+    "torch_is_optional": true,
+    "asks_torch_consistent": true
+  },
+  "feature_request": {
+    "has_scene_section": true,
+    "has_expect_section": true,
+    "has_title_fm": true,
+    "is_valid_frontmatter": true
+  },
+  "files_present": {
+    ".github/PULL_REQUEST_TEMPLATE.md": true,
+    ".github/ISSUE_TEMPLATE/bug_report.md": true,
+    ".github/ISSUE_TEMPLATE/feature_request.md": true
+  },
+  "path_refs": {},
+  "defects": [
+    {
+      "id": "pr_template_dep_claims_zero_dep",
+      "summary": "PR 模板的依赖检查项写「核心功能保持零依赖」，而 requirements.txt 生效依赖是 numpy",
+      "present_now": true
+    },
+    {
+      "id": "pr_template_missing_lint_step",
+      "summary": "PR 模板只让跑 pytest，缺 CI 排在 pytest 之前的 ruff lint 那一步",
+      "present_now": true
+    }
+  ],
+  "verdict": "defects",
+  "not_a_claim": "本 JSON 是 .github/ 贡献者模板的对账产物：不发布任何检测能力数字，不改 ckpt / 指标 JSON / 切分 / 训练数据。唯一结论是「模板里的可机检声明与仓内事实（requirements.txt / ci.yml / 文件路径）一致」。",
+  "reads_only": true
+}
