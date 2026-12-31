@@ -2861,7 +2861,7 @@ CONTRIBUTING / SECURITY。新增只读审计 `scripts/github_templates_audit.py`
 `3.11 / 3.13 / 3.14` 与 CI 矩阵逐项相同（系统栏写 `Windows 11 / macOS / Ubuntu` 是问**用户**环境，
 不要求等于只跑 ubuntu/windows 的 CI 矩阵，记在 JSON 里 `os_is_user_env_not_matrix=true`）；
 `numpy` 版本探针命令 `python -c "import numpy; print(numpy.__version__)"` 用 `sys.executable` 实跑 rc=0
-（本机输出 2.4.6）；「是否安装 torch」与 tier3 CNN 是可选项一致（`requirements.txt` 里 torch 被注释、
+（本机 numpy 2.4.6 / CI 3.13-3.14 是 2.6.0 → **版本号本身不写进 JSON**，只记 `rc` + `version_ok`，见 F 段）；「是否安装 torch」与 tier3 CNN 是可选项一致（`requirements.txt` 里 torch 被注释、
 生效依赖无 torch）；feature_request 有合法 frontmatter（`name/about/title/labels`）与「使用场景 / 期望的行为」两节；
 PR 模板的 `pytest tests/ -v` 与 `ci.yml` 的测试命令逐字相同；三份模板里反引号路径引用 0 条（全在命令语境）。
 
@@ -2889,6 +2889,16 @@ bug 模板 Python 清单 == CI 矩阵 / numpy 探针 rc0 / torch 可选一致 / 
 **这轮没做的**：未改任何能力数字、未改 `docs/p2_clean_eval.json` / ckpt / `genre_v8` / `genre_v9_zh` /
 切分 / 训练 / 采集 / 规则 / `claim_gate`；P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16
 且 colloquial 单生成器）；中文 A/B/C、D1–D6、`cthr` 改 oof、README 外部验证表 6 行旧数字仍等拍板。
+
+**F. 推送后 CI 红了一次、已修（本轮新守卫自己带的坑）**：首推 run `52945425548` @ `6c26017f` ——
+`numpy-only` 绿、ubuntu/windows 的 3.13 与 3.14 共 **4 个 test job 红**、3.11 两个绿，同一处
+`test_check_mode_does_not_write` → `CHECK FAIL keys: ['bug_report']`：**探针把 numpy 版本号原样写进 JSON**
+（本机 `2.4.6` vs CI `2.6.0`），`--check` 拿工作区重算跟提交的 JSON 比时就跨环境不一致。
+正是 skill 里那条「test 把某一台机器的环境写成了普遍真理」。修：`_probe_numpy()` 只返回
+`{ran, rc, version_ok}`（正则判像不像版本号），`numpy_probe_ok` 加 `version_ok`，
+清掉 JSON 里的原始版本串；守卫 `test_numpy_probe_command_works` 加断言
+`set(npr) == {"ran","rc","version_ok"}` 且无 `out`/`version` 键，让以后再加回环境相关字段会先红。
+修复后本地 `build()` 与磁盘逐键相等、`--check` CHECK ok、`tests/test_github_templates_audit.py` 18 passed。
 
 ---
 

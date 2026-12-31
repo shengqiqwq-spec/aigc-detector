@@ -121,7 +121,12 @@ class TestEnvironmentClaims:
     def test_numpy_probe_command_works(self, rep):
         bug = rep["bug_report"]
         assert bug["numpy_probe_ok"] is True
-        assert bug["numpy_probe"]["rc"] == 0
+        npr = bug["numpy_probe"]
+        assert npr["rc"] == 0 and npr["version_ok"] is True
+        # 原始版本号不许进 JSON：本机 numpy 2.4.6 / CI 2.6.0 会让 --check 跨环境必红
+        # （回检#77 推送后 CI run 52945425548 5/6 test job 就是这么挂的）
+        assert "out" not in npr and "version" not in npr
+        assert set(npr) == {"ran", "rc", "version_ok"}
 
     def test_torch_question_matches_optional_tier(self, rep):
         bug = rep["bug_report"]

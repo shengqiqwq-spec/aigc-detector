@@ -24,6 +24,9 @@
      项目自己的记录是 11 个未使用变量/导入让 6/6 矩阵全挂在 lint、pytest 一周没跑过。
      模板只让贡献者跑 `pytest tests/ -v`，照做的人本地全绿、CI 照样红。
 
+（推送后 CI 查出：探针的原始版本号写进 JSON 会让本机 2.4.6 / CI 2.6.0 的 `--check` 必红，
+已改成只记 `rc` + `version_ok`。）
+
 其余声明对得上（所以不放宽闸门、也不改数字）：bug 报告模板的环境清单
 （Python 3.11 / 3.13 / 3.14）与 CI 矩阵一致；`numpy` 版本探针命令实跑 rc=0；
 「是否安装 torch」与 tier3 CNN 是可选项一致；模板里的反引号路径引用全部存在；
@@ -140,13 +143,21 @@ def _backtick_paths(text):
 
 
 def _probe_numpy():
+    """实跑 bug 模板里的版本探针命令。
+
+    注意：**只记 rc 与「输出像不像版本号」，不把版本号本身写进 JSON** ——
+    本机 numpy 2.4.6、CI 3.13/3.14 是 2.6.0，写进 JSON 会让 `--check` 跨环境必红
+    （回检#77 推送后 CI run `52945425548` 5/6 test job 就是这么挂的）。
+    """
     cmd = 'import numpy; print(numpy.__version__)'
     try:
         r = subprocess.run([sys.executable, "-c", cmd], capture_output=True, text=True,
                            encoding="utf-8", errors="replace", timeout=60)
     except Exception as exc:  # noqa: BLE001
-        return {"ran": False, "rc": None, "reason": repr(exc)[:120]}
-    return {"ran": True, "rc": r.returncode, "out": (r.stdout or "").strip()[:40]}
+        return {"ran": False, "rc": None, "version_ok": False, "reason": repr(exc)[:120]}
+    out = (r.stdout or "").strip()
+    return {"ran": True, "rc": r.returncode,
+            "version_ok": bool(re.fullmatch(r"\d+\.\d+(?:\.\d+)?", out))}
 
 
 def build():
@@ -202,7 +213,7 @@ def build():
         "ci_matrix_os": matrix["os"],
         "os_is_user_env_not_matrix": True,          # 模板问的是用户环境，不要求等于 CI 矩阵
         "numpy_probe": probe,
-        "numpy_probe_ok": bool(probe.get("ran") and probe.get("rc") == 0),
+        "numpy_probe_ok": bool(probe.get("ran") and probe.get("rc") == 0 and probe.get("version_ok")),
         "asks_torch": torch_question,
         "torch_is_optional": torch_optional,
         "asks_torch_consistent": bool((not torch_question) or torch_optional),

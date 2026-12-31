@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T18:04:40",
+  "generated_at": "2026-12-31T18:11:52",
   "round": "回检#77",
   "scope": [
     ".github/PULL_REQUEST_TEMPLATE.md",
@@ -67,7 +67,7 @@
     "numpy_probe": {
       "ran": true,
       "rc": 0,
-      "out": "2.4.6"
+      "version_ok": true
     },
     "numpy_probe_ok": true,
     "asks_torch": true,
