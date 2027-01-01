@@ -1,0 +1,590 @@
+{
+  "generated_from": "scripts/gate_board.py",
+  "generated_at": "2027-01-01T18:08:46",
+  "round": "回检#81",
+  "read_only": true,
+  "not_a_claim": "本表只汇总仓库内已有的判定产物，不是新指标；不得把表里的数字当能力宣称引用 —— 能力宣称仍以 docs/p2_clean_eval.json 的 claim_gate 与各自指标卡为准",
+  "plan": "docs/DEV_PLAN_GENRE_ROUTER.md",
+  "gates": [
+    {
+      "id": 1,
+      "title": "新检测器在该文体独立集上不优于通用模型 → 不发布，回退",
+      "state": "partial",
+      "criterion": "专用 F1 ≥ 通用校准 F1 + 0.02（`gate_f1`）；且 n_ai≥30 才可立项（§7 附加要求）",
+      "clear_genres": [
+        "descriptive"
+      ],
+      "blocked_genres": [
+        "formal"
+      ],
+      "observation_only_genres": [
+        "instructional",
+        "colloquial"
+      ],
+      "per_genre": {
+        "formal": {
+          "n_ai": 53,
+          "n_human": 91,
+          "n_ai_ok": true,
+          "delta_f1": 0.0192,
+          "gate_f1": false,
+          "verdict": "❌F1不足",
+          "claim_eligible": false
+        },
+        "instructional": {
+          "n_ai": 13,
+          "n_human": 105,
+          "n_ai_ok": false,
+          "delta_f1": 0.12,
+          "gate_f1": true,
+          "verdict": "⚠️观察(n_ai<30,不得立项)",
+          "claim_eligible": false
+        },
+        "descriptive": {
+          "n_ai": 82,
+          "n_human": 59,
+          "n_ai_ok": true,
+          "delta_f1": 0.0503,
+          "gate_f1": true,
+          "verdict": "✅通过",
+          "claim_eligible": true
+        },
+        "colloquial": {
+          "n_ai": 16,
+          "n_human": 155,
+          "n_ai_ok": false,
+          "delta_f1": 0.0303,
+          "gate_f1": true,
+          "verdict": "⚠️观察(n_ai<30,不得立项)",
+          "claim_eligible": false
+        }
+      },
+      "sources": [
+        "docs/p2_clean_eval.json"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "人类误报上升 > 0.5 点 → 回滚",
+      "state": "pass",
+      "criterion": "专用误报 ≤ 通用校准误报（`gate_fpr`），红线 ΔFPR > +0.005",
+      "line": 0.005,
+      "max_delta_fpr": 0.0,
+      "margin_to_line": 0.005,
+      "clear_genres": [
+        "formal",
+        "instructional",
+        "descriptive",
+        "colloquial"
+      ],
+      "blocked_genres": [],
+      "per_genre": {
+        "formal": {
+          "n_human": 91,
+          "delta_fpr": 0.0,
+          "gate_fpr": true,
+          "specialist_fpr": 0.03296703296703297,
+          "general_fpr": 0.03296703296703297
+        },
+        "instructional": {
+          "n_human": 105,
+          "delta_fpr": -0.0095,
+          "gate_fpr": true,
+          "specialist_fpr": 0.0,
+          "general_fpr": 0.009523809523809525
+        },
+        "descriptive": {
+          "n_human": 59,
+          "delta_fpr": -0.0339,
+          "gate_fpr": true,
+          "specialist_fpr": 0.01694915254237288,
+          "general_fpr": 0.05084745762711865
+        },
+        "colloquial": {
+          "n_human": 155,
+          "delta_fpr": -0.0065,
+          "gate_fpr": true,
+          "specialist_fpr": 0.0,
+          "general_fpr": 0.0064516129032258064
+        }
+      },
+      "sources": [
+        "docs/p2_clean_eval.json"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据",
+      "state": "partial",
+      "criterion": "|acc_ai-acc_human| ≤ 0.15；英文另看「文体猜AI」< 0.80（§1.7）；中文按 ckpt report 的 gate3 + 文类外探针",
+      "line_gap": 0.15,
+      "line_genre_guesses_ai": 0.8,
+      "en_v7": {
+        "classes": [
+          "colloquial",
+          "descriptive",
+          "formal",
+          "instructional"
+        ],
+        "acc_ai": 0.9878,
+        "acc_human": 0.9683,
+        "gap": 0.0195,
+        "gap_le_line": true,
+        "genre_guesses_ai": 0.7544,
+        "genre_guesses_ai_lt_line": true,
+        "source": "docs/p2_clean_eval.json sections.router"
+      },
+      "zh": {
+        "zh_v1_4class": {
+          "classes": [
+            "colloquial",
+            "descriptive",
+            "formal",
+            "instructional"
+          ],
+          "human_f1": 0.7282,
+          "ai_f1": 0.827,
+          "gap": 0.0988,
+          "macro_f1": 0.7889,
+          "gate3": {
+            "human_f1_ge_080": false,
+            "ai_f1_ge_080": true,
+            "gap_le_015": true
+          },
+          "out_of_taxonomy_probe": null,
+          "chip": "不接入 detect(): 4类人类侧 F1 未过门禁 3",
+          "source": "ckpt/genre_zh/report.json"
+        },
+        "zh_3class": {
+          "classes": [
+            "descriptive",
+            "formal",
+            "instructional"
+          ],
+          "human_f1": 0.921,
+          "ai_f1": 0.9153,
+          "gap": -0.0057,
+          "macro_f1": 0.9157,
+          "gate3": {
+            "human_f1_ge_080": true,
+            "ai_f1_ge_080": true,
+            "gap_le_015": true
+          },
+          "out_of_taxonomy_probe": {
+            "n": 49,
+            "median_confidence": 0.7666,
+            "share_conf_ge_conf_threshold": 0.9184
+          },
+          "chip": "不接入 detect(): 文类外输入无法拒识",
+          "source": "ckpt/genre_zh_3class/report.json"
+        },
+        "zh_v3_4class": {
+          "classes": [
+            "colloquial",
+            "descriptive",
+            "formal",
+            "instructional"
+          ],
+          "human_f1": 0.7188,
+          "ai_f1": 0.8984,
+          "gap": 0.1796,
+          "macro_f1": 0.8277,
+          "gate3": {
+            "human_f1_ge_080": false,
+            "ai_f1_ge_080": true,
+            "gap_le_015": false
+          },
+          "out_of_taxonomy_probe": null,
+          "chip": "不接入 detect(): 4类人类侧 F1 未过门禁 3",
+          "source": "ckpt/genre_zh_v3/report.json"
+        }
+      },
+      "zh_pass": [],
+      "sources": [
+        "docs/p2_clean_eval.json sections.router",
+        "ckpt/genre_zh/report.json",
+        "ckpt/genre_zh_3class/report.json",
+        "ckpt/genre_zh_v3/report.json"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "第二批同类数据无泛化（历史教训）→ 立即回滚，不加数据",
+      "state": "prose_only",
+      "criterion": "加同分布新数据后若在未见样本上没有泛化 → 回滚这批数据",
+      "evidence": {
+        "file": "docs/运行报告_2026-11-20.md",
+        "lines": [
+          "**加同类数据无法解决**——实测第二批 55 条指南数据反而让 F1 降了 0.0005，已回退"
+        ],
+        "n_hits": 1
+      },
+      "note": "没有机读产物记录「某批数据被判无泛化并回退」；唯一先例是历史运行报告的散文。本轮只登记这笔债，不改历史文档、不补造产物",
+      "sources": [
+        "docs/运行报告_2026-11-20.md"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "任一阶段导致现有测试失败 → 立即修复或回退，不得带病发布",
+      "state": "pass",
+      "criterion": "§7 基线链只许升不许降；最近一次回检 §9 行记下的实测条数不得低于基线",
+      "baseline_from_plan_s7": {
+        "passed": 958,
+        "skipped": 6,
+        "n_entries": 41,
+        "first": 379
+      },
+      "last_recorded_from_s9": {
+        "passed": 958,
+        "skipped": 6,
+        "row": "2027-01-01 18:00"
+      },
+      "sources": [
+        "docs/DEV_PLAN_GENRE_ROUTER.md §7 基线链",
+        "docs/DEV_PLAN_GENRE_ROUTER.md §9 最后一行"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "文体路由器不得给不负责的文体一个自信标签（文类外拒识）",
+      "state": "pass",
+      "criterion": "全部负样本为分母，share(conf ≥ 阈值) < 30%；附加：in-domain 误拒不得显著",
+      "line": 0.3,
+      "hits": 13,
+      "n": 550,
+      "share": 0.0236,
+      "per_category": {
+        "code": {
+          "n": 120,
+          "hits": 9
+        },
+        "dialogue_transcript": {
+          "n": 80,
+          "hits": 0
+        },
+        "fragment_short": {
+          "n": 120,
+          "hits": 0
+        },
+        "markdown_table": {
+          "n": 64,
+          "hits": 0
+        },
+        "non_target_lang": {
+          "n": 140,
+          "hits": 3
+        },
+        "structured_json": {
+          "n": 26,
+          "hits": 1
+        }
+      },
+      "indomain_false_reject": {
+        "val": 0.0035,
+        "test": 0.0017
+      },
+      "sources": [
+        "docs/gate6_openness.json"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "标签轴混淆（语域词与领域词塞进同一个单标签列表）→ 停止训练并按 §3.3 拆轴",
+      "state": "needs_decision",
+      "criterion": "§3.3 规则 1 同轴检查：类别列表不得同时出现 register 词与 domain 词；规则 2 细粒度类重合检查（判例 §1.11）",
+      "register_word_list": [
+        "formal",
+        "colloquial"
+      ],
+      "domain_word_list": [
+        "instructional",
+        "descriptive",
+        "academic"
+      ],
+      "per_router": {
+        "en_v7": {
+          "classes": [
+            "colloquial",
+            "descriptive",
+            "formal",
+            "instructional"
+          ],
+          "register_words": [
+            "colloquial",
+            "formal"
+          ],
+          "domain_words": [
+            "descriptive",
+            "instructional"
+          ],
+          "mixed": true,
+          "source": "ckpt/genre_en_v7/report.json"
+        },
+        "zh_v1_4class": {
+          "classes": [
+            "colloquial",
+            "descriptive",
+            "formal",
+            "instructional"
+          ],
+          "register_words": [
+            "colloquial",
+            "formal"
+          ],
+          "domain_words": [
+            "descriptive",
+            "instructional"
+          ],
+          "mixed": true,
+          "source": "ckpt/genre_zh/report.json"
+        },
+        "zh_3class": {
+          "classes": [
+            "descriptive",
+            "formal",
+            "instructional"
+          ],
+          "register_words": [
+            "formal"
+          ],
+          "domain_words": [
+            "descriptive",
+            "instructional"
+          ],
+          "mixed": true,
+          "source": "ckpt/genre_zh_3class/report.json"
+        },
+        "zh_v3_4class": {
+          "classes": [
+            "colloquial",
+            "descriptive",
+            "formal",
+            "instructional"
+          ],
+          "register_words": [
+            "colloquial",
+            "formal"
+          ],
+          "domain_words": [
+            "descriptive",
+            "instructional"
+          ],
+          "mixed": true,
+          "source": "ckpt/genre_zh_v3/report.json"
+        }
+      },
+      "mixed_routers": [
+        "en_v7",
+        "zh_v1_4class",
+        "zh_3class",
+        "zh_v3_4class"
+      ],
+      "note": "§3.3 是 2026-12-13 18:00 加进来的；已发布的英文 4 类 v7（12-12）与中文 3 类域都属于「字面不合规、实测可用」，文档里没有一条明文豁免。本轮只标 needs_decision，不改任何 ckpt、不改 §3.3 正文",
+      "sources": [
+        "ckpt/genre_en_v7/report.json",
+        "ckpt/genre_zh/report.json",
+        "ckpt/genre_zh_3class/report.json",
+        "ckpt/genre_zh_v3/report.json",
+        "docs/DEV_PLAN_GENRE_ROUTER.md §3.3"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "AI provenance 完整性：生成器标签未知（`?`）的跨生成器召回一律无效",
+      "state": "partial",
+      "criterion": "AI 行生成器标签必须真实；未知当生成器的召回在 JSON 里带 valid:false，不得进 README/汇报；引用跨生成器还要写阈值口径（in-sample/oof）",
+      "en": {
+        "unknown_gen_total": 0,
+        "affected_claims": [],
+        "all_genres_claim_valid": true,
+        "per_genre": {
+          "formal": {
+            "ai_rows": 253,
+            "unknown_gen": 0,
+            "claim_valid": true
+          },
+          "instructional": {
+            "ai_rows": 60,
+            "unknown_gen": 0,
+            "claim_valid": true
+          },
+          "descriptive": {
+            "ai_rows": 434,
+            "unknown_gen": 0,
+            "claim_valid": true
+          },
+          "colloquial": {
+            "ai_rows": 64,
+            "unknown_gen": 0,
+            "claim_valid": true
+          }
+        }
+      },
+      "zh": {
+        "unknown_gen_total": 225,
+        "unknown_share": 0.2548,
+        "claim_valid_genres": [],
+        "all_invalid": true,
+        "per_genre": {
+          "colloquial": {
+            "ai_rows": 115,
+            "unknown_gen": 31,
+            "claim_valid": false
+          },
+          "descriptive": {
+            "ai_rows": 300,
+            "unknown_gen": 59,
+            "claim_valid": false
+          },
+          "formal": {
+            "ai_rows": 234,
+            "unknown_gen": 77,
+            "claim_valid": false
+          },
+          "instructional": {
+            "ai_rows": 234,
+            "unknown_gen": 58,
+            "claim_valid": false
+          }
+        }
+      },
+      "threshold_caveat": {
+        "source": "docs/p2_cross_generator_thr_preview.json",
+        "by_genre": {
+          "formal": {
+            "cthr_in_sample": 0.14,
+            "cthr_oof": 0.23,
+            "recall_in_sample": 1.0,
+            "recall_oof": 0.9762,
+            "recall_drop_pp_oof_minus_in": -2.38
+          },
+          "descriptive": {
+            "cthr_in_sample": 0.12,
+            "cthr_oof": 0.17,
+            "recall_in_sample": 0.96,
+            "recall_oof": 0.8267,
+            "recall_drop_pp_oof_minus_in": -13.33
+          }
+        }
+      },
+      "sources": [
+        "docs/ai_provenance_audit.json",
+        "docs/zh_ai_provenance_audit.json",
+        "docs/p2_cross_generator_thr_preview.json"
+      ]
+    }
+  ],
+  "summary": {
+    "by_state": {
+      "partial": [
+        1,
+        3,
+        8
+      ],
+      "pass": [
+        2,
+        5,
+        6
+      ],
+      "prose_only": [
+        4
+      ],
+      "needs_decision": [
+        7
+      ]
+    },
+    "blocked_gates": [
+      1,
+      3,
+      7,
+      8
+    ]
+  },
+  "p2_claims": {
+    "eligible_genres": [
+      "descriptive"
+    ],
+    "observation_only": [
+      "formal",
+      "instructional",
+      "colloquial"
+    ],
+    "min_ai_for_claim": 30,
+    "p3_precondition": "P3 接入需 ≥2 个 eligible 子项目；当前 1 个",
+    "p3_precondition_met": false,
+    "rule": "verdict=✅通过 必须同时过门禁 1/2 且 AI 测试样本 ≥30（§7 附加要求）"
+  },
+  "findings": [
+    {
+      "id": "gate7_literal_label_axis",
+      "severity": "observation",
+      "summary": "§3.3 规则 1 按字面（register 词 + domain 词不得同列表）判全部 4 个已存在路由器不合规（en_v7,zh_v1_4class,zh_3class,zh_v3_4class），但 §3.3 是 2026-12-13 才加的、这些路由器 12-12/13 就定型，文档里没有豁免条目 → 需要主人拍板：改 §3.3 规则 1 的措辞（以规则 2 细粒度类重合为准）还是给既存路由器写明文豁免",
+      "evidence": {
+        "en_v7": [
+          "colloquial",
+          "descriptive",
+          "formal",
+          "instructional"
+        ],
+        "zh_v1_4class": [
+          "colloquial",
+          "descriptive",
+          "formal",
+          "instructional"
+        ],
+        "zh_3class": [
+          "descriptive",
+          "formal",
+          "instructional"
+        ],
+        "zh_v3_4class": [
+          "colloquial",
+          "descriptive",
+          "formal",
+          "instructional"
+        ]
+      }
+    },
+    {
+      "id": "gate4_no_machine_record",
+      "severity": "gap",
+      "summary": "门禁 4（第二批无泛化→回滚）只有历史运行报告里的散文先例，没有机读记录",
+      "evidence": {
+        "file": "docs/运行报告_2026-11-20.md",
+        "lines": [
+          "**加同类数据无法解决**——实测第二批 55 条指南数据反而让 F1 降了 0.0005，已回退"
+        ],
+        "n_hits": 1
+      }
+    },
+    {
+      "id": "gate8_zh_provenance_blocked",
+      "severity": "blocker",
+      "summary": "中文 genre_v9_zh 的 AI 行 225 条生成器为占位符（25.5%）→ 4 类全部 cross_generator_claim_valid=false，中文今天做不了任何留出生成器结论",
+      "evidence": {
+        "colloquial": {
+          "ai_rows": 115,
+          "unknown_gen": 31,
+          "claim_valid": false
+        },
+        "descriptive": {
+          "ai_rows": 300,
+          "unknown_gen": 59,
+          "claim_valid": false
+        },
+        "formal": {
+          "ai_rows": 234,
+          "unknown_gen": 77,
+          "claim_valid": false
+        },
+        "instructional": {
+          "ai_rows": 234,
+          "unknown_gen": 58,
+          "claim_valid": false
+        }
+      }
+    }
+  ],
+  "verdict": "blocked"
+}

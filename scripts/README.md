@@ -84,6 +84,7 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 
 | 脚本 | 作用 | 产出 / 说明 |
 |---|---|---|
+| `gate_board.py` | 回检#81：§7 八道硬门禁的机读状态板（聚合 `p2_clean_eval` / `gate6_openness` / provenance / 阈值预演 / §7 基线链 + §9 最近一次实测条数） | `docs/gate_board.json` |
 | `scripts_readme_audit.py` | 回检#80：本文件（`scripts/README.md`）对账 —— 索引覆盖率 / 产出目录 vs 脚本 `OUT` / 「训练配置」表 vs ckpt 产物 / `.pkl` 指示 vs npz 快路径 / 路径引用 | `docs/scripts_readme_audit.json` + `docs/scripts_readme_audit_found.json`（修复前快照） |
 | `dev_plan_refs_audit.py` | 回检#75：长期计划文档 `docs/DEV_PLAN_GENRE_ROUTER.md` 的反引号路径引用对账 | `docs/dev_plan_refs_audit.json` |
 | `ability_boundary_audit.py` | 回检#70：`docs/能力边界说明.md` 对账 | `docs/ability_boundary_audit.json` |

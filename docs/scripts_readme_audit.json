@@ -1,15 +1,15 @@
 {
-  "generated_at": "2027-01-01T12:10:00",
+  "generated_at": "2027-01-01T18:08:40",
   "round": "回检#80",
   "scope": {
     "file": "scripts/README.md",
-    "lines": 237,
-    "n_scripts_on_disk": 77,
+    "lines": 238,
+    "n_scripts_on_disk": 78,
     "why_this_file": "21 份受跟踪 md 里最后一份既没有脚本解析、也没有机读产物的一份；它是代码索引（找脚本 / 找产出目录 / 自训接线上）"
   },
   "coverage": {
-    "n_on_disk": 77,
-    "n_mentioned": 77,
+    "n_on_disk": 78,
+    "n_mentioned": 78,
     "n_undocumented": 0,
     "uncovered_ratio": 0.0,
     "undocumented": [],
@@ -229,12 +229,12 @@
     "present_now": false
   },
   "path_refs_summary": {
-    "n_refs": 99,
+    "n_refs": 100,
     "by_how": {
       "output_dir_not_shipped": 6,
       "data_external": 14,
       "dir_prefix": 6,
-      "exact": 70,
+      "exact": 71,
       "wildcard": 3
     },
     "n_unresolved": 0

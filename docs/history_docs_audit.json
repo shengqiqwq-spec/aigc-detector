@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T06:22:58+08:00",
+ "generated_at": "2027-01-01T18:10:22+08:00",
  "round": "回检#71 (§1.61)",
  "snapshot_before": false,
  "scope": [
@@ -176,8 +176,10 @@
    "referenced_by": [
     "README.md",
     "README_EN.md",
+    "docs/gate_board.json",
     "docs/运行报告_2026-11-17.md",
-    "docs/运行报告_终版.md"
+    "docs/运行报告_终版.md",
+    "scripts/gate_board.py"
    ],
    "in_readme_tree": true,
    "n_claims": 0,
