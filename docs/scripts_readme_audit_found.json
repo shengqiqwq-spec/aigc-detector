@@ -1,0 +1,446 @@
+{
+  "generated_at": "2027-01-01T12:10:06",
+  "round": "回检#80",
+  "scope": {
+    "file": "scripts/README.md",
+    "lines": 174,
+    "n_scripts_on_disk": 77,
+    "why_this_file": "21 份受跟踪 md 里最后一份既没有脚本解析、也没有机读产物的一份；它是代码索引（找脚本 / 找产出目录 / 自训接线上）"
+  },
+  "coverage": {
+    "n_on_disk": 77,
+    "n_mentioned": 46,
+    "n_undocumented": 31,
+    "uncovered_ratio": 0.4026,
+    "undocumented": [
+      "ability_boundary_audit.py",
+      "binary_filehold.py",
+      "build_gate6_negatives.py",
+      "build_genre_dataset.py",
+      "changelog_audit.py",
+      "contributing_security_audit.py",
+      "cross_generator_json_disclosure_audit.py",
+      "dev_plan_refs_audit.py",
+      "export_fast.py",
+      "ext_val_audit.py",
+      "gate6_openness_eval.py",
+      "github_templates_audit.py",
+      "history_docs_audit.py",
+      "p0_zh_genre_probe.py",
+      "p2_cross_generator_thr_preview.py",
+      "p3_shadow_eval.py",
+      "p4_docs_audit.py",
+      "p4_walkthrough_verify.py",
+      "relabel_genre_zh_v10.py",
+      "scripts_readme_audit.py",
+      "zh_ai_provenance_audit.py",
+      "zh_human_source_holdout_preview.py",
+      "zh_long_colloquial_probe.py",
+      "zh_multi_written_neg_probe.py",
+      "zh_option_a_preview.py",
+      "zh_provenance_fix_projection.py",
+      "zh_register_source_holdout_probe.py",
+      "zh_topic_written_neg_probe.py",
+      "zh_topic_written_neg_supply.py",
+      "zh_wiki_layout_norm_probe.py",
+      "zh_wiki_talk_pair_probe.py"
+    ],
+    "phantom": []
+  },
+  "script_out_dir_claims": [
+    {
+      "script": "train_zh_v7.py",
+      "claimed": [
+        "detector_zh_final"
+      ],
+      "actual": "detector_zh_v7",
+      "checked": true,
+      "ok": false
+    },
+    {
+      "script": "train_zh_v8.py",
+      "claimed": [
+        "detector_zh_v8_w*"
+      ],
+      "actual": "detector_zh_v8_w*",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_en_v8.py",
+      "claimed": [
+        "detector_en_v5"
+      ],
+      "actual": "detector_en_v8",
+      "checked": true,
+      "ok": false
+    },
+    {
+      "script": "gen_ai_text.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "gen_zh_short.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "augment_data.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "clean_en_data.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "gen_zh_blindspots.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "clean_blindspots.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "train_tier0.py",
+      "claimed": [
+        "detector_tier0"
+      ],
+      "actual": "detector_tier0",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_en_tier0.py",
+      "claimed": [
+        "detector_en_tier0"
+      ],
+      "actual": "detector_en_tier0",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_cnn_full.py",
+      "claimed": [
+        "detector_cnn_full"
+      ],
+      "actual": "detector_cnn_full",
+      "checked": true,
+      "ok": true
+    }
+  ],
+  "shipped_config": {
+    "found": true,
+    "claims": {
+      "zh_f1": {
+        "claimed": "0.9802",
+        "cell": "**0.9802**",
+        "truth": "0.9823",
+        "source": "ckpt/detector_zh_final/report.json",
+        "ok": false
+      },
+      "en_f1": {
+        "claimed": "0.9905",
+        "cell": "**0.9905**",
+        "truth": "0.9899",
+        "source": "ckpt/detector_en_v10/metrics.json",
+        "ok": false
+      },
+      "tier0_f1": {
+        "claimed": "0.9144",
+        "cell": "0.9144 (Hashing+NB, 4.2MB)",
+        "truth": "0.9579",
+        "source": "ckpt/detector_tier0/report.json",
+        "ok": false
+      },
+      "tier0_model": {
+        "claimed": "NB",
+        "cell": "0.9144 (Hashing+NB, 4.2MB)",
+        "truth": "Hashing+SGD(log_loss)",
+        "source": "ckpt/detector_tier0/report.json",
+        "ok": false
+      },
+      "zh_C": {
+        "claimed": "12",
+        "cell": "LogisticRegression C=12",
+        "truth": 12,
+        "source": "ckpt/detector_zh_final/report.json",
+        "ok": true
+      },
+      "en_C": {
+        "claimed": "10",
+        "cell": "LogisticRegression C=10",
+        "truth": 30.0,
+        "source": "ckpt/detector_en_v10/metrics.json",
+        "ok": false
+      },
+      "zh_features": {
+        "claimed": "300k",
+        "cell": "char(1,5) TF-IDF, 300k 维",
+        "truth": 300000,
+        "source": "ckpt/detector_zh_final/report.json",
+        "ok": true
+      },
+      "en_features": {
+        "claimed": null,
+        "cell": "char_wb(2,5) 200k + word(1,2) 100k",
+        "truth": 491315,
+        "source": "ckpt/detector_en_v10/metrics.json",
+        "ok": false
+      }
+    },
+    "truth": {
+      "tier1": {
+        "report": "ckpt/detector_zh_final/report.json",
+        "field": "f1",
+        "f1": 0.9823,
+        "f1_str": "0.9823",
+        "model": "zh_v12_short_aug",
+        "C": 12,
+        "n_features": 300000,
+        "dir": "detector_zh_final"
+      },
+      "en": {
+        "report": "ckpt/detector_en_v10/metrics.json",
+        "field": "ind_f1",
+        "f1": 0.9899,
+        "f1_str": "0.9899",
+        "model": null,
+        "C": 30.0,
+        "n_features": 491315,
+        "dir": "detector_en_v10"
+      },
+      "tier0": {
+        "report": "ckpt/detector_tier0/report.json",
+        "field": "f1",
+        "f1": 0.9579,
+        "f1_str": "0.9579",
+        "model": "Hashing+SGD(log_loss)",
+        "C": null,
+        "n_features": 65536,
+        "dir": "detector_tier0"
+      },
+      "en_tier0": {
+        "report": "ckpt/detector_en_tier0/report.json",
+        "field": "f1",
+        "f1": 0.9616,
+        "f1_str": "0.9616",
+        "model": "Hashing+SGD(log_loss) (en)",
+        "C": null,
+        "n_features": 65536,
+        "dir": "detector_en_tier0"
+      }
+    },
+    "mismatches": [
+      {
+        "key": "zh_f1",
+        "claimed": "0.9802",
+        "truth": "0.9823",
+        "source": "ckpt/detector_zh_final/report.json"
+      },
+      {
+        "key": "en_f1",
+        "claimed": "0.9905",
+        "truth": "0.9899",
+        "source": "ckpt/detector_en_v10/metrics.json"
+      },
+      {
+        "key": "tier0_f1",
+        "claimed": "0.9144",
+        "truth": "0.9579",
+        "source": "ckpt/detector_tier0/report.json"
+      },
+      {
+        "key": "tier0_model",
+        "claimed": "NB",
+        "truth": "Hashing+SGD(log_loss)",
+        "source": "ckpt/detector_tier0/report.json"
+      },
+      {
+        "key": "en_C",
+        "claimed": "10",
+        "truth": 30.0,
+        "source": "ckpt/detector_en_v10/metrics.json"
+      },
+      {
+        "key": "en_features",
+        "claimed": null,
+        "truth": 491315,
+        "source": "ckpt/detector_en_v10/metrics.json"
+      }
+    ]
+  },
+  "pkl_instruction": {
+    "claims_pkl_priority": true,
+    "tracked_pkl_joblib": [],
+    "n_tracked_pkl_joblib": 0,
+    "loader_reads_npz_first": true,
+    "export_script": "scripts/export_fast.py",
+    "present_now": true
+  },
+  "path_refs_summary": {
+    "n_refs": 59,
+    "by_how": {
+      "dir_prefix": 5,
+      "output_dir_not_shipped": 4,
+      "data_external": 13,
+      "exact": 35,
+      "wildcard": 2
+    },
+    "n_unresolved": 0
+  },
+  "not_checked": [
+    {
+      "item": "训练数据条数（当代 AI 补充 3,217 / 1,695）",
+      "why": "§1.44 已列入 not_checked：中文 README 3,440 / 英文 3,040 / MODEL_CARD 3,375 三份不一致，盘上没有可判的产物"
+    },
+    {
+      "item": "英文档特征组成（char_wb + word 各自的维度）",
+      "why": "metrics.json 只落 n_features 总数，不落两个 vectorizer 各自的维度"
+    }
+  ],
+  "defects": [
+    {
+      "id": "undocumented_scripts",
+      "present_now": true,
+      "where": "scripts/README.md",
+      "summary": "31/77 个受跟踪脚本（40%）在索引里没有任何一行说明",
+      "evidence": [
+        "ability_boundary_audit.py",
+        "binary_filehold.py",
+        "build_gate6_negatives.py",
+        "build_genre_dataset.py",
+        "changelog_audit.py",
+        "contributing_security_audit.py",
+        "cross_generator_json_disclosure_audit.py",
+        "dev_plan_refs_audit.py",
+        "export_fast.py",
+        "ext_val_audit.py",
+        "gate6_openness_eval.py",
+        "github_templates_audit.py",
+        "history_docs_audit.py",
+        "p0_zh_genre_probe.py",
+        "p2_cross_generator_thr_preview.py",
+        "p3_shadow_eval.py",
+        "p4_docs_audit.py",
+        "p4_walkthrough_verify.py",
+        "relabel_genre_zh_v10.py",
+        "scripts_readme_audit.py",
+        "zh_ai_provenance_audit.py",
+        "zh_human_source_holdout_preview.py",
+        "zh_long_colloquial_probe.py",
+        "zh_multi_written_neg_probe.py",
+        "zh_option_a_preview.py",
+        "zh_provenance_fix_projection.py",
+        "zh_register_source_holdout_probe.py",
+        "zh_topic_written_neg_probe.py",
+        "zh_topic_written_neg_supply.py",
+        "zh_wiki_layout_norm_probe.py",
+        "zh_wiki_talk_pair_probe.py"
+      ],
+      "fix": "补一节索引（审计/探针/导出脚本），每行写作用与产出"
+    },
+    {
+      "id": "table_output_dir_mismatch",
+      "present_now": true,
+      "where": "scripts/README.md 文件说明表",
+      "summary": "2 行声明的产出目录与脚本自己的 OUT 行不一致（读者会去 ckpt 里找错目录）",
+      "evidence": [
+        {
+          "script": "train_zh_v7.py",
+          "claimed": [
+            "detector_zh_final"
+          ],
+          "actual": "detector_zh_v7",
+          "checked": true,
+          "ok": false
+        },
+        {
+          "script": "train_en_v8.py",
+          "claimed": [
+            "detector_en_v5"
+          ],
+          "actual": "detector_en_v8",
+          "checked": true,
+          "ok": false
+        }
+      ],
+      "fix": "按 OUT 行写实际产出；线上权重目录另列一张表（以 model_zoo 为准）"
+    },
+    {
+      "id": "shipped_model_claim_stale",
+      "present_now": true,
+      "where": "scripts/README.md 训练配置（当前线上版本）表",
+      "summary": "6 项「当前线上版本」数字与发出去的权重产物不一致：zh_f1, en_f1, tier0_f1, tier0_model, en_C, en_features",
+      "evidence": [
+        {
+          "key": "zh_f1",
+          "claimed": "0.9802",
+          "truth": "0.9823",
+          "source": "ckpt/detector_zh_final/report.json"
+        },
+        {
+          "key": "en_f1",
+          "claimed": "0.9905",
+          "truth": "0.9899",
+          "source": "ckpt/detector_en_v10/metrics.json"
+        },
+        {
+          "key": "tier0_f1",
+          "claimed": "0.9144",
+          "truth": "0.9579",
+          "source": "ckpt/detector_tier0/report.json"
+        },
+        {
+          "key": "tier0_model",
+          "claimed": "NB",
+          "truth": "Hashing+SGD(log_loss)",
+          "source": "ckpt/detector_tier0/report.json"
+        },
+        {
+          "key": "en_C",
+          "claimed": "10",
+          "truth": 30.0,
+          "source": "ckpt/detector_en_v10/metrics.json"
+        },
+        {
+          "key": "en_features",
+          "claimed": null,
+          "truth": 491315,
+          "source": "ckpt/detector_en_v10/metrics.json"
+        }
+      ],
+      "fix": "改成 ckpt 产物里读得出来的值（见 evidence.source）"
+    },
+    {
+      "id": "pkl_priority_instruction_stale",
+      "present_now": true,
+      "where": "scripts/README.md 模型文件格式一段",
+      "summary": "文档教读者把模型导成 `.pkl` 并说「线上加载器优先读 .pkl」，而仓库只发 fast.npz/fast_nb.npz（tracked 0 个 pkl/joblib），model_zoo 快路径也是先读 npz",
+      "evidence": {
+        "n_tracked_pkl_joblib": 0,
+        "loader_reads_npz_first": true
+      },
+      "fix": "改成 `scripts/export_fast.py <dir> [--dual|--nb]` 导出 npz 的指示"
+    }
+  ],
+  "defects_still_present": [
+    "undocumented_scripts",
+    "table_output_dir_mismatch",
+    "shipped_model_claim_stale",
+    "pkl_priority_instruction_stale"
+  ],
+  "verdict": "DEFECTS",
+  "not_a_claim": "本产物只对 scripts/README.md 的索引与声明做对账，不得当能力数字引用；它不评估任何模型效果",
+  "reads_only": true
+}

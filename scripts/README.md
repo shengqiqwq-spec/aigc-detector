@@ -12,9 +12,10 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 
 | 脚本 | 作用 | 产出 |
 |---|---|---|
-| `train_zh_v7.py` | **中文检测器**（当前线上版本） | `ckpt/detector_zh_final/` |
+| `train_zh_v7.py` | 中文 v7 训练脚本（分文体前的主力流程；**线上权重不是它产的**，见下「线上权重」表） | `ckpt/detector_zh_v7/` |
 | `train_zh_v8.py` | 中文 v8 实验：补 6 个文体盲区（**未上线**，见下） | `ckpt/detector_zh_v8_w*/` |
-| `train_en_v8.py` | **英文检测器 v8**（当前线上版本，修了 9% 假阳性） | `ckpt/detector_en_v5/` |
+| `train_en_v7.py` | 英文 v7 训练脚本（HC3-en + 当代 AI + 分组防泄漏切分；v8 修人类误报前的版本） | `ckpt/detector_en_v7/` |
+| `train_en_v8.py` | 英文 v8 训练脚本（修 v7 的 9–12% 人类误报：`class_weight=balanced` + 教科书式人类加权 + 口语化 AI 负样本；**线上权重不是它产的**） | `ckpt/detector_en_v8/` |
 | `gen_ai_text.py` | 用本地 LLM 生成当代 AI 文本（中/英） | `data/ai_{zh,en}_ov.jsonl` |
 | `gen_zh_short.py` | 专门生成短文本 AI 样本 | `data/ai_zh_short2.jsonl` |
 | `augment_data.py` | HC3 句子级增强 | — |
@@ -24,6 +25,22 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `train_tier0.py` | **中文轻量档**（4MB，手机/嵌入式） | `ckpt/detector_tier0/` |
 | `train_en_tier0.py` | **英文轻量档** | `ckpt/detector_en_tier0/` |
 | `train_cnn_full.py` | CharTextCNN 极速档（需 torch） | `ckpt/detector_cnn_full/` |
+
+**线上权重（`src/model_zoo.py` 的 `pred_*` 实际读的目录，指标取自各目录的 report/metrics）**
+
+| 档位 | 读的目录 | `model_zoo` 入口 | 指标（产物字段） |
+|---|---|---|---|
+| tier1（中文主力） | `ckpt/detector_zh_final/` | `pred_tier1` | `report.json` `f1`（模型 `zh_v12_short_aug`） |
+| en（英文主力） | `ckpt/detector_en_v10/` | `pred_en` | `metrics.json` `ind_f1` |
+| tier0（中文轻量） | `ckpt/detector_tier0/` | `pred_tier0` | `report.json` `f1` |
+| en_tier0（英文轻量） | `ckpt/detector_en_tier0/` | `pred_en_tier0` | `report.json` `f1` |
+| tier3（可选，需 torch） | `ckpt/detector_cnn_full/` | `pred_tier3` | `report.json` `f1` |
+| 英文文体路由器 | `ckpt/genre_en_v7/` | `genre_router` | `report.json` |
+
+> 线上权重**不是**本仓库里 `train_*_v7/v8.py` 直接产出的：中文 `zh_v12_short_aug` 与英文 v10
+> 是后续训练轮次的结果，产出它们的脚本不在这个精简后的仓库里（`ckpt/*/report.json|metrics.json`
+> 是唯一能对账的来源）。表里的数字一律从产物读，别手抄。
+
 
 ## 文体路由项目脚本（P0/P1/P2，见 `docs/DEV_PLAN_GENRE_ROUTER.md`）
 
@@ -59,6 +76,45 @@ export AIGC_CKPT_DIR=/path/to/ckpt
 | `push_via_api.py` | 本机没有 github.com 直连时的推送（blob→tree→commit→PATCH ref） | 回读校验 blob sha |
 | `p2_human_source_holdout.py` | 回检#27：只读人类侧「留出来源」审计（LOSO）—— 按 gkey 真人来源整组留出（formal 3 / instructional 4 / descriptive 3 个 SE 站；colloquial 100 个 HC3 题目 id → 5 折），在三个阈值口径（frozen / oof / cross_generator 的 in_sample）下量未见来源误报，并用「见过来源随机留 1/3 真人」做对照 | `docs/p2_human_source_holdout.json`（**descriptive 1.69% → 5.09%（14/275，最坏 movies 7.37%）越过 ≤5% 线**；formal 3.30%→8.44%（politics 15.33%）；instructional 0.94%；colloquial 0%（同平台）；对照 0.42/1.39/0.35/0.24% → 是来源泛化不是样本量；AI 召回不受影响；in_sample 阈值口径偏松；15 条守卫 `tests/test_p2_human_source_holdout.py`） |
 | `zh_rebuild_preview.py` | 回检#55：只读「中文切分重建预演」—— 复刻 builder 三臂（A0 现规则 / A1 去重键改「前 160 字」 / A2 再并入暂存 313）× 同一超参网格重训路由器 × 4 个切分种子 | `docs/zh_rebuild_preview.json`（A0 逐行复现冻结切分与指标；A1 近重复 11→0；门禁 3 仍不过（最高人类 F1 0.7966）；并入效应在切分噪声内；14 条守卫 `tests/test_zh_rebuild_preview.py`） |
+
+## 审计 / 导出 / 探针脚本（回检轮次新增）
+
+上面两张表是 P0/P1 时期的脚本；回检（cron 定期回检）之后新增的审计、导出与探针都列在这里。
+**审计脚本一律只读**（唯一写操作是它自己的 `docs/*.json`，`--check` 只校验不写盘）。
+
+| 脚本 | 作用 | 产出 / 说明 |
+|---|---|---|
+| `scripts_readme_audit.py` | 回检#80：本文件（`scripts/README.md`）对账 —— 索引覆盖率 / 产出目录 vs 脚本 `OUT` / 「训练配置」表 vs ckpt 产物 / `.pkl` 指示 vs npz 快路径 / 路径引用 | `docs/scripts_readme_audit.json` + `docs/scripts_readme_audit_found.json`（修复前快照） |
+| `dev_plan_refs_audit.py` | 回检#75：长期计划文档 `docs/DEV_PLAN_GENRE_ROUTER.md` 的反引号路径引用对账 | `docs/dev_plan_refs_audit.json` |
+| `ability_boundary_audit.py` | 回检#70：`docs/能力边界说明.md` 对账 | `docs/ability_boundary_audit.json` |
+| `history_docs_audit.py` | 回检#71：5 份历史叙述（`docs/运行报告_*.md` / `docs/训练日志_*.md`）归档说明与数字对账 | `docs/history_docs_audit.json` |
+| `ext_val_audit.py` | 回检#69：README「外部验证」表的落盘复测（当前发布权重重打分） | `docs/ext_val_audit.json` |
+| `p4_docs_audit.py` | 回检#38：`README.md` / `README_EN.md` / `docs/MODEL_CARD.md` 一致性审计（F1/体积/目录树/依赖/测试计数） | `docs/p4_docs_audit.json` |
+| `p4_walkthrough_verify.py` | 回检#39：5 份入门文档里的命令逐条实测（`--help` 不把参数当文本、路径存在） | `docs/p4_walkthrough_verify.json` |
+| `contributing_security_audit.py` | 回检#76：`CONTRIBUTING.md` / `SECURITY.md` 对账（依赖声明、CI 矩阵、SECURITY 的风险条目） | `docs/contributing_security_audit.json` |
+| `github_templates_audit.py` | 回检#77：`.github/` 三份贡献者模板对账（lint 命令与 `ci.yml` 逐字一致、Python 版本） | `docs/github_templates_audit.json` |
+| `changelog_audit.py` | 回检#79：`CHANGELOG.md` 对账（版本序、未发布数字、测试条数单调、路径引用） | `docs/changelog_audit.json` |
+| `cross_generator_json_disclosure_audit.py` | 回检#72：跨生成器披露规则（`n_keep_ai` / 阈值口径）在**机读产物**里的落地 | `docs/cross_generator_json_disclosure_audit.json` |
+| `zh_ai_provenance_audit.py` | 回检#57：中文 AI 行的生成器来源审计（门禁 8 的债有多大） | `docs/zh_ai_provenance_audit.json` |
+| `export_fast.py` | 把 sklearn TF-IDF + LR（或 Hashing+NB）导出成纯 numpy 的 npz；线上快路径读的就是它 | `fast.npz` / `fast_nb.npz`（`--dual` 双特征、`--nb` Hashing+NB） |
+| `build_gate6_negatives.py` | 构建门禁 6（文类外拒识）的合规负样本集 550 条 | 门禁 6 负样本（非目标语言/代码/表格/JSON/对白/碎片） |
+| `gate6_openness_eval.py` | 门禁 6 实测：路由器面对不归它管的输入会不会硬给标签 | `docs/gate6_openness.json`（上形态守卫后 13/550=2.36%） |
+| `build_genre_dataset.py` | P0 v3：合并 StackExchange 真人语料并重跑门禁 3（文体猜 AI） | `data/genre_human/` 合并结果 |
+| `p0_zh_genre_probe.py` | 中文真人语料抽样目检（P0 中文补采配套） | —（只打印样本） |
+| `relabel_genre_zh_v10.py` | 中文重标 + 重建切分（v2/v3 两版重标实验，结论：标签轴混淆，非数据量问题） | `data/genre_v10_zh_v2/` / `genre_v10_zh_v3/` |
+| `binary_filehold.py` | 实验：把某个当代 AI 文件整份留出，看文件级留出准确率（⚠️ 唯一硬编码 `D:\ai_train\data` 绝对路径的脚本） | —（打印四个文件的话题外准确率） |
+| `p2_cross_generator_thr_preview.py` | 回检#58：门禁 8 的阈值口径预演（`cthr` 打 in-sample vs oof） | `docs/p2_cross_generator_thr_preview.json` |
+| `p3_shadow_eval.py` | 回检（P3）：只读影子评估 —— 路由到 descriptive 专用检测器端到端会不会更好 | `docs/p3_shadow_eval.json` |
+| `zh_option_a_preview.py` | 中文 A/B/C 决策预演：用暂存的 150 条豆瓣短评 + 163 条通知去问冻结的中文模型 | `docs/zh_option_a_preview.json` |
+| `zh_provenance_fix_projection.py` | 中文门禁 8 的债「修 ①」能买到什么 —— 只读投影（不生成、不改数据） | `docs/zh_provenance_fix_projection.json` |
+| `zh_human_source_holdout_preview.py` | 中文人类侧「留出来源」预演（LOSO） | `docs/zh_human_source_holdout_preview.json` |
+| `zh_long_colloquial_probe.py` | 中文「长口语」正样本缺口探测（豆瓣长评能不能当口语轴的长正样本） | `docs/zh_long_colloquial_probe.json` |
+| `zh_multi_written_neg_probe.py` | 多来源「同题材长书面负类」供给 + 口语/书面轴多来源对照 | `docs/zh_multi_written_neg_probe.json` |
+| `zh_register_source_holdout_probe.py` | 口语/书面轴的「留出来源」迁移矩阵 + 同来源语域对供给探测 | `docs/zh_register_source_holdout_probe.json` |
+| `zh_topic_written_neg_probe.py` | 题材匹配的「长书面」负类：供给审计 + 口语/书面二分类头对照 | `docs/zh_topic_written_neg_probe.json` |
+| `zh_topic_written_neg_supply.py` | 题材匹配长书面负类：扩源到 ≥30 条（豆瓣 Top250 影片宇宙） | `docs/zh_topic_written_neg_supply.json` |
+| `zh_wiki_layout_norm_probe.py` | 题材匹配长书面负类的「维基排版归一」重测 | `docs/zh_wiki_layout_norm_probe.json` |
+| `zh_wiki_talk_pair_probe.py` | 同来源语域对（维基条目 vs 同片讨论页）扩到 n≥30 + 长度匹配对照 | `docs/zh_wiki_talk_pair_probe.json` |
 
 ## 复现完整流程
 
@@ -109,20 +165,27 @@ python scripts/train_en_tier0.py  # 英文轻量档
 | 项目 | 中文 | 英文 |
 |---|---|---|
 | 基础语料 | HC3-Chinese 12,853 QA | HC3-English 21,432 QA |
-| 当代 AI 补充 | 3,217 条 | 1,695 条 |
-| 特征 | char(1,5) TF-IDF, 300k 维 | char_wb(2,5) 200k + word(1,2) 100k |
-| 模型 | LogisticRegression C=12 | LogisticRegression C=10 |
+| 当代 AI 补充 | 3,217 条（⚠️ 三份文档不一致，见 plan §1.44 `not_checked`） | 1,695 条 |
+| 特征 | char(1,5) TF-IDF，`n_features` 300,000 | char_wb + word 双特征 TF-IDF，`n_features` 491,315 |
+| 模型 | LogisticRegression C=12 | LogisticRegression C=30 |
 | 切分 | **按原问题分组**（防泄漏） | 同左 |
-| 独立集 F1 | **0.9802** | **0.9905** |
-| 轻量档 tier0 F1 | 0.9144 (Hashing+NB, 4.2MB) | — |
+| 独立集 F1 | **0.9823** | **0.9899** |
+| 轻量档 tier0 F1 | 0.9579 (Hashing+SGD(log_loss), ~260KB) | 0.9616 (Hashing+SGD(log_loss), ~260KB) |
 
-⚠️ **模型文件格式**：脚本输出 `.joblib`，但线上加载器**优先读 `.pkl`**。
-训练完请转换，否则改动不生效：
+> 上面这六行数字/名称全部取自产物，别手抄：
+> 中文 `ckpt/detector_zh_final/report.json`（`f1` / `features` / `C`）、
+> 英文 `ckpt/detector_en_v10/metrics.json`（`ind_f1` / `n_features` / `C`）、
+> 轻量档 `ckpt/detector_tier0/report.json` 与 `ckpt/detector_en_tier0/report.json`。
+> `scripts/scripts_readme_audit.py --check` 会逐项核这张表，改了数字没改文档会红。
 
-```python
-import joblib, pickle
-obj = joblib.load("ckpt/xxx/clf.joblib")
-pickle.dump(obj, open("ckpt/xxx/clf.pkl","wb"), protocol=pickle.HIGHEST_PROTOCOL)
+⚠️ **模型文件格式**：训练脚本输出 `.joblib`，线上 `model_zoo` 的**快路径读的是
+`fast.npz` / `fast_nb.npz`（纯 numpy，不 import sklearn）**，没有 npz 才回退读 `.joblib`。
+仓库只发 npz（`git ls-files` 里 0 个 `.pkl` / `.joblib`），自训模型要用 npz 才跟线上同一条路：
+
+```bash
+python scripts/export_fast.py ckpt/<你的模型目录>            # 单特征 TF-IDF + LR → fast.npz
+python scripts/export_fast.py ckpt/<你的模型目录> --dual     # 英文双特征（v1 + v2）
+python scripts/export_fast.py ckpt/<你的模型目录> --nb       # Hashing + NB → fast_nb.npz
 ```
 
 ## 两个必须遵守的坑

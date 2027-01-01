@@ -1,0 +1,257 @@
+{
+  "generated_at": "2027-01-01T12:10:00",
+  "round": "回检#80",
+  "scope": {
+    "file": "scripts/README.md",
+    "lines": 237,
+    "n_scripts_on_disk": 77,
+    "why_this_file": "21 份受跟踪 md 里最后一份既没有脚本解析、也没有机读产物的一份；它是代码索引（找脚本 / 找产出目录 / 自训接线上）"
+  },
+  "coverage": {
+    "n_on_disk": 77,
+    "n_mentioned": 77,
+    "n_undocumented": 0,
+    "uncovered_ratio": 0.0,
+    "undocumented": [],
+    "phantom": []
+  },
+  "script_out_dir_claims": [
+    {
+      "script": "train_zh_v7.py",
+      "claimed": [
+        "detector_zh_v7"
+      ],
+      "actual": "detector_zh_v7",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_zh_v8.py",
+      "claimed": [
+        "detector_zh_v8_w*"
+      ],
+      "actual": "detector_zh_v8_w*",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_en_v7.py",
+      "claimed": [
+        "detector_en_v7"
+      ],
+      "actual": "detector_en_v7",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_en_v8.py",
+      "claimed": [
+        "detector_en_v8"
+      ],
+      "actual": "detector_en_v8",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "gen_ai_text.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "gen_zh_short.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "augment_data.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "clean_en_data.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "gen_zh_blindspots.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "clean_blindspots.py",
+      "claimed": [],
+      "actual": null,
+      "checked": false
+    },
+    {
+      "script": "train_tier0.py",
+      "claimed": [
+        "detector_tier0"
+      ],
+      "actual": "detector_tier0",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_en_tier0.py",
+      "claimed": [
+        "detector_en_tier0"
+      ],
+      "actual": "detector_en_tier0",
+      "checked": true,
+      "ok": true
+    },
+    {
+      "script": "train_cnn_full.py",
+      "claimed": [
+        "detector_cnn_full"
+      ],
+      "actual": "detector_cnn_full",
+      "checked": true,
+      "ok": true
+    }
+  ],
+  "shipped_config": {
+    "found": true,
+    "claims": {
+      "zh_f1": {
+        "claimed": "0.9823",
+        "cell": "**0.9823**",
+        "truth": "0.9823",
+        "source": "ckpt/detector_zh_final/report.json",
+        "ok": true
+      },
+      "en_f1": {
+        "claimed": "0.9899",
+        "cell": "**0.9899**",
+        "truth": "0.9899",
+        "source": "ckpt/detector_en_v10/metrics.json",
+        "ok": true
+      },
+      "tier0_f1": {
+        "claimed": "0.9579",
+        "cell": "0.9579 (Hashing+SGD(log_loss), ~260KB)",
+        "truth": "0.9579",
+        "source": "ckpt/detector_tier0/report.json",
+        "ok": true
+      },
+      "tier0_model": {
+        "claimed": null,
+        "cell": "0.9579 (Hashing+SGD(log_loss), ~260KB)",
+        "truth": "Hashing+SGD(log_loss)",
+        "source": "ckpt/detector_tier0/report.json",
+        "ok": true
+      },
+      "zh_C": {
+        "claimed": "12",
+        "cell": "LogisticRegression C=12",
+        "truth": 12,
+        "source": "ckpt/detector_zh_final/report.json",
+        "ok": true
+      },
+      "en_C": {
+        "claimed": "30",
+        "cell": "LogisticRegression C=30",
+        "truth": 30.0,
+        "source": "ckpt/detector_en_v10/metrics.json",
+        "ok": true
+      },
+      "zh_features": {
+        "claimed": "300,000",
+        "cell": "char(1,5) TF-IDF，`n_features` 300,000",
+        "truth": 300000,
+        "source": "ckpt/detector_zh_final/report.json",
+        "ok": true
+      },
+      "en_features": {
+        "claimed": "491,315",
+        "cell": "char_wb + word 双特征 TF-IDF，`n_features` 491,315",
+        "truth": 491315,
+        "source": "ckpt/detector_en_v10/metrics.json",
+        "ok": true
+      }
+    },
+    "truth": {
+      "tier1": {
+        "report": "ckpt/detector_zh_final/report.json",
+        "field": "f1",
+        "f1": 0.9823,
+        "f1_str": "0.9823",
+        "model": "zh_v12_short_aug",
+        "C": 12,
+        "n_features": 300000,
+        "dir": "detector_zh_final"
+      },
+      "en": {
+        "report": "ckpt/detector_en_v10/metrics.json",
+        "field": "ind_f1",
+        "f1": 0.9899,
+        "f1_str": "0.9899",
+        "model": null,
+        "C": 30.0,
+        "n_features": 491315,
+        "dir": "detector_en_v10"
+      },
+      "tier0": {
+        "report": "ckpt/detector_tier0/report.json",
+        "field": "f1",
+        "f1": 0.9579,
+        "f1_str": "0.9579",
+        "model": "Hashing+SGD(log_loss)",
+        "C": null,
+        "n_features": 65536,
+        "dir": "detector_tier0"
+      },
+      "en_tier0": {
+        "report": "ckpt/detector_en_tier0/report.json",
+        "field": "f1",
+        "f1": 0.9616,
+        "f1_str": "0.9616",
+        "model": "Hashing+SGD(log_loss) (en)",
+        "C": null,
+        "n_features": 65536,
+        "dir": "detector_en_tier0"
+      }
+    },
+    "mismatches": []
+  },
+  "pkl_instruction": {
+    "claims_pkl_priority": false,
+    "tracked_pkl_joblib": [],
+    "n_tracked_pkl_joblib": 0,
+    "loader_reads_npz_first": true,
+    "export_script": "scripts/export_fast.py",
+    "present_now": false
+  },
+  "path_refs_summary": {
+    "n_refs": 99,
+    "by_how": {
+      "output_dir_not_shipped": 6,
+      "data_external": 14,
+      "dir_prefix": 6,
+      "exact": 70,
+      "wildcard": 3
+    },
+    "n_unresolved": 0
+  },
+  "not_checked": [
+    {
+      "item": "训练数据条数（当代 AI 补充 3,217 / 1,695）",
+      "why": "§1.44 已列入 not_checked：中文 README 3,440 / 英文 3,040 / MODEL_CARD 3,375 三份不一致，盘上没有可判的产物"
+    },
+    {
+      "item": "英文档特征组成（char_wb + word 各自的维度）",
+      "why": "metrics.json 只落 n_features 总数，不落两个 vectorizer 各自的维度"
+    }
+  ],
+  "defects": [],
+  "defects_still_present": [],
+  "verdict": "ok",
+  "not_a_claim": "本产物只对 scripts/README.md 的索引与声明做对账，不得当能力数字引用；它不评估任何模型效果",
+  "reads_only": true
+}
