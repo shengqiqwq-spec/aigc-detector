@@ -1,20 +1,20 @@
 {
-  "generated_at": "2027-01-01T18:10:33",
+  "generated_at": "2027-01-01T18:17:58",
   "round": "回检#75",
   "doc": "docs/DEV_PLAN_GENRE_ROUTER.md",
-  "doc_lines": 3723,
-  "n_refs": 314,
+  "doc_lines": 3735,
+  "n_refs": 315,
   "by_class": {
-    "tracked": 282,
+    "tracked": 283,
     "repo_untracked": 0,
     "data_artifact": 19,
     "external_artifact": 1,
     "missing": 12
   },
   "body_only": {
-    "refs": 284,
+    "refs": 285,
     "by_class": {
-      "tracked": 253,
+      "tracked": 254,
       "repo_untracked": 0,
       "data_artifact": 18,
       "external_artifact": 1,
@@ -195,7 +195,7 @@
       "missing": 0
     },
     "§1.54": {
-      "refs": 2,
+      "refs": 1,
       "missing": 0
     },
     "§1.55": {
@@ -255,7 +255,7 @@
       "missing": 0
     },
     "§1.68": {
-      "refs": 2,
+      "refs": 4,
       "missing": 0
     },
     "§1.7": {
@@ -293,7 +293,7 @@
       "lines": [
         990,
         2747,
-        3711
+        3723
       ],
       "section": "§1.25",
       "in_review_log": false
@@ -302,8 +302,8 @@
       "ref": "docs/archive/DEV_PLAN_GENRE_ROUTER_DONE.md",
       "lines": [
         2748,
-        3604,
-        3711
+        3616,
+        3723
       ],
       "section": "§1.63",
       "in_review_log": false
@@ -314,8 +314,8 @@
         18,
         2721,
         2744,
-        3669,
-        3711
+        3681,
+        3723
       ],
       "section": "§0",
       "in_review_log": false
@@ -327,8 +327,8 @@
         2721,
         2743,
         2755,
-        3669,
-        3711
+        3681,
+        3723
       ],
       "section": "§0",
       "in_review_log": false
@@ -338,7 +338,7 @@
       "lines": [
         83,
         2746,
-        3711
+        3723
       ],
       "section": "§1.5",
       "in_review_log": false
@@ -348,7 +348,7 @@
       "lines": [
         67,
         2746,
-        3711
+        3723
       ],
       "section": "§1.4",
       "in_review_log": false
@@ -358,7 +358,7 @@
       "lines": [
         102,
         2746,
-        3711
+        3723
       ],
       "section": "§1.6",
       "in_review_log": false
@@ -369,9 +369,9 @@
         2527,
         2534,
         2745,
-        3701,
-        3701,
-        3711
+        3713,
+        3713,
+        3723
       ],
       "section": "§1.60",
       "in_review_log": false
@@ -381,8 +381,8 @@
       "lines": [
         2096,
         2744,
-        3668,
-        3711
+        3680,
+        3723
       ],
       "section": "§1.44",
       "in_review_log": false
@@ -393,8 +393,8 @@
         18,
         2722,
         2744,
-        3669,
-        3711
+        3681,
+        3723
       ],
       "section": "§0",
       "in_review_log": false
@@ -407,7 +407,7 @@
         2736,
         2739,
         2749,
-        3711
+        3723
       ],
       "section": "§0",
       "in_review_log": false
@@ -417,7 +417,7 @@
       "lines": [
         2107,
         2745,
-        3711
+        3723
       ],
       "section": "§1.44",
       "in_review_log": false
@@ -431,7 +431,7 @@
       "lines": [
         990,
         2747,
-        3711
+        3723
       ],
       "line_check_ok": true
     },
@@ -441,8 +441,8 @@
       "kind": "future_target",
       "lines": [
         2748,
-        3604,
-        3711
+        3616,
+        3723
       ],
       "line_check_ok": true
     },
@@ -454,8 +454,8 @@
         18,
         2721,
         2744,
-        3669,
-        3711
+        3681,
+        3723
       ],
       "line_check_ok": true
     },
@@ -468,8 +468,8 @@
         2721,
         2743,
         2755,
-        3669,
-        3711
+        3681,
+        3723
       ],
       "line_check_ok": true
     },
@@ -480,7 +480,7 @@
       "lines": [
         83,
         2746,
-        3711
+        3723
       ],
       "line_check_ok": true
     },
@@ -491,7 +491,7 @@
       "lines": [
         67,
         2746,
-        3711
+        3723
       ],
       "line_check_ok": true
     },
@@ -502,7 +502,7 @@
       "lines": [
         102,
         2746,
-        3711
+        3723
       ],
       "line_check_ok": true
     },
@@ -514,9 +514,9 @@
         2527,
         2534,
         2745,
-        3701,
-        3701,
-        3711
+        3713,
+        3713,
+        3723
       ],
       "line_check_ok": true
     },
@@ -527,8 +527,8 @@
       "lines": [
         2096,
         2744,
-        3668,
-        3711
+        3680,
+        3723
       ],
       "line_check_ok": true
     },
@@ -540,8 +540,8 @@
         18,
         2722,
         2744,
-        3669,
-        3711
+        3681,
+        3723
       ],
       "line_check_ok": true
     },
@@ -555,7 +555,7 @@
         2736,
         2739,
         2749,
-        3711
+        3723
       ],
       "line_check_ok": true
     },
@@ -566,7 +566,7 @@
       "lines": [
         2107,
         2745,
-        3711
+        3723
       ],
       "line_check_ok": true
     }

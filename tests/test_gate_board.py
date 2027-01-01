@@ -99,13 +99,15 @@ class TestEightGates:
         assert g["state"] == "partial"
         assert g["en_v7"]["gap_le_line"] is True
         assert g["en_v7"]["genre_guesses_ai_lt_line"] is True
-        assert g["zh_pass"] == []
-        # 中文 4 类 v1：gap 虽 ≤0.15，但人类 F1 < 0.80 → report 里 gate3 自己就判 False
+        assert g["en_v7"]["classes"] == ["colloquial", "descriptive", "formal", "instructional"]
+        # 中文 4 类 v1：gap 0.0988 虽 ≤0.15，但人类 F1 0.7282 < 0.80 → gate3 判 False
         assert g["zh"]["zh_v1_4class"]["gate3"]["gap_le_015"] is True
         assert g["zh"]["zh_v1_4class"]["gate3"]["human_f1_ge_080"] is False
-        # 中文 3 类域：门禁 3 过了，但文类外探针 92% 硬塞 → 不接入
+        # 3 类域：gate3 三个判据全过 → 但它没接线（文类外探针的产物不在仓库）
+        assert g["zh_pass"] == ["zh_3class"]
         assert g["zh"]["zh_3class"]["gate3"]["human_f1_ge_080"] is True
-        assert g["zh"]["zh_3class"]["out_of_taxonomy_probe"]["share_conf_ge_conf_threshold"] > 0.9
+        assert g["zh"]["zh_3class"]["out_of_taxonomy_probe"] is None
+        assert "gitignore" in g["zh"]["zh_3class"]["out_of_taxonomy_probe_note"]
 
     def test_gate4_is_prose_only(self, board):
         g = _gate(board, 4)
@@ -141,12 +143,12 @@ class TestEightGates:
     def test_gate7_flags_the_literal_conflict(self, board):
         g = _gate(board, 7)
         assert g["state"] == "needs_decision"
-        assert "en_v7" in g["mixed_routers"]
-        assert "zh_3class" in g["mixed_routers"]
+        assert g["mixed_routers"] == ["en_v7", "zh_v1_4class", "zh_3class"]
         for key in g["mixed_routers"]:
             v = g["per_router"][key]
             assert v["mixed"] is True
             assert v["register_words"] and v["domain_words"]
+        assert g["per_router"]["zh_3class"]["classes"] == ["descriptive", "formal", "instructional"]
         assert "豁免" in g["note"]
 
     def test_gate8_en_clean_zh_blocked(self, board):
@@ -209,9 +211,15 @@ class TestRulesComeFromPlan:
         assert mod.REGISTER_WORDS == ("formal", "colloquial")
         assert set(mod.DOMAIN_WORDS) == {"instructional", "descriptive", "academic"}
 
-    def test_router_ckpts_exist(self):
+    def test_gitignored_ckpts_are_not_read(self, board):
+        """CI 上没有 `ckpt/genre_zh*`（.gitignore 明确挡在仓外）→ 状态板一个都不许引用。"""
+        srcs = [x for g in board["gates"] for x in g["sources"]]
+        for bad in ["ckpt/genre_zh", "genre_zh_3class", "genre_zh_v3"]:
+            assert not [x for x in srcs if bad in x], bad
+        gi = _text(os.path.join(ROOT, ".gitignore"))
+        assert "ckpt/genre_zh/" in gi and "ckpt/genre_zh_3class/" in gi
         mod = _script()
-        for rel in mod.ROUTER_CKPTS.values():
+        for rel in (mod.EN_ROUTER, mod.ZH_PREVIEW):
             assert os.path.exists(os.path.join(ROOT, rel)), rel
 
 

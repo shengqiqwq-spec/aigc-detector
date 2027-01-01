@@ -55,19 +55,21 @@ OUT = os.path.join(DOCS, "gate_board.json")
 GATE3_GAP_MAX = 0.15          # §7 门禁 3：「差>0.15」
 GATE6_SHARE_MAX = 0.30        # §7 门禁 6：「必须 < 30%」
 GATE3_GUESS_AI_MAX = 0.80     # §1.7：「若文体猜AI准确率降到 <80%，门禁3解除」
+GATE3_HUMAN_F1_MIN = 0.80     # scripts/train_genre_zh_v1.py 的 gate3 判据：human_f1 / ai_f1 >= 0.80
 FPR_LINE = 0.005              # §7 门禁 2：「人类误报上升 > 0.5 点」
 
 # §3.3 规则 1 的两张词表（原文：register 词=正式/口语/书面/中性；domain 词=公文/教程/学术/影评/营销）
 REGISTER_WORDS = ("formal", "colloquial")
 DOMAIN_WORDS = ("instructional", "descriptive", "academic")
 
-# 断言过「同轴检查」的四个路由器 ckpt（用于门禁 7 的类别列表扫描）
-ROUTER_CKPTS = {
-    "en_v7": "ckpt/genre_en_v7/report.json",
-    "zh_v1_4class": "ckpt/genre_zh/report.json",
-    "zh_3class": "ckpt/genre_zh_3class/report.json",
-    "zh_v3_4class": "ckpt/genre_zh_v3/report.json",
-}
+# ⚠️ CI 上没有 `ckpt/genre_zh*`：`.gitignore` 把三个中文路由器 ckpt 明确挡在仓外
+#（「不进仓库 —— 一个能 import 但没接任何入口的模型会诱使别人直接接线」）。
+# 所以中文路由器的数字必须从**在仓的** `docs/zh_rebuild_preview.json` 读
+#（`frozen_reference.control_*` 与 A0 臂的 per_class_test 就是冻结模型的指标与类别列表）。
+EN_ROUTER = "ckpt/genre_en_v7/report.json"     # 在仓（git ls-files 命中）
+ZH_PREVIEW = "docs/zh_rebuild_preview.json"     # 在仓；中文冻结路由器的唯一机读来源
+ZH_ARM = "A0_rebuild_as_is"
+ZH_3CLASS_ARM_KEY = "router_3class_no_colloquial"
 
 PASSED_RE = re.compile(r"(\d+)\s*passed\s*/\s*(\d+)\s*skipped")
 ROW_DATE_RE = re.compile(r"^\|\s*(\d{4}-\d{2}-\d{2}[^|]*)\|")
@@ -149,40 +151,52 @@ def _gate2(cle):
 # ---------------------------------------------------------------- 门禁 3
 def _gate3(cle):
     r = cle["sections"]["router"]
-    en = {"classes": _load(ROUTER_CKPTS["en_v7"]).get("classes"),
+    en_rep = _load(EN_ROUTER)
+    en = {"classes": en_rep.get("classes"),
           "acc_ai": r["acc_ai"], "acc_human": r["acc_human"], "gap": r["gap"],
           "gap_le_line": r["gap"] <= GATE3_GAP_MAX,
           "genre_guesses_ai": r["gate3_genre_guesses_ai"],
           "genre_guesses_ai_lt_line": r["gate3_genre_guesses_ai"] < GATE3_GUESS_AI_MAX,
           "source": "docs/p2_clean_eval.json sections.router"}
+    zhp = _load(ZH_PREVIEW)
+    arm = zhp["arms"][ZH_ARM]
     zh = {}
-    for key in ("zh_v1_4class", "zh_3class", "zh_v3_4class"):
-        rep = _load(ROUTER_CKPTS[key])
-        oot = rep.get("out_of_taxonomy_probe") or {}
-        zh[key] = {"classes": rep.get("classes"), "human_f1": rep.get("human_f1"),
-                   "ai_f1": rep.get("ai_f1"), "gap": rep.get("gap"),
-                   "macro_f1": rep.get("macro_f1"),
-                   "gate3": rep.get("gate3"),
-                   "out_of_taxonomy_probe": ({"n": oot.get("n"),
-                                              "median_confidence": oot.get("median_confidence"),
-                                              "share_conf_ge_conf_threshold": oot.get(
-                                                  "share_conf_ge_conf_threshold_045")} if oot else None),
-                   "chip": rep.get("chip") or rep.get("ship"),
-                   "source": ROUTER_CKPTS[key]}
+    for key, metrics, arm_key in (
+            ("zh_v1_4class", zhp["frozen_reference"]["control_4class"], "router_4class"),
+            ("zh_3class", zhp["frozen_reference"]["control_3class"], ZH_3CLASS_ARM_KEY)):
+        per_class = arm[arm_key].get("per_class_test") or {}
+        zh[key] = {
+            "classes": sorted(per_class),
+            "macro_f1": metrics["macro_f1"], "accuracy": metrics["accuracy"],
+            "ai_f1": metrics["ai_f1"], "human_f1": metrics["human_f1"], "gap": metrics["gap"],
+            "gate3": {"human_f1_ge_080": metrics["human_f1"] >= GATE3_HUMAN_F1_MIN,
+                      "ai_f1_ge_080": metrics["ai_f1"] >= GATE3_HUMAN_F1_MIN,
+                      "gap_le_015": abs(metrics["gap"]) <= GATE3_GAP_MAX},
+            # 文类外探针（3 类域 91.84% ≥0.45 硬塞）只在 ckpt/genre_zh_3class/report.json，
+            # 而那个目录被 .gitignore 挡在仓外 → 这里不读它，只记「正文口径」
+            "out_of_taxonomy_probe": None,
+            "out_of_taxonomy_probe_note": "探针结果不在仓库（ckpt/genre_zh* 被 .gitignore 挡在仓外）；"
+                                          "口径见 docs/DEV_PLAN_GENRE_ROUTER.md §1.11 / §1.13",
+            "source": ZH_PREVIEW + " frozen_reference." + ("control_4class" if arm_key == "router_4class"
+                                                          else "control_3class"),
+        }
     en_ok = en["gap_le_line"] and en["genre_guesses_ai_lt_line"]
-    zh_ok = [k for k, v in zh.items()
-             if (v.get("gate3") or {}).get("gap_le_015")
-             and (v.get("gate3") or {}).get("human_f1_ge_080")
-             and not (v.get("out_of_taxonomy_probe") or {}).get("share_conf_ge_conf_threshold")]
+    zh_ok = [k for k, v in zh.items() if all(v["gate3"].values())]
+    zh_blocked = [k for k, v in zh.items() if not all(v["gate3"].values())]
     return {
         "id": 3,
         "title": "文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据",
-        "state": "partial" if (en_ok and not zh_ok) else ("pass" if en_ok else "blocked"),
-        "criterion": "|acc_ai-acc_human| ≤ 0.15；英文另看「文体猜AI」< 0.80（§1.7）；中文按 ckpt report 的 gate3 + 文类外探针",
+        "state": ("partial" if (en_ok and zh_blocked) else
+                  ("pass" if (en_ok and not zh_blocked) else "blocked")),
+        "criterion": "|acc_ai-acc_human| ≤ 0.15；英文另看「文体猜AI」< 0.80（§1.7）；"
+                     "中文按 train_genre_zh_v1.py 的 gate3（human_f1 / ai_f1 ≥ 0.80、gap ≤ 0.15）"
+                     "+ 文类外探针（该探针的产物不在仓库）",
         "line_gap": GATE3_GAP_MAX, "line_genre_guesses_ai": GATE3_GUESS_AI_MAX,
-        "en_v7": en, "zh": zh, "zh_pass": zh_ok,
-        "sources": ["docs/p2_clean_eval.json sections.router"] + [ROUTER_CKPTS[k] for k in
-                                                                  ("zh_v1_4class", "zh_3class", "zh_v3_4class")],
+        "line_human_f1": GATE3_HUMAN_F1_MIN,
+        "en_v7": en, "zh": zh, "zh_pass": zh_ok, "zh_blocked": zh_blocked,
+        "zh_not_shipped_note": "3 类域过了门禁 3，但 §1.11 的文类外探针（91.84% ≥0.45 硬塞）→ 不接入 "
+                               "detect()；英文 v7 是唯一在线的文体路由器",
+        "sources": [EN_ROUTER, ZH_PREVIEW, "docs/p2_clean_eval.json"],
     }
 
 
@@ -254,16 +268,23 @@ def _gate6():
 
 # ---------------------------------------------------------------- 门禁 7
 def _gate7():
+    zhp = _load(ZH_PREVIEW)
+    arm = zhp["arms"][ZH_ARM]
+    routers = {
+        "en_v7": (list(_load(EN_ROUTER).get("classes") or []), EN_ROUTER),
+        "zh_v1_4class": (sorted(arm["router_4class"].get("per_class_test") or {}),
+                         ZH_PREVIEW + " arms.A0.router_4class.per_class_test"),
+        "zh_3class": (sorted(arm[ZH_3CLASS_ARM_KEY].get("per_class_test") or {}),
+                      ZH_PREVIEW + " arms.A0." + ZH_3CLASS_ARM_KEY + ".per_class_test"),
+    }
     per = {}
     mixed = []
-    for key, rel in ROUTER_CKPTS.items():
-        rep = _load(rel)
-        classes = list(rep.get("classes") or [])
+    for key, (classes, src) in routers.items():
         reg = [c for c in classes if c in REGISTER_WORDS]
         dom = [c for c in classes if c in DOMAIN_WORDS]
         is_mixed = bool(reg and dom)
         per[key] = {"classes": classes, "register_words": reg, "domain_words": dom,
-                    "mixed": is_mixed, "source": rel}
+                    "mixed": is_mixed, "source": src}
         if is_mixed:
             mixed.append(key)
     return {
@@ -277,7 +298,7 @@ def _gate7():
         "note": "§3.3 是 2026-12-13 18:00 加进来的；已发布的英文 4 类 v7（12-12）与中文 3 类域"
                 "都属于「字面不合规、实测可用」，文档里没有一条明文豁免。本轮只标 needs_decision，"
                 "不改任何 ckpt、不改 §3.3 正文",
-        "sources": [ROUTER_CKPTS[k] for k in ROUTER_CKPTS] + ["docs/DEV_PLAN_GENRE_ROUTER.md §3.3"],
+        "sources": [EN_ROUTER, ZH_PREVIEW, "docs/DEV_PLAN_GENRE_ROUTER.md"],
     }
 
 

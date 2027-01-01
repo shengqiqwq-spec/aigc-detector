@@ -1,6 +1,6 @@
 {
   "generated_from": "scripts/gate_board.py",
-  "generated_at": "2027-01-01T18:08:46",
+  "generated_at": "2027-01-01T18:17:19",
   "round": "回检#81",
   "read_only": true,
   "not_a_claim": "本表只汇总仓库内已有的判定产物，不是新指标；不得把表里的数字当能力宣称引用 —— 能力宣称仍以 docs/p2_clean_eval.json 的 claim_gate 与各自指标卡为准",
@@ -116,9 +116,10 @@
       "id": 3,
       "title": "文体分类器对人类文本准确率显著低于 AI 文本（差>0.15）→ 停止，回 P0 修数据",
       "state": "partial",
-      "criterion": "|acc_ai-acc_human| ≤ 0.15；英文另看「文体猜AI」< 0.80（§1.7）；中文按 ckpt report 的 gate3 + 文类外探针",
+      "criterion": "|acc_ai-acc_human| ≤ 0.15；英文另看「文体猜AI」< 0.80（§1.7）；中文按 train_genre_zh_v1.py 的 gate3（human_f1 / ai_f1 ≥ 0.80、gap ≤ 0.15）+ 文类外探针（该探针的产物不在仓库）",
       "line_gap": 0.15,
       "line_genre_guesses_ai": 0.8,
+      "line_human_f1": 0.8,
       "en_v7": {
         "classes": [
           "colloquial",
@@ -142,18 +143,19 @@
             "formal",
             "instructional"
           ],
-          "human_f1": 0.7282,
-          "ai_f1": 0.827,
-          "gap": 0.0988,
           "macro_f1": 0.7889,
+          "accuracy": 0.8226,
+          "ai_f1": 0.827,
+          "human_f1": 0.7282,
+          "gap": 0.0988,
           "gate3": {
             "human_f1_ge_080": false,
             "ai_f1_ge_080": true,
             "gap_le_015": true
           },
           "out_of_taxonomy_probe": null,
-          "chip": "不接入 detect(): 4类人类侧 F1 未过门禁 3",
-          "source": "ckpt/genre_zh/report.json"
+          "out_of_taxonomy_probe_note": "探针结果不在仓库（ckpt/genre_zh* 被 .gitignore 挡在仓外）；口径见 docs/DEV_PLAN_GENRE_ROUTER.md §1.11 / §1.13",
+          "source": "docs/zh_rebuild_preview.json frozen_reference.control_4class"
         },
         "zh_3class": {
           "classes": [
@@ -161,50 +163,32 @@
             "formal",
             "instructional"
           ],
-          "human_f1": 0.921,
-          "ai_f1": 0.9153,
-          "gap": -0.0057,
           "macro_f1": 0.9157,
+          "accuracy": 0.9157,
+          "ai_f1": 0.9153,
+          "human_f1": 0.921,
+          "gap": -0.0057,
           "gate3": {
             "human_f1_ge_080": true,
             "ai_f1_ge_080": true,
             "gap_le_015": true
           },
-          "out_of_taxonomy_probe": {
-            "n": 49,
-            "median_confidence": 0.7666,
-            "share_conf_ge_conf_threshold": 0.9184
-          },
-          "chip": "不接入 detect(): 文类外输入无法拒识",
-          "source": "ckpt/genre_zh_3class/report.json"
-        },
-        "zh_v3_4class": {
-          "classes": [
-            "colloquial",
-            "descriptive",
-            "formal",
-            "instructional"
-          ],
-          "human_f1": 0.7188,
-          "ai_f1": 0.8984,
-          "gap": 0.1796,
-          "macro_f1": 0.8277,
-          "gate3": {
-            "human_f1_ge_080": false,
-            "ai_f1_ge_080": true,
-            "gap_le_015": false
-          },
           "out_of_taxonomy_probe": null,
-          "chip": "不接入 detect(): 4类人类侧 F1 未过门禁 3",
-          "source": "ckpt/genre_zh_v3/report.json"
+          "out_of_taxonomy_probe_note": "探针结果不在仓库（ckpt/genre_zh* 被 .gitignore 挡在仓外）；口径见 docs/DEV_PLAN_GENRE_ROUTER.md §1.11 / §1.13",
+          "source": "docs/zh_rebuild_preview.json frozen_reference.control_3class"
         }
       },
-      "zh_pass": [],
+      "zh_pass": [
+        "zh_3class"
+      ],
+      "zh_blocked": [
+        "zh_v1_4class"
+      ],
+      "zh_not_shipped_note": "3 类域过了门禁 3，但 §1.11 的文类外探针（91.84% ≥0.45 硬塞）→ 不接入 detect()；英文 v7 是唯一在线的文体路由器",
       "sources": [
-        "docs/p2_clean_eval.json sections.router",
-        "ckpt/genre_zh/report.json",
-        "ckpt/genre_zh_3class/report.json",
-        "ckpt/genre_zh_v3/report.json"
+        "ckpt/genre_en_v7/report.json",
+        "docs/zh_rebuild_preview.json",
+        "docs/p2_clean_eval.json"
       ]
     },
     {
@@ -337,7 +321,7 @@
             "instructional"
           ],
           "mixed": true,
-          "source": "ckpt/genre_zh/report.json"
+          "source": "docs/zh_rebuild_preview.json arms.A0.router_4class.per_class_test"
         },
         "zh_3class": {
           "classes": [
@@ -353,40 +337,19 @@
             "instructional"
           ],
           "mixed": true,
-          "source": "ckpt/genre_zh_3class/report.json"
-        },
-        "zh_v3_4class": {
-          "classes": [
-            "colloquial",
-            "descriptive",
-            "formal",
-            "instructional"
-          ],
-          "register_words": [
-            "colloquial",
-            "formal"
-          ],
-          "domain_words": [
-            "descriptive",
-            "instructional"
-          ],
-          "mixed": true,
-          "source": "ckpt/genre_zh_v3/report.json"
+          "source": "docs/zh_rebuild_preview.json arms.A0.router_3class_no_colloquial.per_class_test"
         }
       },
       "mixed_routers": [
         "en_v7",
         "zh_v1_4class",
-        "zh_3class",
-        "zh_v3_4class"
+        "zh_3class"
       ],
       "note": "§3.3 是 2026-12-13 18:00 加进来的；已发布的英文 4 类 v7（12-12）与中文 3 类域都属于「字面不合规、实测可用」，文档里没有一条明文豁免。本轮只标 needs_decision，不改任何 ckpt、不改 §3.3 正文",
       "sources": [
         "ckpt/genre_en_v7/report.json",
-        "ckpt/genre_zh/report.json",
-        "ckpt/genre_zh_3class/report.json",
-        "ckpt/genre_zh_v3/report.json",
-        "docs/DEV_PLAN_GENRE_ROUTER.md §3.3"
+        "docs/zh_rebuild_preview.json",
+        "docs/DEV_PLAN_GENRE_ROUTER.md"
       ]
     },
     {
@@ -519,7 +482,7 @@
     {
       "id": "gate7_literal_label_axis",
       "severity": "observation",
-      "summary": "§3.3 规则 1 按字面（register 词 + domain 词不得同列表）判全部 4 个已存在路由器不合规（en_v7,zh_v1_4class,zh_3class,zh_v3_4class），但 §3.3 是 2026-12-13 才加的、这些路由器 12-12/13 就定型，文档里没有豁免条目 → 需要主人拍板：改 §3.3 规则 1 的措辞（以规则 2 细粒度类重合为准）还是给既存路由器写明文豁免",
+      "summary": "§3.3 规则 1 按字面（register 词 + domain 词不得同列表）判全部 3 个已存在路由器不合规（en_v7,zh_v1_4class,zh_3class），但 §3.3 是 2026-12-13 才加的、这些路由器 12-12/13 就定型，文档里没有豁免条目 → 需要主人拍板：改 §3.3 规则 1 的措辞（以规则 2 细粒度类重合为准）还是给既存路由器写明文豁免",
       "evidence": {
         "en_v7": [
           "colloquial",
@@ -534,12 +497,6 @@
           "instructional"
         ],
         "zh_3class": [
-          "descriptive",
-          "formal",
-          "instructional"
-        ],
-        "zh_v3_4class": [
-          "colloquial",
           "descriptive",
           "formal",
           "instructional"

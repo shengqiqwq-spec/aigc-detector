@@ -2712,10 +2712,10 @@ ubuntu 3 个仍红，还是同一条守卫。原因是 `bytes` 当初用 `os.pat
 
 ---
 
-### 1.63 活文档正文的 284 个路径引用从没对过账：查出 1 条死引用（2026-12-31 07:18 回检#75）
+### 1.63 活文档正文的 285 个路径引用从没对过账：查出 1 条死引用（2026-12-31 07:18 回检#75）
 
-**为什么查**：`docs/DEV_PLAN_GENRE_ROUTER.md` 是每 6h 回检都要读的活文档（3300+ 行；**正文口径 284 个**反引号路径引用 —— 剔掉只在 §9 回检记录行里出现的那些，
-含 §9 全量是 314 个：每轮都要往 §9 追加一行，数字若取全量就每 6h 过期一次），
+**为什么查**：`docs/DEV_PLAN_GENRE_ROUTER.md` 是每 6h 回检都要读的活文档（3300+ 行；**正文口径 285 个**反引号路径引用 —— 剔掉只在 §9 回检记录行里出现的那些，
+含 §9 全量是 315 个：每轮都要往 §9 追加一行，数字若取全量就每 6h 过期一次），
 但它从来没进过任何路径审计 —— `p4_docs_audit` 的 scope 只有 README / README_EN / MODEL_CARD，
 `p4_walkthrough_verify` 只扫 5 份入门文档，`history_docs_audit` 只扫 5 份历史叙述文档。
 §1.45 在 `docs/使用指南.md` 里抓出过 3 条死引用（`humanize_llm.py` / `humanize_auto.py` /
@@ -2727,7 +2727,7 @@ ubuntu 3 个仍红，还是同一条守卫。原因是 `bytes` 当初用 `os.pat
 
 | 类别 | n | 说明 |
 |---|---|---|
-| `tracked`（在仓） | **253** | `git ls-files` 命中（含 `scripts/`/`docs/`/`tests/`/`src/`/`ckpt/` 前缀补全、按文件名补全） |
+| `tracked`（在仓） | **254** | `git ls-files` 命中（含 `scripts/`/`docs/`/`tests/`/`src/`/`ckpt/` 前缀补全、按文件名补全） |
 | `data_artifact` | **18** | 仓外数据产物（`D:/ai_train/data/…`） |
 | `external_artifact` | **1** | `night_plan.json`（§6 说回检读它；盘上在 `D:/ai_train/`，仓外、2026-11 的夜间计划） |
 | `missing` | **12** | 全部在 `EXEMPT` 表里带理由，见下 |
@@ -3079,18 +3079,18 @@ mismatch key + `.pkl` 指示三条证据；现状 `defects_still_present=[]` / �
 |---|---|---|---|
 | 1 专用须优于通用 | `partial` | descriptive 过（ΔF1 +0.0503, n_ai 82）；**formal 卡**（ΔF1 +0.0192 < +0.02，n_ai 53）；instructional(AI 13)/colloquial(AI 16) 只记观察 | `p2_clean_eval.json` |
 | 2 人类误报不得升 >0.5 点 | `pass` | 4 类 ΔFPR 全 ≤ 0，最大 0.0，距红线余量 0.005 | 同上 |
-| 3 文体分类器人类不得显著更差 | `partial` | 英文：gap 0.0195 ≤ 0.15、文体猜AI 0.7544 < 0.80 过；中文 4 类 human F1 0.7282 < 0.80 未过、3 类域 macro 0.9157 但文类外 **91.84%** ≥0.45 硬塞 → 两个都不接入 | `report.json`×4 |
+| 3 文体分类器人类不得显著更差 | `partial` | 英文：gap 0.0195 ≤ 0.15、文体猜AI 0.7544 < 0.80 过；中文 4 类 human F1 0.7282 < 0.80 未过、3 类域 macro 0.9157 门禁 3 三判据全过但文类外 **91.84%** ≥0.45 硬塞 → 两个都没接入 | `ckpt/genre_en_v7/report.json` + `docs/zh_rebuild_preview.json` |
 | 4 第二批无泛化即回滚 | `prose_only` | 唯一先例在历史运行报告（「第二批 55 条指南数据…已回退」），**没有机读记录** | `docs/运行报告_2026-11-20.md` |
 | 5 测试基线只许升不许降 | `pass` | §7 基线链 40 条（174→937），§9 最近一行实测 937/6 ≥ 基线 | 本活文档 |
 | 6 文类外拒识 | `pass` | 13/550 = **2.36%** < 30%；in-domain 误拒 val 0.35% / test 0.17% | `gate6_openness.json` |
-| 7 标签轴混淆 | `needs_decision` | **4 个路由器的类别列表全部同时含 register 词与 domain 词**（en v7 / zh v1 / zh v3：formal+colloquial；zh 3 类：formal） | `ckpt/genre_*/report.json` |
+| 7 标签轴混淆 | `needs_decision` | **在仓能查到的 3 个路由器类别列表全部同时含 register 词与 domain 词**（en v7 与 zh 4 类：formal+colloquial+instructional+descriptive；zh 3 类：formal+instructional+descriptive） | 同上一行两个文件 |
 | 8 AI provenance 完整性 | `partial` | 英文 unknown_gen 0、4 类 claim valid；**中文 225/883 = 25.5% 生成器是 `?`、4 类全 invalid** | 两份 provenance audit |
 
 **B. 三条 findings（写进 JSON，不靠散文）**
 
 1. `gate7_literal_label_axis`（observation，**新增待拍板 D7**）：§3.3 规则 1 按字面是「类别列表不得同时出现
-   register 词与 domain 词」，而 4 个 ckpt 的 `classes` 全部同时含两者 —— 英文 4 类 v7（12-12 定型）与
-   中文 3 类域（12-13）都早于 §3.3（12-13 18:00）这条硬约束，文档里**没有一条明文豁免**。
+   register 词与 domain 词」，而在仓能查到的 3 个路由器类别列表全部同时含两者 —— 英文 4 类 v7（12-12 定型）与
+   中文 4 类 / 3 类域（12-13）都早于 §3.3（12-13 18:00）这条硬约束，文档里**没有一条明文豁免**。
    要么把规则 1 的措辞改成以规则 2（细粒度类重合）为准，要么给既存路由器写豁免；本轮只标
    `needs_decision`，不改 ckpt、不改 §3.3 正文。
 2. `gate4_no_machine_record`（gap）：门禁 4 只有散文先例，没有「某批数据被判无泛化并回退」的机读产物。
@@ -3111,7 +3111,19 @@ mismatch key + `.pkl` 指示三条证据；现状 `defects_still_present=[]` / �
 `build()` 重算与磁盘相等；代码段无指标字面量；只写自己一个 JSON；`--check` rc0、`--help` 不写盘、
 cp1252 下 `--help` rc0。测试 **937→958 passed / 6 skipped**。
 
-**E. 没做的**：未改 `src/` / `ckpt` / 任何指标 JSON / `genre_v8` / `genre_v9_zh` / 切分 / 规则；
+**E. 首推 CI 红 6/6（已修）：状态板读了 `.gitignore` 挡在仓外的 `ckpt/genre_zh*`**
+首推 `d4a032a7` → CI run `53123980097` 6/6 test job 全红（numpy-only 绿），
+`FileNotFoundError: ckpt/genre_zh/report.json`：`.gitignore` 明确把三个中文路由器 ckpt 挡在仓外
+（「不进仓库 —— 一个能 import 但没接任何入口的模型会诱使别人直接接线」）→ 本机有、CI 没有，
+门禁 3 / 7 两处 `_load` 直接炸。修法：中文数字改从**在仓的** `docs/zh_rebuild_preview.json` 读
+（`frozen_reference.control_4class` / `control_3class` 就是冻结模型的指标，`arms.A0_rebuild_as_is` 两个臂的
+`per_class_test` 的键就是 4 类 / 3 类的类别列表）；文类外探针（91.84%）仓里没有产物 → 记
+`out_of_taxonomy_probe: null` + 「探针结果不在仓库，口径见 §1.11 / §1.13」，**不编数字**；加两条守卫
+（状态板 `sources` 不得出现 `ckpt/genre_zh*`；`EN_ROUTER` / `ZH_PREVIEW` 指向的文件必须存在）。
+教训与 #77（numpy 版本号写进 JSON）、#79（`git ls-files` 编码）同族：**只读聚合脚本的输入集必须落在 `git ls-files` 里**，
+「本机有」不等于「CI 有」。
+
+**F. 没做的**：未改 `src/` / `ckpt` / 任何指标 JSON / `genre_v8` / `genre_v9_zh` / 切分 / 规则；
 未动 §1.54 六项待拍板（D1–D6 不变，只新增 D7）；未改 §3.3 正文。
 
 ---
@@ -3719,4 +3731,4 @@ tree sha 逐位相同（同一棵树，免逐 blob 比）**；回检开始 `D:/a
 | 2027-01-01 06:40 | cron回检#79 推送后 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **推送后核对（CI 红了一次、已修）**：首推 `5daa8538`/`0153156e` → CI run **`53046868402` 6/6 test job 全红**（numpy-only 绿），失败的是新守卫 recompute / `--check`：①`git ls-files` 没给 `encoding="utf-8"` → Windows runner 的 cp1252 locale 解码中文路径抛 UnicodeDecodeError，`_tracked()` 吞掉异常返回空集合 → 30 条引用里 26 条全判 unresolved、verdict 翻 DEFECTS（本机 UTF-8 控制台看不出来）；②`--check` 把 `dates.git_commit_dates` / `section_dates_without_git_commit` 也纳入比对（CI 单提交浅克隆，日期必不同，与 #71 同一个坑）→ 修：git 调用加 `encoding="utf-8", errors="replace"` + `_strip_volatile()` 剥掉 generated_at 与两个 git 字段 + 补 2 条守卫（tracked 必须含中文路径文件 / `_strip_volatile` 无视 dates）→ 测试 **915→917**；**另一次技术性重推**：首推用工作区字节上传 blob，`CHANGELOG.md` 的 CRLF 与 git 归一后的 LF 不同导致远端 tree ≠ 本地 HEAD tree → 用 `git cat-file blob HEAD:<path>` 的字节重推一次，远端 tree `bc11c690` == 本地 HEAD tree 逐位相同；重推 `e2cf3f4d` → CI run **`53047596747` 7/7 success**（6×test + numpy-only，@ e2cf3f4d） | 无新增卡点（卡点同 #79 行：P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / D1–D6 待拍板）| 仅追加 §1.66 F/G 段 + 本节一行；未改 `src/`/`ckpt`/指标 JSON/切分/规则；测试仍 **917 passed / 6 skipped** |
 | 2027-01-01 12:00 | cron回检#80 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **`scripts/README.md` 首次对账（§1.67）——21 份受跟踪 md 的最后一份、此前没有 scope owner**：新增只读 `scripts/scripts_readme_audit.py` → `docs/scripts_readme_audit.json` + 修复前快照 `docs/scripts_readme_audit_found.json`（`--found` 改前落盘）；①**索引只覆盖 31/77（41%）**：盘上 77 个脚本，README 只写 45 个，缺的含**全部回检审计脚本**与 `export_fast.py`（仓库只发 npz，正是这个导出器）→ 新开「审计 / 导出 / 探针脚本」一节补 31 行 + 文件说明表补 `train_en_v7.py`（修后 0/77 未收录、phantom 空）；②**文件说明表 2 行产出目录写错**：`train_zh_v7.py` 写 `ckpt/detector_zh_final/` 而 `OUT` 是 `detector_zh_v7`；`train_en_v8.py` 写「英文检测器 v8（**当前线上版本**）→ `ckpt/detector_en_v5/`」而 `OUT` 是 `detector_en_v8`、线上 `pred_en` 读 `detector_en_v10`（与 §1.44 同病灶，那轮没改代码索引）→ 按 `OUT` 改对 + 新增「线上权重」表（`model_zoo` 各 `pred_*` 读的目录 + 产物字段）并注明线上 zh_v12/en_v10 不是仓库里 train_*_v7/v8 产出的；③**「训练配置（当前线上版本）」表 6 项对不上 ckpt 产物**（数字全从产物现读）：中文 F1 0.9802→**0.9823**（`ckpt/detector_zh_final/report.json` `f1`）、英文 0.9905→**0.9899**（`ckpt/detector_en_v10/metrics.json` `ind_f1`）、tier0 0.9144/Hashing+NB→**0.9579 / Hashing+SGD(log_loss)**（`ckpt/detector_tier0/report.json`）、英文 C=10→**30**、英文特征 300k→**491,315**（同上 `C`/`n_features`）→ 全改成产物值 + 一句「`--check` 会核这张表」；④**模型格式段整体过期**：教读者「线上加载器优先读 `.pkl`、训练完请转换」，而 `git ls-files` 0 个 `.pkl`/`.joblib`、四个 `pred_*` 都是先读 `fast.npz`/`fast_nb.npz` → 换成 `scripts/export_fast.py <dir>`（`--dual` / `--nb`）三条命令；⑤**两个 `not_checked`**：当代 AI 条数 3,217（§1.44 已列、三份文档不一致、盘上无产物可判，只加提示不改数）、英文特征组成（`metrics.json` 只落总数）；⑥**三个真跑才暴露的坑**：`OUT` 行字符串拼接（`detector_zh_v8_w` + env → 前缀通配，否则误判不一致）、「先读 npz」不能用全文 `find`（`def _load_joblib` 在文件前部 → 按 `def` 切块只在发出去的四个 `pred_*` 里比顺序）、覆盖率分母不能用 `git ls-files`（新脚本提交前会变 phantom → 用盘上 `*.py`，路径对账仍用 tracked）；守卫 `tests/test_scripts_readme_audit.py` **20 条**（快照 4 缺陷 / 覆盖≥31 / 产出目录两行证据 / 6 个 mismatch / `.pkl` 三条证据 / 现状全干净 / `build()` 重算逐键相等 / 无硬编码数字 / 只写自己两 JSON / `TIER_REPORT` 与 `p4_docs_audit.py` 同源 / `SHIPPED_DIRS` 仍在 `model_zoo` / `--check`·`--help`·cp1252 / git UTF-8）→ 测试 **917→937 passed / 6 skipped**；连带刷新只变计数：`docs/p4_docs_audit.json` `tests_files` 61→62、`docs/cross_generator_json_disclosure_audit.json` `json_files_scanned` 53→55；回检开始 `D:/ai_train/venv` 跑 `-m pytest -q` **917 passed / 6 skipped** 与 §7 基线一致、无新失败；`ruff check src scripts --select F,E9` All checks passed；自回检#79 后无新提交（本地 HEAD `28812e7` 树 `c71f310f` **== 远端 HEAD `2f047c0d` 的 tree sha**）；`gh run list --limit 4` 最近 2 次 success（`53048345674` @ 2f047c0d） | 卡点不变：P2 第二子项目仍缺（instructional AI 13 / colloquial AI 16 且 colloquial 单生成器）；中文 A/B/C 待拍板；口语/书面轴按 §1.42 已停投；待拍板六项 D1–D6 不变（一页清单 §1.54）；#69「README 外部验证表 6 行旧数字删不删」仍等拍板；**本轮无新增待拍板** | 新增 `scripts/scripts_readme_audit.py`、`docs/scripts_readme_audit.json`、`docs/scripts_readme_audit_found.json`、`tests/test_scripts_readme_audit.py`；改 `scripts/README.md`（31 行索引 + 线上权重表 + 训练配置表 6 项 + npz 指示）；更新 §0 P4 行、§7 基线→937、§1.67、§9 本行；刷 `docs/p4_docs_audit.json`、`docs/cross_generator_json_disclosure_audit.json`、`docs/dev_plan_refs_audit.json`；未改 `src/`/`ckpt`/指标 JSON/切分/训练/采集/规则 |
 | 2027-01-01 12:41 | cron回检#80 推送后 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **推送后核对（CI 一次绿）**：本地提交 `988006e`（树 `36f9d7ec`）→ 经 `scripts/push_via_api.py` 用 `git cat-file blob HEAD:<path>` 的字节推 10 个 blob（`docs/DEV_PLAN_GENRE_ROUTER.md` / `docs/changelog_audit.json` / `docs/cross_generator_json_disclosure_audit.json` / `docs/dev_plan_refs_audit.json` / `docs/p4_docs_audit.json` / `docs/scripts_readme_audit.json` / `docs/scripts_readme_audit_found.json` / `scripts/README.md` / `scripts/scripts_readme_audit.py` / `tests/test_scripts_readme_audit.py`）→ 远端 commit `262bf476`，**远端 tree `36f9d7ec` == 本地 HEAD tree 逐位相同**，10 个 blob 回读 sha 全部一致；CI run **`53087489358` @ `262bf476` 7/7 success**（6×test + numpy-only，首推即绿）；本地 `-m pytest -q` **937 passed / 6 skipped**（98.2s）与 §7 新基线 937/6 一致 | 无新增卡点（卡点同 #80 行：P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / 口语书面轴已停投 / D1–D6 待拍板） | 仅追加 §1.67 F 段 + 本节本行；重生成 `docs/dev_plan_refs_audit.json`（`doc_lines` 与全量引用数随 §9 追加 +1 行变动）并同步 §1.63 引用的三个计数；未改 `src/`/`ckpt`/指标数字/切分/规则；测试仍 **937 passed / 6 skipped** |
-| 2027-01-01 18:00 | cron回检#81 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **§7 八道硬门禁首次建成机读状态板（§1.68）**：回检第 4 步（核对门禁）此前只能手抄 6 份 JSON 的判定 —— 新增只读 `scripts/gate_board.py` → `docs/gate_board.json`，8 道门禁逐条 `state` + 源产物 + 判定线（0.15 / 30% / 80% / 0.5 点 / §3.3 原句，守卫核它们确实出现在文档正文里，不是脚本编的）；①**现状**：门禁 **2/5/6 pass**（ΔFPR 全 ≤0 余量 0.005、§7 基线链 40 条末条 937/6 = §9 实测、文类外 13/550=2.36% + in-domain 误拒 0.35%/0.17%）、**1 partial**（descriptive 过 ΔF1 +0.0503/n_ai 82；formal 卡 ΔF1 +0.0192 < +0.02、n_ai 53；instructional 13 / colloquial 16 只记观察）、**3 partial**（英文 gap 0.0195 + 文体猜AI 0.7544 过；中文 4 类 human F1 0.7282 < 0.80 未过、3 类域 macro 0.9157 但文类外 91.84% ≥0.45 硬塞）、**8 partial**（英文 unknown_gen 0、4 类 claim valid；中文 225/883=25.5% 生成器 `?`、4 类全 invalid）；②**一条新待拍板 D7（observation）**：§3.3 规则 1 按字面「类别列表不得同时出现 register 词与 domain 词」→ **4 个 ckpt 的 classes 全部同时含两者**（en v7 / zh v1 / zh v3：formal+colloquial；zh 3 类：formal），而 §3.3 是 12-13 18:00 才加的、这些路由器 12-12/13 已定型，文档没有明文豁免 → 只标 `needs_decision`，不改 ckpt、不改 §3.3 正文；③**门禁 4 债**：唯一先例只在 `docs/运行报告_2026-11-20.md`（「第二批 55 条指南数据…已回退」）没有机读记录 → `prose_only` + `gate4_no_machine_record` 登记不改历史文档；④`claim_gate` 复核：eligible=[descriptive]、observation_only=[formal,instructional,colloquial]、`p3_precondition_met=false`（1/2，P3 前置未满足）；⑤守卫 `tests/test_gate_board.py` **21 条** → 测试 **937→958 passed / 6 skipped**；连带刷新只变计数：`docs/p4_docs_audit.json` tests_files 62→63、`docs/cross_generator_json_disclosure_audit.json` json_files_scanned 55→56、`docs/scripts_readme_audit.json` 覆盖率 0/78 未收录（新脚本已进索引） | 卡点同 #80 行（P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / 口语书面轴已停投 / D1–D6 待拍板）；**本轮新增 D7**（§3.3 规则 1 字面 vs 4 个已存在路由器类别列表，需主人拍板改措辞还是写豁免）；门禁核对结论：2/5/6 满足、1 卡 formal、3 中文未过、7 待拍板、8 中文阻断 | 新增 `scripts/gate_board.py`、`tests/test_gate_board.py`、`docs/gate_board.json`；改 `scripts/README.md`（索引补 1 行，CRLF 保持）；追加 §1.68 + §0 P4 行补 #80/#81 + §7 基线链补 958 + 本节一行 + 头部时间；未改 `src/`/`ckpt`/指标数字/切分/训练/采集/规则 |
+| 2027-01-01 18:00 | cron回检#81 | P0✅(中英) P1✅(英)❌(中) P2🔄(1/2已落盘，formal判死) P3🔄部分 P4🔄进行中 | **§7 八道硬门禁首次建成机读状态板（§1.68）**：回检第 4 步（核对门禁）此前只能手抄 6 份 JSON 的判定 —— 新增只读 `scripts/gate_board.py` → `docs/gate_board.json`，8 道门禁逐条 `state` + 源产物 + 判定线（0.15 / 30% / 80% / 0.5 点 / §3.3 原句，守卫核它们确实出现在文档正文里，不是脚本编的）；①**现状**：门禁 **2/5/6 pass**（ΔFPR 全 ≤0 余量 0.005、§7 基线链 40 条末条 937/6 = §9 实测、文类外 13/550=2.36% + in-domain 误拒 0.35%/0.17%）、**1 partial**（descriptive 过 ΔF1 +0.0503/n_ai 82；formal 卡 ΔF1 +0.0192 < +0.02、n_ai 53；instructional 13 / colloquial 16 只记观察）、**3 partial**（英文 gap 0.0195 + 文体猜AI 0.7544 过；中文 4 类 human F1 0.7282 < 0.80 未过、3 类域 macro 0.9157 但文类外 91.84% ≥0.45 硬塞）、**8 partial**（英文 unknown_gen 0、4 类 claim valid；中文 225/883=25.5% 生成器 `?`、4 类全 invalid）；②**一条新待拍板 D7（observation）**：§3.3 规则 1 按字面「类别列表不得同时出现 register 词与 domain 词」→ **在仓可查的 3 个路由器类别列表全部同时含两者**（en v7 / zh 4 类：formal+colloquial+instructional+descriptive；zh 3 类：含 formal），而 §3.3 是 12-13 18:00 才加的、这些路由器 12-12/13 已定型，文档没有明文豁免 → 只标 `needs_decision`，不改 ckpt、不改 §3.3 正文；③**门禁 4 债**：唯一先例只在 `docs/运行报告_2026-11-20.md`（「第二批 55 条指南数据…已回退」）没有机读记录 → `prose_only` + `gate4_no_machine_record` 登记不改历史文档；④`claim_gate` 复核：eligible=[descriptive]、observation_only=[formal,instructional,colloquial]、`p3_precondition_met=false`（1/2，P3 前置未满足）；⑤守卫 `tests/test_gate_board.py` **21 条** → 测试 **937→958 passed / 6 skipped**；连带刷新只变计数：`docs/p4_docs_audit.json` tests_files 62→63、`docs/cross_generator_json_disclosure_audit.json` json_files_scanned 55→56、`docs/scripts_readme_audit.json` 覆盖率 0/78 未收录（新脚本已进索引） | 卡点同 #80 行（P2 第二子项目仍缺 / 中文 A/B/C 待拍板 / 口语书面轴已停投 / D1–D6 待拍板）；**本轮新增 D7**（§3.3 规则 1 字面 vs 4 个已存在路由器类别列表，需主人拍板改措辞还是写豁免）；门禁核对结论：2/5/6 满足、1 卡 formal、3 中文未过、7 待拍板、8 中文阻断 | 新增 `scripts/gate_board.py`、`tests/test_gate_board.py`、`docs/gate_board.json`；改 `scripts/README.md`（索引补 1 行，CRLF 保持）；追加 §1.68 + §0 P4 行补 #80/#81 + §7 基线链补 958 + 本节一行 + 头部时间；首推 `d4a032a7` CI run `53123980097` **6/6 test job 全红**（numpy-only 绿）：状态板读了 `.gitignore` 挡在仓外的 `ckpt/genre_zh*`（本机有 CI 没有）→ 中文数字改从在仓的 `docs/zh_rebuild_preview.json` 读、文类外探针改记 null+口径指针，加 2 守卫（sources 不得出现 ckpt/genre_zh*）；未改 `src/`/`ckpt`/指标数字/切分/训练/采集/规则 |
