@@ -1,0 +1,211 @@
+{
+  "generated_at": "2027-01-02T00:05:11",
+  "round": "回检#82",
+  "read_only": true,
+  "why": "2026-12-13 §1.8 查实 genre_v7 有 21–52% test 原文重复在 train：三个 v7 年代 JSON 里只有 p2_genre_specialist.json 带 WARNING，另两个 + §5 SOP 基线表 + 两个生成脚本一直把泄漏数字当正常读数",
+  "json_surfaces": [
+    {
+      "id": "docs/p2_baseline_en.json",
+      "kind": "json",
+      "why": "P2 基线（通用检测器在 882 条 v7 test 上的 F1/误报）",
+      "has_warning": false,
+      "warning_keys": [],
+      "mentions_leak": false,
+      "leaky_split_flag": null,
+      "caveated": false
+    },
+    {
+      "id": "docs/p2_threshold_calib.json",
+      "kind": "json",
+      "why": "P2 实验 1（v7 val 定阈 / test 评估）",
+      "has_warning": false,
+      "warning_keys": [],
+      "mentions_leak": false,
+      "leaky_split_flag": null,
+      "caveated": false
+    },
+    {
+      "id": "docs/p2_genre_specialist.json",
+      "kind": "json",
+      "why": "P2 实验 2 前身（专用模型在 v7 上跑满分 → 正是它查出泄漏）",
+      "has_warning": true,
+      "warning_keys": [
+        "WARNING"
+      ],
+      "mentions_leak": true,
+      "leaky_split_flag": null,
+      "caveated": true
+    }
+  ],
+  "numbers_unchanged_witness": {
+    "p2_baseline_en.json": {
+      "n": 882,
+      "overall_fpr": 0.1644,
+      "overall_f1": 0.915,
+      "genres": [
+        "colloquial",
+        "descriptive",
+        "formal",
+        "instructional"
+      ]
+    },
+    "p2_threshold_calib.json": {
+      "overall_f1": 0.942,
+      "overall_fpr": 0.0731,
+      "thresholds": {
+        "colloquial": 0.02,
+        "descriptive": 0.72,
+        "formal": 0.83,
+        "instructional": 0.77
+      }
+    },
+    "p2_genre_specialist.json": {
+      "genres": [
+        "colloquial",
+        "descriptive",
+        "formal",
+        "instructional"
+      ],
+      "verdicts": {
+        "formal": "✅通过",
+        "instructional": "✅通过",
+        "descriptive": "✅通过",
+        "colloquial": "❌F1不足"
+      }
+    }
+  },
+  "doc_surface": {
+    "found": true,
+    "start_line": 3285,
+    "end_line": 3311,
+    "n_lines": 26,
+    "has_leak_mark": false,
+    "refs_section_1_8": false,
+    "points_to_clean_v8": false
+  },
+  "script_surfaces": [
+    {
+      "id": "scripts/p2_baseline.py",
+      "kind": "script",
+      "why": "产生 p2_baseline_en.json",
+      "mentions_leak": false,
+      "mentions_v7": true,
+      "keeps_false_group_split_claim": true,
+      "caveated": false
+    },
+    {
+      "id": "scripts/p2_threshold_calib.py",
+      "kind": "script",
+      "why": "产生 p2_threshold_calib.json",
+      "mentions_leak": false,
+      "mentions_v7": true,
+      "keeps_false_group_split_claim": false,
+      "caveated": false
+    },
+    {
+      "id": "scripts/p2_genre_specialist.py",
+      "kind": "script",
+      "why": "产生 p2_genre_specialist.json（对照组）",
+      "mentions_leak": true,
+      "mentions_v7": true,
+      "keeps_false_group_split_claim": false,
+      "caveated": true
+    }
+  ],
+  "defects": [
+    {
+      "id": "p2_baseline_en.json_no_caveat",
+      "present_now": true,
+      "where": "docs/p2_baseline_en.json",
+      "summary": "v7 泄漏年代产物，无任何泄漏警示字段（同目录 p2_genre_specialist.json 有 WARNING）",
+      "evidence": {
+        "has_warning": false,
+        "warning_keys": [],
+        "numbers": {
+          "n": 882,
+          "overall_fpr": 0.1644,
+          "overall_f1": 0.915,
+          "genres": [
+            "colloquial",
+            "descriptive",
+            "formal",
+            "instructional"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p2_threshold_calib.json_no_caveat",
+      "present_now": true,
+      "where": "docs/p2_threshold_calib.json",
+      "summary": "v7 泄漏年代产物，无任何泄漏警示字段（同目录 p2_genre_specialist.json 有 WARNING）",
+      "evidence": {
+        "has_warning": false,
+        "warning_keys": [],
+        "numbers": {
+          "overall_f1": 0.942,
+          "overall_fpr": 0.0731,
+          "thresholds": {
+            "colloquial": 0.02,
+            "descriptive": 0.72,
+            "formal": 0.83,
+            "instructional": 0.77
+          }
+        }
+      }
+    },
+    {
+      "id": "dev_plan_s5_table_no_caveat",
+      "present_now": true,
+      "where": "docs/DEV_PLAN_GENRE_ROUTER.md §5 P2 基线实测表",
+      "summary": "§5 SOP 的 v7 基线表到「P2 实验 2」之间 0 处「泄漏」，读 SOP 的人拿泄漏数字当门禁 2 基准",
+      "evidence": {
+        "start_line": 3285,
+        "end_line": 3311,
+        "n_lines": 26,
+        "has_leak_mark": false,
+        "refs_section_1_8": false
+      }
+    },
+    {
+      "id": "p2_baseline_no_caveat",
+      "present_now": true,
+      "where": "scripts/p2_baseline.py",
+      "summary": "v7 年代脚本 docstring / 打印行无泄漏提示",
+      "evidence": {
+        "mentions_leak": false,
+        "mentions_v7": true
+      }
+    },
+    {
+      "id": "p2_baseline_false_group_split_claim",
+      "present_now": true,
+      "where": "scripts/p2_baseline.py",
+      "summary": "仍声称「分组留出集(按生成器/来源分离)」——§1.8 证伪的那句话",
+      "evidence": {
+        "claim": "分组留出集(按生成器/来源分离)"
+      }
+    },
+    {
+      "id": "p2_threshold_calib_no_caveat",
+      "present_now": true,
+      "where": "scripts/p2_threshold_calib.py",
+      "summary": "v7 年代脚本 docstring / 打印行无泄漏提示",
+      "evidence": {
+        "mentions_leak": false,
+        "mentions_v7": true
+      }
+    }
+  ],
+  "defects_still_present": [
+    "p2_baseline_en.json_no_caveat",
+    "p2_threshold_calib.json_no_caveat",
+    "dev_plan_s5_table_no_caveat",
+    "p2_baseline_no_caveat",
+    "p2_baseline_false_group_split_claim",
+    "p2_threshold_calib_no_caveat"
+  ],
+  "verdict": "DEFECTS",
+  "not_a_claim": "本产物只核对「泄漏年代读数的口径有没有落到位」，不是新指标；v7 上的 16.4% / 0.942 之类一律不得当能力或门禁基准引用",
+  "fix_note": "修法只加口径不改数字：两个 JSON 由各自生成脚本新增 SPLIT_WARNING + leaky_split，§5 表下补 ⚠️ 段，两个脚本 docstring/打印行改实话"
+}

@@ -3,6 +3,8 @@
   "n": 882,
   "threshold": 0.5,
   "predictor": "pred_en (detector_en_v10, 双特征 char_wb+word)",
+  "SPLIT_WARNING": "本文件在 genre_v7 上生成: 该切分已查实 21–52% 的 test 原文重复出现在 train(分组键把行下标拼进 hash, §1.8) → 这些数字是泄漏年代读数, 不能当门禁 2 的基准、不能当能力引用; 干净口径见 docs/p2_clean_eval.json (genre_v8, 0 泄漏)",
+  "leaky_split": true,
   "genres": {
     "colloquial": {
       "metrics": {

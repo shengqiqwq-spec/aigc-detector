@@ -5,7 +5,7 @@
  "read_only": true,
  "not_a_claim": "本文件是披露口径审计，不是能力数字；引用任何 recall 仍须带 n_keep_ai 与 in-sample/oof 双口径",
  "scope": {
-  "json_files_scanned": 56,
+  "json_files_scanned": 58,
   "blocks": 15
  },
  "counts": {

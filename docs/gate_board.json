@@ -1,6 +1,6 @@
 {
   "generated_from": "scripts/gate_board.py",
-  "generated_at": "2027-01-01T18:28:58",
+  "generated_at": "2027-01-02T00:11:32",
   "round": "回检#81",
   "read_only": true,
   "not_a_claim": "本表只汇总仓库内已有的判定产物，不是新指标；不得把表里的数字当能力宣称引用 —— 能力宣称仍以 docs/p2_clean_eval.json 的 claim_gate 与各自指标卡为准",
@@ -214,15 +214,15 @@
       "state": "pass",
       "criterion": "§7 基线链只许升不许降；最近一次回检 §9 行记下的实测条数不得低于基线",
       "baseline_from_plan_s7": {
-        "passed": 958,
+        "passed": 977,
         "skipped": 6,
-        "n_entries": 41,
+        "n_entries": 42,
         "first": 379
       },
       "last_recorded_from_s9": {
-        "passed": 958,
+        "passed": 977,
         "skipped": 6,
-        "row": "2027-01-01 18:55"
+        "row": "2027-01-02 00:00"
       },
       "sources": [
         "docs/DEV_PLAN_GENRE_ROUTER.md §7 基线链",
