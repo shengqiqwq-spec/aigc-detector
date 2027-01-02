@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T12:08:58",
+  "generated_at": "2027-01-02T18:05:43",
   "round": "回检#82",
   "read_only": true,
   "why": "2026-12-13 §1.8 查实 genre_v7 有跨集原文重复（test 原文同时出现在 train）：三个 v7 年代 JSON 里只有 p2_genre_specialist.json 带 WARNING，另两个 + §5 SOP 基线表 + 两个生成脚本一直把泄漏数字当正常读数",
