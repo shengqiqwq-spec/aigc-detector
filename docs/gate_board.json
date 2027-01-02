@@ -1,6 +1,6 @@
 {
   "generated_from": "scripts/gate_board.py",
-  "generated_at": "2027-01-02T18:05:43",
+  "generated_at": "2027-01-02T18:09:09",
   "round": "回检#81",
   "read_only": true,
   "not_a_claim": "本表只汇总仓库内已有的判定产物，不是新指标；不得把表里的数字当能力宣称引用 —— 能力宣称仍以 docs/p2_clean_eval.json 的 claim_gate 与各自指标卡为准",
@@ -222,7 +222,7 @@
       "last_recorded_from_s9": {
         "passed": 977,
         "skipped": 6,
-        "row": "2027-01-02 18:00"
+        "row": "2027-01-02 18:10"
       },
       "sources": [
         "docs/DEV_PLAN_GENRE_ROUTER.md §7 基线链",
